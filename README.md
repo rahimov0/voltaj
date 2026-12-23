@@ -4,6 +4,7 @@ TV tarayıcısında çalışan, telefonların kol olduğu silahlı araba yarış
 
 ## Yayınlama
 
+**GitHub Pages:** `main` dalına her gönderimde `.github/workflows/pages.yml` testleri çalıştırır, derler ve siteyi yayınlar.
 **Vercel:** Klasörü bir GitHub deposuna koy, Vercel'de "Import" de. Ayar gerekmez: `npm run build` çalışır, `public` yayınlanır.
 **Hazır dosyalar:** `public` klasörü derlenmiş hâldedir; HTTPS veren her statik barındırmaya olduğu gibi yüklenebilir.
 
