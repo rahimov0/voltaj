@@ -15,7 +15,7 @@ const DV=`uniform vec4 uI[6];uniform float uD;varying float vC;
 float dh(vec3 p){return fract(sin(dot(p,vec3(41.3,289.1,17.7)))*43758.5);}
 float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void ezik(inout vec3 p,inout vec3 n){vC=0.;if(uI[0].w+uI[1].w+uI[2].w+uI[3].w+uI[4].w+uI[5].w<.004)return;vec3 q=p,b=vec3(0.);float t=0.;for(int i=0;i<6;i++){vec4 I=uI[i];if(I.w<.004)continue;float k=smoothstep(1.15,.05,distance(q*vec3(1.,1.15,1.),I.xyz*vec3(1.,1.15,1.)))*I.w;if(k<=0.)continue;b+=normalize(vec3(0.,.55,I.z*.45)-I.xyz)*k;t+=k;}
- if(t<=0.)return;vec3 w=vec3(dn(q*6.3),dn(q*6.3+31.),dn(q*6.3+77.))-.5;p+=b*(.95+dn(q*4.7)*.8)+w*t*.55;n=normalize(n+w*min(1.,t*4.2)*1.7);vC=min(1.,t*3.2);}
+ if(t<=0.)return;float hz=step(.99,uD),mx=mix(.23,.36,hz),yn=mix(.075,.2,hz);b*=min(1.,mx/max(length(b),.001));b.x=clamp(b.x,-yn,yn);t=min(t,mix(.3,.6,hz));float yv=mix(smoothstep(.42,.85,min(abs(q.z-1.38),abs(q.z+1.38))),1.,max(hz,smoothstep(.8,1.05,q.y)));b*=mix(.12,1.,yv);t*=mix(.3,1.,yv);vec3 w=vec3(dn(q*6.3),dn(q*6.3+31.),dn(q*6.3+77.))-.5;p+=b*(.95+dn(q*4.7)*.8)+w*t*.55;n=normalize(n+w*min(1.,t*4.2)*1.7);vC=min(1.,t*3.2);}
 `;
 const vert=(s,extra='')=>s.replace('#include <common>','#include <common>\n'+DV+extra).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec3 dP=position;ezik(dP,objectNormal);').replace('#include <begin_vertex>','vec3 transformed=dP;');
 // Lambert: normal hesabı da aynı parçalardan geçer
