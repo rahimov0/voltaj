@@ -18,6 +18,20 @@ Telefonu eğerek sürmek için adres HTTPS olmalı.
 
 1 oyuncu tam ekran, 2 oyuncu iki bölme, 3-4 oyuncu dört bölme. 5-10 oyuncuda herkes arabasını kendi telefonunda görür, TV yarışı yayın gibi gösterir.
 
+### Telefonda izleme
+
+Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış sürerken ⚙ menüsündeki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
+
+### Birden çok TV
+
+Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına bölünür. Bağlamanın üç yolu:
+
+1. TV'de **Başka TV ile oyna** düğmesi, sonra ana TV'nin kodu.
+2. İlk oyuncunun telefonunda **TV ekle**, sonra diğer TV'nin kodu.
+3. Adres: `.../?oda=KOD`.
+
+O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; bir TV kapanırsa oradaki oyuncular telefondan izleyerek sürer, ana TV kapanırsa yarış durur.
+
 Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya, C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV oturumunun oda kodu kendine özgüdür.
 
 ## Bağlantı ve güvenlik
@@ -33,7 +47,8 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 ## Kaynaklar ve lisanslar
 
-- Araç gövdesi: "Car Concept", Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0 (sadeleştirildi, logolar çıkarıldı, her araç için oranları değiştirildi). Bu satır ve oyundaki isim bilgisi kalmalı.
+- Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Bu satır ve oyundaki isim bilgisi kalmalı.
+- Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -43,8 +58,8 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 - `src/track.js` pist verisi: eksen, genişlik, ikinci yol, rampa, engel, güç yerleri. Yeni pist buraya eklenir.
 - `src/sim.js` fizik, silahlar, botlar, puan. Çizimden bağımsızdır.
-- `src/world.js` çevre, `src/cars.js` araç modelleri ve boya, `src/render.js` görüntü, efekt, kamera
-- `src/garage.js` garaj, `src/audio.js` ses ve müzik, `src/hud.js` ekran bilgileri
+- `src/world.js` çevre, `src/cars.js` araç modelleri ve boya, `src/render.js` görüntü ve kamera, `src/fx.js` ateş, duman, kıvılcım, parça
+- `src/garage.js` garaj, `src/audio.js` ses, `src/hud.js` ekran bilgileri
 - `src/net.js` bağlantı, `src/tv.js` TV ekranı, `src/kol.js` telefon
 
 `npm test` oyun kurallarını ölçer: drift ödülü, zıplama, güdümden kaçış, kalkan, çarpışma, pist sınırı, bot zorluğu, paket kaybı.

@@ -1,10 +1,16 @@
 import * as T from 'three';
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 // Dış dosyalar: araç ağı, dokular, ses bankası. Her biri bir kez yüklenir.
 const base='v/',once={};
 const bin=n=>once[n]=once[n]||fetch(base+n).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer()});
 export const A={tex:{},car:null};
-export function loadCar(){return once.car_=once.car_||bin('arac.bin').then(b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n+(4-(8+n)%4)%4;A.car={};for(const h of H){const P=new Int16Array(b,o+h.p,h.v*3),p=new Float32Array(h.v*3);for(let i=0;i<p.length;i++)p[i]=P[i]/10000;const Q=new Int8Array(b,o+h.n,h.v*4),q=new Float32Array(h.v*3);for(let i=0;i<h.v;i++)for(let k=0;k<3;k++)q[i*3+k]=Q[i*4+k]/127;const C=new Uint8Array(b,o+h.c,h.v*4),c=new Float32Array(h.v*3);for(let i=0;i<h.v;i++)for(let k=0;k<3;k++)c[i*3+k]=(C[i*4+k]/255)**2;(A.car[h.g]=A.car[h.g]||[])[h.l]={p,n:q,c,i:new Uint16Array(b.slice(o+h.x,o+h.x+h.i*2))}}return A.car})}
+// Araç dosyası: 12 modelin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
+const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n+(4-(8+n)%4)%4,D=MeshoptDecoder,src=x=>new Uint8Array(b,o+x[0],x[1]);A.car=A.car||{meta:H.meta,m:H.meta.map(()=>({}))};
+ for(const h of H.L){const P=new Int16Array(h.v*4),N=new Int8Array(h.v*4),C=new Uint8Array(h.v*4),I=h.v>65535?new Uint32Array(h.i):new Uint16Array(h.i),U=x=>new Uint8Array(x.buffer);D.decodeVertexBuffer(U(P),h.v,8,src(h.p));D.decodeVertexBuffer(U(N),h.v,4,src(h.n));D.decodeVertexBuffer(C,h.v,4,src(h.c));D.decodeIndexBuffer(U(I),h.i,h.v>65535?4:2,src(h.x));
+  const p=new Float32Array(h.v*3),q=new Float32Array(h.v*3),c=new Float32Array(h.v*4),r=new Uint8Array(h.v*4);for(let i=0;i<h.v;i++){for(let k=0;k<3;k++){p[i*3+k]=P[i*4+k]/10000;q[i*3+k]=N[i*4+k]/127;c[i*4+k]=(C[i*4+k]/255)**2}c[i*4+3]=C[i*4+3]/255;r[i*4]=N[i*4+3]*2;r[i*4+1]=C[i*4+3]}
+  const M=A.car.m[h.m];(M[h.g]=M[h.g]||[])[h.l]={p,n:q,c,r,i:I}}return A.car});
+export const loadCar=(hi=true)=>{const a=once.car_=once.car_||bin('araclar.bin').then(parse);return hi?once.car0=once.car0||a.then(()=>bin('araclar0.bin')).then(parse):a};
 export const loadSound=()=>bin('ses.bin');
 const COL=['asfalt','beton','c0','c1','c2','c3','c4','c5','dukkan','cim','kaya'],DET=['asfalt_n','c0_n','c1_n','c2_n','c3_n','c4_n','c5_n','c0_o','c1_o','c2_o','c3_o','c4_o','c5_o','dukkan_o','dukkan_n','kaya_n'];
-export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','png',1],['palmiye','png',1],...(q==='dusuk'?[]:DET.map(n=>[n,'jpg',0]))].filter(x=>!A.tex[x[0]]);let k=0;const ld=new T.TextureLoader();
- return Promise.all([loadCar(),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(base+n+'.'+e,t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}
+export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','png',1],['palmiye','png',1],['patlama','jpg',0],...(q==='dusuk'?[]:DET.map(n=>[n,'jpg',0]))].filter(x=>!A.tex[x[0]]);let k=0;const ld=new T.TextureLoader();
+ return Promise.all([loadCar(q!=='dusuk'),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(base+n+'.'+e,t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}
