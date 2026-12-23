@@ -42,7 +42,7 @@ export class Sim{
   [...grid,...entrants].forEach((e,i)=>{const spec=CARS[e.car]||CARS[0],s=L-10-i*7,d=i%2?4.2:-4.2,p=at(s,d);
    this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,bot:!!e.bot,human:!e.bot,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},
     nitro:0,shield:0,shHp:0,shock:0,spin:0,dead:0,ghost:0,air:false,airT:0,vy:0,sus:0,susV:0,pitch:0,roll:0,stuck:0,done:0,pos:i+1,wrecks:0,kills:0,lapT:0,best:0,axl:0,warn:0,warnD:0,lastHit:null,
-    boost:25,bo:false,drift:0,dd:0,dT:0,dP:0,oil:0,cd:0,lockT:0,lock:-1,mineD:99,pts:0,rel:{},hz:0,
+    boost:25,bo:false,drift:0,dd:0,dr:0,dq:0,da:0,dT:0,dP:0,oil:0,cd:0,lockT:0,lock:-1,mineD:99,pts:0,rel:{},hz:0,
     tg:d,tgT:0,fireT:rnd(2,6),jink:0,sti:0,seen:{},alt:false,altL:-9,skill:rnd(.985,1.015),st:{nm:0,air:0,drift:0,hits:0}})});
   this.pads=makePads();this.solids=T.solids.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,h:p.h,off:0}});this.hz=T.hazards.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,on:o.k!=='alev'}});
   // ikinci yolun eğriliği (bot hız planı için)
@@ -60,7 +60,7 @@ export class Sim{
   c.hp-=dmg;if(from)c.lastHit=from;const k=kind||'carpma',q=this.stat[k]=this.stat[k]||{n:0,d:0,k:0};q.n++;q.d+=dmg;
   this.emit('hit',{c:c.n,x:c.x,y:c.y+1,z:c.z,p:kick||1,o:from&&from!==c?from.n:-1});if(from&&from!==c){from.st.hits++;this.gain(from,3,Math.round(dmg)*2)}
   if(c.hp<=0){c.hp=0;q.k++;this.wreck(c,from)}return true}
- wreck(c,from){const bv=c.v*.9;c.dead=2.3;c.wrecks++;c.v*=.3;c.nitro=0;c.shield=0;c.drift=0;c.bo=false;this.emit('boom',{c:c.n,x:c.x,y:c.y+1,z:c.z,vx:Math.sin(c.h)*bv,vz:Math.cos(c.h)*bv});if(from&&from!==c){from.kills++;this.gain(from,20,300);this.emit('kill',{c:from.n,o:c.n})}}
+ wreck(c,from){const bv=c.v*.9;c.dead=2.3;c.wrecks++;c.dr=0;c.v*=.3;c.nitro=0;c.shield=0;c.drift=0;c.bo=false;this.emit('boom',{c:c.n,x:c.x,y:c.y+1,z:c.z,vx:Math.sin(c.h)*bv,vz:Math.cos(c.h)*bv});if(from&&from!==c){from.kills++;this.gain(from,20,300);this.emit('kill',{c:from.n,o:c.n})}}
  // alan patlaması: araçlar + zincirleme variller
  blast(x,y,z,r,dmg,own,kind,push){for(const c of this.cars){if(c.dead||Math.abs(c.y-y)>4)continue;const dx=c.x-x,dz=c.z-z,l=Math.hypot(dx,dz);if(l>r)continue;const f=1-.6*l/r;if(this.hurt(c,dmg*f,own===c?null:own,1.6*f,kind)&&!c.dead){this.shove(c,dx/(l||1),dz/(l||1),push*f/c.spec.mass);c.v*=1-.4*f;c.spin=Math.max(c.spin,.75*f);c.yaw+=(Math.random()<.5?2.6:-2.6)*f;if(!c.air&&f>.5){c.air=true;c.airT=0;c.hop=1;c.vy=5.5*f/Math.sqrt(c.spec.mass);c.y+=.05}}}
   for(const o of this.solids)if(o.k==='varil'&&!o.off&&Math.hypot(o.x-x,o.z-z)<r+1.8)this.barrel(o,own)}
@@ -122,13 +122,13 @@ export class Sim{
   if(n===3&&Math.random()<.18*(1.4-D.smart))this.use(c,c.slots[0].t==='mayin')}
  move(c,dt,live){const S=c.spec,I=c.in,oil=c.oil>0;
   // direksiyon süzgeci: kırarken yumuşak, bırakınca ve ters yönde çabuk
-  {const w=I.st,d=w-c.sti,hm=c.human&&!c.away&&!c.done,rt=w*c.sti<0?(hm?11:15):Math.abs(w)<Math.abs(c.sti)?(hm?9.5:11):hm?5.7-Math.max(0,c.v)*.034:7.5-Math.max(0,c.v)*.035;c.sti+=cl(d,-rt*dt,rt*dt)}const ST=c.sti;
+  {const w=I.st,d=w-c.sti,hm=c.human&&!c.away&&!c.done,rt=w*c.sti<0?(hm?13:15):Math.abs(w)<Math.abs(c.sti)?11:hm?Math.max(2.6,4.4-Math.max(0,c.v)*.034):7.5-Math.max(0,c.v)*.035;if(hm){c.sti+=cl(d*40,-rt,rt)*dt;if(!w&&Math.abs(c.sti)<.004)c.sti=0}else c.sti+=cl(d,-rt*dt,rt*dt)}const ST=c.sti;
   let top=S.top;const v0=c.v;if(c.done)top*=.6;if(c.shock>0)top*=.5;
   c.slip=0;for(const o of this.cars)if(o!==c&&!o.dead){const g=dw(o.s,c.s);if(g>4&&g<26&&Math.abs(o.d-c.d)<1.9)c.slip=1}if(c.slip){top*=1.04;c.boost=Math.min(100,c.boost+4*dt)}
   c.bo=!!I.n&&c.boost>0&&c.v>4&&!c.done&&c.shock<=0;if(c.bo){c.boost=Math.max(0,c.boost-27*dt);top*=1.17}if(c.nitro>0)top*=1.33;
   const ctl=c.spin>0?.3:1,av=Math.abs(c.v),g=c.nitro>0||c.bo?1:I.g*ctl,want=I.b&&Math.abs(I.st)>.25&&c.v>17&&!c.air&&c.spin<=0&&!(c.bot||c.away||c.done)||c.bdr&&I.b&&c.v>17&&!c.air&&c.spin<=0&&Math.abs(I.st)>.25;
   // drift: fren + direksiyonla başlar, fren basılı kaldıkça sürer
-  if(!c.dd&&want){c.dd=Math.sign(I.st);c.dT=0;c.dP=0}
+  if(!c.dd&&want){c.dd=Math.sign(I.st);if(!c.dr){c.da=c.yaw*c.v;c.dq=0}c.dr=1;c.dT=0;c.dP=0}
   if(c.dd&&(!I.b||c.v<13||c.spin>0||c.air&&c.airT>.25)){if(c.dT>.5){const p=Math.round(c.dP*4);this.gain(c,0,p);c.st.drift+=c.dT;c.v+=Math.min(5,Math.abs(c.vl)*.35);this.emit('drift',{c:c.n,n:p})}c.dd=0}
   c.drift+=((c.dd?1:0)-c.drift)*Math.min(1,dt*8);const beta=Math.atan2(c.vl,Math.max(6,av));
   if(c.dd&&!c.air){c.dT+=dt;const e=Math.min(1,Math.abs(beta)/.34)*Math.min(1.1,c.v/50)*S.dr;c.dP+=e*25*dt;c.boost=Math.min(100,c.boost+e*25*dt);const tier=c.dT>2?2:c.dT>.9?1:0;if(tier>(c.dK||0))this.emit('dtier',{c:c.n,n:tier});c.dK=tier}else c.dK=0;
@@ -138,11 +138,12 @@ export class Sim{
   if(c.v>top)c.v-=(c.v-top)*1.5*dt;c.v=Math.max(I.b&&!I.g?-13:c.v<0?Math.min(0,c.v+22*dt):0,c.v);
   // lastik modeli: ön ve arka aks ayrı kayma açısıyla tutunur (bisiklet modeli); direksiyon lastiğin tutunma sınırını aşmaz
   c.axl+=((c.v-v0)/dt-c.axl)*Math.min(1,dt*9);const Gp=S.grip*(oil?.42:1)*(c.spin>0?.55:1)*(I.b&&!c.dd?.86:1);
-  if(c.air){const ty=ST*.42;c.yaw+=(ty-c.yaw)*Math.min(1,dt*2.5);c.vl+=ST*7*dt;const dh=-c.yaw*dt-(c._e&&c._e.alt?this.KA[c.i]:c.k/Math.max(.4,1-c.k*c.d))*c.v*.92*dt;c.h+=dh;c.vl-=c.v*c.yaw*dt}
-  else if(c.dd){// drift: araç hız yönüne göre belli bir açıda tutulur; direksiyon hem açıyı hem yayı değiştirir
-   const U=Math.hypot(c.v,c.vl),e=ST*c.dd,A=Gp*Math.max(.1,.6+.44*e);let b=Math.atan2(-c.vl,Math.max(3,c.v));const bt=c.dd*(.31+.17*e),db=(bt-b)*(1-Math.exp(-dt*S.turn*.52));b+=db;c.yaw=c.dd*A/Math.max(9,U)+db/dt;c.h-=c.yaw*dt;c.v=U*Math.cos(b);c.vl=-U*Math.sin(b)}
+  if(c.air){c.dr=c.dd?1:0;c.dq=0;c.da=c.yaw*c.v;const ty=ST*.42;c.yaw+=(ty-c.yaw)*Math.min(1,dt*2.5);c.vl+=ST*7*dt;const dh=-c.yaw*dt-(c._e&&c._e.alt?this.KA[c.i]:c.k/Math.max(.4,1-c.k*c.d))*c.v*.92*dt;c.h+=dh;c.vl-=c.v*c.yaw*dt}
+  else if(c.dr){// drift: araç hız yönüne göre bir açıya yay gibi yumuşakça oturur; fren bırakılınca aynı yumuşaklıkla düzelir
+   const U=Math.hypot(c.v,c.vl),e=ST*c.dd,kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0,W=(c.dd?4.2:5.1)+S.turn*.17;let b=Math.atan2(-c.vl,Math.max(3,c.v));const bt=c.dd?c.dd*(.27+.15*e):cl(ST,-1,1)*.05,aT=c.dd?c.dd*Gp*Math.max(.1,.54+.42*e):cl(Gp*(ST*.72+kk*U*U/S.grip*.3),-Gp*.92,Gp*.92);
+   c.da+=(aT-c.da)*Math.min(1,dt*7);c.dq+=(W*W*(bt-b)-2*W*c.dq)*dt;b+=c.dq*dt;c.yaw=c.da/Math.max(9,U)+c.dq;c.h-=c.yaw*dt;c.v=U*Math.cos(b);c.vl=-U*Math.sin(b);if(!c.dd&&(Math.abs(b-bt)<.03&&Math.abs(c.dq)<.12||U<9||c.spin>0))c.dr=0}
   else{let st=ST;if(c.human&&!c.away&&c.v>12&&c.spin<=0){const kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0;// hızlandıkça direksiyon yumuşar; virajda yolun kıvrımı aradaki farkı kapatır
-    const ag=1-.22*cl((c.v-22)/38,0,1);st=cl(ST*ag+kk*c.v*c.v/S.grip*.55*(1-Math.min(1,Math.abs(ST)*.62)),-1,1)}
+    const ag=1-.46*cl((c.v-14)/38,0,1),nd=kk*c.v*c.v/S.grip;st=cl(ST*ag+nd*(ST*nd>0?.55:.55*(1-Math.min(1,Math.abs(ST)*.62))),-1,1)}
    const LA=1.32,LB=1.38,IZ=1.15+.42*S.mass,pk=.152-.0056*Math.min(13,S.turn),V=Math.max(3,av),q=c.v<0?-1:1,lt=cl(-c.axl*.004,-.09,.13),Df=Gp*.5*(1+lt),Dr=Gp*.5*(1.3-lt)*(c.spin>0?.42:1),dm=.6/(1+V*.05)+.045,n=dt>.02?5:4,H=dt/n,cur=x=>{const m=Math.abs(x);return m<1?x*(1.5-.5*x*x):Math.sign(x)*Math.max(.8,1-.14*(m-1))},w=cl((av-4)/7,0,1);
    for(let k=0;k<n;k++){const af=Math.atan2(c.vl+LA*c.yaw,V),dl=cl(af+st*pk*(1-w*.02),-dm,dm),F=Df*cur((dl-af)/pk),B=-Dr*cur(Math.atan2(c.vl-LB*c.yaw,V)/(pk*.8));let vl=c.vl+(F+B-c.v*c.yaw)*H,r=c.yaw+((LA*F*1.16-LB*B)/IZ-c.yaw*(c.spin>0?.5:5))*H;
     // çok yavaşken geometrik dönüş
@@ -165,9 +166,9 @@ export class Sim{
   c.roll+=(cl((c.yaw*c.v*.0030+(c.dd?c.dd*.045:0))*(1.25-.12*S.grip/10+.35*S.mass),-.15,.15)-c.roll)*Math.min(1,dt*6.5);
   const ds=c.s-ps;if(ds<-L/2){c.lap++;if(c.lap>0){const lt=this.t-c.lapT;if(!c.best||lt<c.best)c.best=lt}c.lapT=this.t;if(c.lap>=this.laps&&!c.done){this.rank();c.done=this.t;const p=c.pos;c.pts+=[1000,800,650,520,420,340,280,230,190,160,130,100][p-1]||100;if(!this.firstDone)this.firstDone=this.t;this.emit('fin',{c:c.n})}else if(c.lap>0)this.emit('lap',{c:c.n,n:c.lap+1})}else if(ds>L/2)c.lap--;
   return true}
- fall(c){this.emit('fall',{c:c.n,x:c.x,y:c.ry-3,z:c.z});c.dead=1.5;c.wrecks++;c.v=0;c.fell=1;c.dd=0;c.bo=false;c.nitro=0;c.air=false}
+ fall(c){this.emit('fall',{c:c.n,x:c.x,y:c.ry-3,z:c.z});c.dead=1.5;c.wrecks++;c.v=0;c.fell=1;c.dd=0;c.dr=0;c.bo=false;c.nitro=0;c.air=false}
  wall(c,sg,ov,nd,road,fx,fz){const rx=-c.tz,rz=c.tx,wx=fx*c.v-fz*c.vl,wz=fz*c.v+fx*c.vl,vn=(wx*rx+wz*rz)*sg;c.x-=rx*sg*ov;c.z-=rz*sg*ov;c.d=nd;if(vn<=0)return;
-  if(Math.abs(road)<1.35){c.h+=road*Math.min(1,.09+vn*.012);c.v=Math.max(0,c.v-vn*.27);c.vl*=.2}else{c.v*=.5;c.vl=0}c.x-=rx*sg*vn*.011;c.z-=rz*sg*vn*.011;if(c.dd&&vn>12)c.dd=0;
+  if(Math.abs(road)<1.35){c.h+=road*Math.min(1,.09+vn*.012);c.v=Math.max(0,c.v-vn*.27);c.vl*=.2}else{c.v*=.5;c.vl=0}c.dq*=.3;c.da*=.3;c.x-=rx*sg*vn*.011;c.z-=rz*sg*vn*.011;if(c.dd&&vn>12)c.dd=0;
   if(vn>3)this.emit('scrape',{c:c.n,x:c.x+rx*sg*1.1,y:c.y+.5,z:c.z+rz*sg*1.1,p:vn});if(vn>21)this.hurt(c,(vn-12)*.55,null,.7,'duvar')}
  obstacles(c,fx,fz,road,dt){c.hz-=dt;c.oil-=dt;
   for(const o of this.solids){if(o.off)continue;const g=dw(c.s,o.s);if(Math.abs(g)>9||c.y>o.y+(o.k==='konteyner'?2.7:1.3))continue;const e=c.d-o.d;

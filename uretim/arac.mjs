@@ -10,7 +10,8 @@ from PIL import Image;import numpy as np,json,sys
 a=np.asarray(Image.open('${f}').convert('RGBA')).astype(float)/255;w=a[...,3:]+1e-6;c=np.where(a[...,:3]<=.04045,a[...,:3]/12.92,((a[...,:3]+.055)/1.055)**2.4);print(json.dumps(list((c*w).sum((0,1))/w.sum((0,1)))))`]).toString());texMean.set(t,r);return r};
 const H=[],B=[];let off=0;const add=b0=>{const b=Buffer.from(b0.buffer,b0.byteOffset,b0.byteLength),pad=(4-b.length%4)%4;B.push(b,Buffer.alloc(pad));const o=off;off+=b.length+pad;return o};
 const weld=o=>{const M=new Map(),r=[],P=[],N=[],C=[];const n=o.P.length/3;for(let i=0;i<n;i++){let k='';for(let j=0;j<3;j++)k+=Math.round(o.P[i*3+j]*3000)+',';for(let j=0;j<3;j++)k+=Math.round(o.N[i*3+j]*8)+',';for(let j=0;j<5;j++)k+=Math.round(o.C[i*5+j]*60)+',';let j=M.get(k);if(j===undefined){j=P.length/3;M.set(k,j);for(let q=0;q<3;q++){P.push(o.P[i*3+q]);N.push(o.N[i*3+q])}for(let q=0;q<5;q++)C.push(o.C[i*5+q])}r[i]=j}return{P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(C),I:new Uint32Array(o.I.map(i=>r[i]))}};
-const T={paint:[10500,5200,900],det:[11000,4000,420],int:[4500,0,0],glass:[1100,600,180],hl:[300,170,40],tl:[300,200,40],sw:[600,0,0],w0:[2000,520,150]},EM=[.006,.03,.12],META=[];
+// seviye 2 (uzak) bu dosyada üretilmez: ardından uzak.mjs çalıştırılır
+const T={paint:[10500,5200,0],det:[11000,4000,0],int:[4500,0,0],glass:[1100,600,0],hl:[300,170,0],tl:[300,200,0],sw:[600,0,0],w0:[2000,520,150]},EM=[.006,.03,.12],META=[];
 let sum=[0,0,0];
 for(const[ci,id]of IDS.entries()){const d=await io.read(`${SRC}/${id}.glb`),G={};const cnt={};for(const n of d.getRoot().listNodes())if(n.getName()==='Body')for(const p of n.getMesh().listPrimitives()){const m=p.getMaterial().getName();if(/^Paint_/.test(m))cnt[m]=(cnt[m]||0)+p.getIndices().getCount()}
  const MP=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],meta={id,w:[],sw:null};const pts={hl:[],tl:[],ex:[]};let bb=[[9,9,9],[-9,-9,-9]],top=-9;
