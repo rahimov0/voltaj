@@ -1,0 +1,63 @@
+import {Vector3,CatmullRomCurve3} from 'three';
+// Pist verisi. Her şey (s: yol boyunca metre, d: merkezden sağa metre) koordinatında tanımlı.
+// w: [s,yarıGenişlik] düğümleri · alt: ana yoldan ayrılıp dönen ikinci yol · ramps · solids · hazards · pads
+export const TRACKS=[
+{id:'neon',name:'Metropol',info:'Gün batımında şehir. Tünel, geniş bulvar, rampalar. Dengeli.',theme:'neon',shift:.045,
+ P:[[-250,0,-205],[-60,0,-212],[130,0,-210],[270,2,-195],[345,6,-125],[320,10,-30],[215,12,12],[178,9,90],[250,5,165],[235,2,255],[110,0,280],[10,3,205],[-60,7,105],[-150,8,115],[-200,5,225],[-310,1,245],[-385,0,130],[-375,0,-90],[-335,0,-180]],
+ w:[[0,11],[260,12.5],[360,11],[1560,11],[1650,13],[2120,13],[2210,11]],tunnel:[1890,2060],
+ alt:{a:392,b:712,o:31,w:5.6,ease:88},
+ ramps:[{s:205,l:17,d:-5.5,w:4,h:2.3},{s:548,l:15,d:31,w:4.2,h:2.3,alt:1},{s:1262,l:15,d:4.5,w:4.2,h:2.1},{s:1745,l:19,d:0,w:4.6,h:2.9}],
+ solids:[{k:'blok',s:905,d:0,w:1.4,l:3.2},{k:'blok',s:1090,d:-6.6,w:1.4,l:3.2},{k:'varil',s:1480,d:3},{k:'varil',s:1484,d:-4}],hazards:[],
+ rows:[120,330,820,985,1160,1400,1600,1850,2085,2290]},
+{id:'sahil',name:'Coastal Run',info:'Açık havada sahil yolu. Uzun düzlükler, köprüler. Yıkık köprü kestirme ama riskli.',theme:'sahil',shift:.03,
+ P:[[-430,4,-250],[-200,4,-262],[60,4,-258],[300,5,-250],[440,8,-190],[470,14,-60],[410,20,50],[300,24,85],[215,21,160],[250,14,260],[170,9,335],[20,7,330],[-120,8,262],[-190,12,150],[-290,14,95],[-400,11,150],[-500,7,120],[-545,5,0],[-530,4,-150]],
+ w:[[0,12.5],[640,12.5],[760,10],[1160,10],[1300,12],[1800,12],[1900,10.5],[2400,10.5],[2520,12.5]],bridges:[[300,560],[1470,1700]],
+ alt:{a:1890,b:2215,o:-36,w:6,ease:92,gap:[2052,2102]},
+ ramps:[{s:2033,l:19,d:-36,w:5.6,h:1.9,alt:1},{s:455,l:19,d:6.5,w:4.6,h:2.8},{s:1610,l:18,d:-5,w:4.6,h:2.7}],
+ solids:[{k:'blok',s:880,d:5.2,w:1.3,l:3},{k:'blok',s:1250,d:-4,w:1.3,l:3}],hazards:[{k:'yag',s:1075,d:-3.5,r:4},{k:'yag',s:2440,d:4,r:4.2}],
+ rows:[140,360,700,960,1330,1520,1800,1985,2330,2560]},
+{id:'sanayi',name:'Industrial Zone',info:'Kapalı havada liman ve fabrikalar. Dar geçitler, alevler, variller. Kestirme çok, hata affetmez.',theme:'sanayi',shift:.04,
+ P:[[-190,0,-190],[-40,0,-196],[110,0,-190],[205,1,-150],[222,3,-55],[150,5,5],[60,5,20],[25,4,90],[95,2,140],[205,1,165],[215,0,255],[110,0,295],[-30,0,285],[-115,2,225],[-130,4,130],[-205,4,75],[-300,2,95],[-355,0,20],[-335,0,-95],[-280,0,-170]],
+ w:[[0,10.5],[210,10.5],[290,9],[520,9],[600,10],[700,8.2],[830,8.2],[920,10],[1180,10],[1260,9.2],[1420,9.2],[1500,9.6],[1750,10.5]],
+ alt:{a:948,b:1238,o:28,w:5.4,ease:76},
+ ramps:[{s:150,l:15,d:5,w:3.8,h:2.2},{s:1085,l:15,d:28,w:4.4,h:2.3,alt:1},{s:1585,l:17,d:-4,w:4.2,h:2.6}],
+ solids:[{k:'konteyner',s:372,d:-5.4,w:1.4,l:6.2},{k:'konteyner',s:462,d:5.4,w:1.4,l:6.2},{k:'konteyner',s:1375,d:-5.4,w:1.4,l:6.2},{k:'varil',s:655,d:3},{k:'varil',s:660,d:-3.6},{k:'varil',s:1010,d:0},{k:'varil',s:1160,d:-5},{k:'varil',s:1164,d:5},{k:'varil',s:1700,d:0},{k:'varil',s:1703,d:4.5},{k:'blok',s:1505,d:3.5,w:1.4,l:3}],
+ hazards:[{k:'alev',s:765,d:-3.6,r:3.1,t:0},{k:'alev',s:800,d:3.6,r:3.1,t:2.1},{k:'alev',s:1120,d:3.5,r:3.6,t:1},{k:'yag',s:565,d:-2.5,r:3.8},{k:'yag',s:1460,d:2.5,r:3.6}],
+ rows:[105,300,540,720,880,1055,1290,1440,1650,1790]}];
+export let T=null,L=0,N=0,DS=2,px,py,pz,tx,tz,K,slope,W,AO; // AO: ikinci yolun merkez kayması (yoksa NaN)
+let cur=-1;const m=i=>((i%N)+N)%N;
+const lerpK=(a,s)=>{if(s<a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(s<a[i][0]){const u=(s-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[i-1][1]+(a[i][1]-a[i-1][1])*u*u*(3-2*u)}return a[a.length-1][1]};
+const sm=u=>{u=u<0?0:u>1?1:u;return u*u*u*(u*(u*6-15)+10)};
+export const altOff=s=>{const a=T.alt;if(!a||s<a.a||s>a.b)return NaN;return a.o*sm((s-a.a)/a.ease)*sm((a.b-s)/a.ease)};
+export function setTrack(i){i=TRACKS[i]?i:0;if(i===cur)return T;cur=i;T=TRACKS[i];
+ const curve=new CatmullRomCurve3(T.P.map(p=>new Vector3(p[0],p[1],p[2])),true,'centripetal');curve.arcLengthDivisions=4000;L=curve.getLength();N=Math.floor(L/2);DS=L/N;
+ const F=()=>new Float32Array(N);px=F();py=F();pz=F();tx=F();tz=F();K=F();slope=F();W=F();AO=F();
+ for(let i=0;i<N;i++){const p=curve.getPointAt((i/N+T.shift)%1);px[i]=p.x;py[i]=p.y;pz[i]=p.z}
+ for(let i=0;i<N;i++){const a=m(i-1),b=m(i+1),dx=px[b]-px[a],dz=pz[b]-pz[a],l=Math.hypot(dx,dz);tx[i]=dx/l;tz[i]=dz/l;slope[i]=(py[b]-py[a])/(2*DS);W[i]=lerpK(T.w,i*DS);AO[i]=altOff(i*DS)}
+ const k0=F();for(let i=0;i<N;i++){const a=m(i-2),b=m(i+2);k0[i]=(tx[a]*tz[b]-tz[a]*tx[b])/(4*DS)}
+ for(let i=0;i<N;i++){let s=0;for(let j=-4;j<=4;j++)s+=k0[m(i+j)];K[i]=s/9}return T}
+export const trackIndex=()=>cur;
+export const idx=s=>Math.floor(wrap(s)/DS)%N;
+export const wrap=s=>((s%L)+L)%L;
+// s'deki sürülebilir aralık. br=1 ise ikinci yol tercih edilir. Aralıklar birleşikse tek aralık döner.
+export function span(s,d,o){o=o||{};const f=wrap(s)/DS,i=Math.floor(f)%N,u=f-Math.floor(f),w=W[i]+(W[(i+1)%N]-W[i])*u,a=altOff(wrap(s));o.lo=-w;o.hi=w;o.alt=0;o.split=false;
+ if(a===a){const b=T.alt.w,l=a-b,h=a+b;if(l<=w&&h>=-w){o.lo=Math.min(-w,l);o.hi=Math.max(w,h)}else{o.split=true;const mid=a>0?(w+l)/2:(-w+h)/2;if(a>0?d>mid:d<mid){o.lo=l;o.hi=h;o.alt=1}}}return o}
+const onRamp=(r,s,d)=>{const u=wrap(s-r.s);return u<=r.l&&Math.abs(d-r.d)<=r.w?u/r.l:-1};
+// zemin yüksekliği (yol + rampa); yıkık köprüde boşluk
+export function ground(s,d,y){for(const r of T.ramps){const u=onRamp(r,s,d);if(u>=0)return y+r.h*u*u*(1.55-.55*u)}const g=T.alt&&T.alt.gap;if(g&&s>g[0]&&s<g[1]&&span(s,d).alt)return y-60;return y}
+export function at(s,d,o){o=o||{};s=wrap(s);const f=s/DS,i=Math.floor(f)%N,j=(i+1)%N,u=f-Math.floor(f);
+ const x=px[i]+(px[j]-px[i])*u,z=pz[i]+(pz[j]-pz[i])*u;let a=tx[i]+(tx[j]-tx[i])*u,c=tz[i]+(tz[j]-tz[i])*u;const l=Math.hypot(a,c);a/=l;c/=l;
+ o.y=py[i]+(py[j]-py[i])*u;o.tx=a;o.tz=c;o.x=x-c*(d||0);o.z=z+a*(d||0);o.h=Math.atan2(a,c);o.k=K[i];o.sl=slope[i];return o}
+export function project(x,z,hint,o){let bi=0,bd=1e18;
+ if(hint<0){for(let i=0;i<N;i++){const e=(px[i]-x)**2+(pz[i]-z)**2;if(e<bd){bd=e;bi=i}}}
+ else for(let j=-16;j<=16;j++){const i=m(hint+j),e=(px[i]-x)**2+(pz[i]-z)**2;if(e<bd){bd=e;bi=i}}
+ const dx=x-px[bi],dz=z-pz[bi],al=dx*tx[bi]+dz*tz[bi];
+ // eğri içinde uzaktayken yay ölçeğini düzelt
+ const d0=-dx*tz[bi]+dz*tx[bi],sc=1/Math.max(.3,1-K[bi]*d0),as=al*sc;
+ o.i=bi;o.s=wrap(bi*DS+as);const j=as>0?m(bi+1):m(bi-1),u=Math.min(1,Math.abs(as)/DS);
+ let a=tx[bi]+(tx[j]-tx[bi])*u,c=tz[bi]+(tz[j]-tz[bi])*u;const l=Math.hypot(a,c);a/=l;c/=l;
+ const cx=px[bi]+(px[j]-px[bi])*u,cz=pz[bi]+(pz[j]-pz[bi])*u;
+ o.d=-(x-cx)*c+(z-cz)*a;o.y=py[bi]+(py[j]-py[bi])*u;o.tx=a;o.tz=c;o.k=K[bi];o.sl=slope[bi];return o}
+// yola (ikinci yol dahil) en yakın kenar uzaklığı; bina yerleşimi için
+export function edgeDist(x,z){let b=1e18,bi=0;for(let i=0;i<N;i+=2){const e=(px[i]-x)**2+(pz[i]-z)**2;if(e<b){b=e;bi=i}}let r=Math.sqrt(b)-W[bi];if(T.alt)for(let i=Math.floor(T.alt.a/DS);i<T.alt.b/DS;i+=2){const a=AO[i];if(a!==a)continue;const e=Math.hypot(px[i]-tz[i]*a-x,pz[i]+tx[i]*a-z)-T.alt.w;if(e<r)r=e}return r}
+setTrack(0);
