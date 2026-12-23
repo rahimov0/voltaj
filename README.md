@@ -22,6 +22,12 @@ Telefonu eğerek sürmek için adres HTTPS olmalı.
 
 Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış sürerken ⚙ menüsündeki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
 
+### Durdurma ve ayrılma
+
+Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. ⚙ menüsünde **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Yarışı bitir** vardır. TV'de Esc ya da geri tuşu aynı işi görür.
+
+TV'de ses için bir kez herhangi bir tuşa basmak gerekir; tarayıcılar sesi ancak o zaman açar.
+
 ### Birden çok TV
 
 Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına bölünür. Bağlamanın üç yolu:
