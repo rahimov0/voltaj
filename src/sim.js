@@ -35,12 +35,12 @@ export function makePads(){const o=[],add=(s,d,h)=>{const p=at(s,d);o.push({s,d,
 const DIFF={kolay:{corner:.7,cap:.87,react:.34,noise:2.2,fire:2.8,boost:.25,drift:0,alt:.15,dodge:.12,smart:.3},orta:{corner:.81,cap:.955,react:.18,noise:.8,fire:1.4,boost:.7,drift:.22,alt:.4,dodge:.5,smart:.7},zor:{corner:.9,cap:1.01,react:.09,noise:.2,fire:.6,boost:1,drift:.6,alt:.6,dodge:.85,smart:1}};
 export class Sim{
  // entrants:[{id,name,car,col,rim,neon,kap,nit}]
- constructor(entrants,{bots=8,diff='orta',laps=3,track=0}={}){setTrack(track);this.track=track;
-  this.laps=laps;this.diff=DIFF[diff]||DIFF.orta;this.t=-4.2;this.over=false;this.ev=[];this.shots=[];this.mines=[];this.domes=[];this.waves=[];this.nid=1;this.cars=[];this.firstDone=0;this.stat={};
+ constructor(entrants,{bots=8,diff='orta',laps=3,track=0}={}){setTrack(track);this.track=track;const vit=T.bitis&&laps>50?T.vitrin:0;this.vit=vit;// vit: lobideki gösteri sürüşü, yolun güzel yerinden başlar
+  this.laps=T.bitis&&!vit?1:laps;this.diff=DIFF[diff]||DIFF.orta;this.t=-4.2;this.over=false;this.ev=[];this.shots=[];this.mines=[];this.domes=[];this.waves=[];this.nid=1;this.cars=[];this.firstDone=0;this.stat={};
   const used=new Set(entrants.map(e=>e.col)),free=COLS.map((_,i)=>i).filter(i=>!used.has(i)),names=[...BOT].sort(()=>Math.random()-.5),R=n=>Math.random()*n|0;
   const grid=[];for(let i=0;i<bots;i++)grid.push({id:'b'+i,name:names[i%12],car:R(12),col:free.length?free.splice(R(free.length),1)[0]:i%12,rim:R(4),neon:0,kap:Math.random()<.55?0:R(6),nit:R(4),bot:true});
-  [...grid,...entrants].forEach((e,i)=>{const spec=CARS[e.car]||CARS[0],s=L-10-i*7,d=i%2?4.2:-4.2,p=at(s,d);
-   this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,bot:!!e.bot,human:!e.bot,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},
+  [...grid,...entrants].forEach((e,i)=>{const spec=CARS[e.car]||CARS[0],s=vit?vit-i*7:L-10-i*7,d=i%2?4.2:-4.2,p=at(s,d);
+   this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,bot:!!e.bot,human:!e.bot,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:vit?0:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},
     nitro:0,shield:0,shHp:0,shock:0,spin:0,dead:0,ghost:0,air:false,airT:0,vy:0,sus:0,susV:0,pitch:0,roll:0,stuck:0,done:0,pos:i+1,wrecks:0,kills:0,lapT:0,best:0,axl:0,warn:0,warnD:0,lastHit:null,
     boost:25,bo:false,drift:0,dd:0,dr:0,dq:0,da:0,dT:0,dP:0,oil:0,cd:0,lockT:0,lock:-1,mineD:99,pts:0,rel:{},hz:0,
     tg:d,tgT:0,fireT:rnd(2,6),jink:0,sti:0,seen:{},alt:false,altL:-9,skill:rnd(.985,1.015),st:{nm:0,air:0,drift:0,hits:0}})});
@@ -164,8 +164,14 @@ export class Sim{
   const slope=c.air?Math.atan2(c.vy,Math.max(12,av))*.75:Math.atan2(c.vy,Math.max(8,av));c.pitch+=(-slope-c.pitch)*Math.min(1,dt*(c.air?3.2:14));
   c.susV+=(-150*c.sus-13*c.susV)*dt;c.sus=cl(c.sus+c.susV*dt,-.3,.18);
   c.roll+=(cl((c.yaw*c.v*.0030+(c.dd?c.dd*.045:0))*(1.25-.12*S.grip/10+.35*S.mass),-.15,.15)-c.roll)*Math.min(1,dt*6.5);
-  const ds=c.s-ps;if(ds<-L/2){c.lap++;if(c.lap>0){const lt=this.t-c.lapT;if(!c.best||lt<c.best)c.best=lt}c.lapT=this.t;if(c.lap>=this.laps&&!c.done){this.rank();c.done=this.t;const p=c.pos;c.pts+=[1000,800,650,520,420,340,280,230,190,160,130,100][p-1]||100;if(!this.firstDone)this.firstDone=this.t;this.emit('fin',{c:c.n})}else if(c.lap>0)this.emit('lap',{c:c.n,n:c.lap+1})}else if(ds>L/2)c.lap--;
+  const ds=c.s-ps;if(ds<-L/2){c.lap++;if(c.lap>0){const lt=this.t-c.lapT;if(!c.best||lt<c.best)c.best=lt}c.lapT=this.t;if(c.lap>=this.laps&&!c.done)this.finis(c);else if(c.lap>0)this.emit('lap',{c:c.n,n:c.lap+1})}else if(ds>L/2)c.lap--;
+  if(T.bitis)this.tekYon(c);
   return true}
+ finis(c){this.rank();c.done=this.t;const p=c.pos;c.pts+=[1000,800,650,520,420,340,280,230,190,160,130,100][p-1]||100;if(!this.firstDone)this.firstDone=this.t;this.emit('fin',{c:c.n})}
+ // tek yön yarış: bitişten sonra herkes sırayla yavaşlayıp durur, başlangıcın gerisine kaçılamaz
+ tekYon(c){if(c.s>T.bitis&&c.s<T.bitis+900){if(this.vit){const p=at(60,0);c.x=p.x;c.z=p.z;c.y=c.ry=p.y;c.h=p.h;c.s=60;c.d=0;c.i=idx(60);c.vl=c.yaw=0;return}
+   if(!c.done)this.finis(c);const kal=T.bitis+262-(c.pos-1)*15-c.s,v=kal>0?Math.sqrt(2*15*kal):0;if(c.v>v)c.v=v;if(c.s>T.bitis+280){const p=at(T.bitis+280,c.d);c.x=p.x;c.z=p.z;c.s=T.bitis+280;c.v=0}}
+  else if(c.s<L-170&&c.s>T.bitis+900){const p=at(L-170,c.d);c.x=p.x;c.z=p.z;c.s=L-170;c.v=Math.max(0,c.v)}}
  fall(c){this.emit('fall',{c:c.n,x:c.x,y:c.ry-3,z:c.z});c.dead=1.5;c.wrecks++;c.v=0;c.fell=1;c.dd=0;c.dr=0;c.bo=false;c.nitro=0;c.air=false}
  wall(c,sg,ov,nd,road,fx,fz){const rx=-c.tz,rz=c.tx,wx=fx*c.v-fz*c.vl,wz=fz*c.v+fx*c.vl,vn=(wx*rx+wz*rz)*sg;c.x-=rx*sg*ov;c.z-=rz*sg*ov;c.d=nd;if(vn<=0)return;
   if(Math.abs(road)<1.35){c.h+=road*Math.min(1,.09+vn*.012);c.v=Math.max(0,c.v-vn*.27);c.vl*=.2}else{c.v*=.5;c.vl=0}c.dq*=.3;c.da*=.3;c.x-=rx*sg*vn*.011;c.z-=rz*sg*vn*.011;if(c.dd&&vn>12)c.dd=0;
@@ -186,14 +192,14 @@ export class Sim{
    if(!live){if(c.i<0){project(c.x,c.z,-1,c);c.ry=c.y}continue}if(c.i<0){project(c.x,c.z,-1,c);c.ry=c.y}
    if(c.bot||c.done||c.away)this.bot(c,dt);c.nitro=Math.max(0,c.nitro-dt);if(c.shield>0){c.shield-=dt;if(c.shield<=0){c.shield=0;this.emit('sbreak',{c:c.n,x:c.x,y:c.y,z:c.z,q:1})}}c.shock=Math.max(0,c.shock-dt);c.spin=Math.max(0,c.spin-dt);
    if(!this.move(c,dt))continue;
-   if(Math.abs(c.v)<2&&this.t>3){c.stuck+=dt;if(c.stuck>(c.human&&!c.away?3.5:1.8)){c.stuck=0;const e=span(c.s,c.d),d=e.alt?altOff(c.s):0,s=wrap(c.s+9),p=at(s,d);c.x=p.x;c.z=p.z;c.h=p.h;c.v=16;c.vl=0;c.ghost=1.5;c.y=ground(s,d,p.y);c.i=idx(s)}}else c.stuck=0;
+   if(Math.abs(c.v)<2&&this.t>3&&!(c.done&&T.bitis)){c.stuck+=dt;if(c.stuck>(c.human&&!c.away?3.5:1.8)){c.stuck=0;const e=span(c.s,c.d),d=e.alt?altOff(c.s):0,s=wrap(c.s+9),p=at(s,d);c.x=p.x;c.z=p.z;c.h=p.h;c.v=16;c.vl=0;c.ghost=1.5;c.y=ground(s,d,p.y);c.i=idx(s)}}else c.stuck=0;
    // kilitlenme
    if(c.slots.length&&c.slots[0].t==='gudum'){let b=190,t=-1;for(const o of this.cars){if(o===c||o.dead||o.done||o.ghost>0)continue;const g=dw(o.s,c.s);if(g>4&&g<b&&Math.abs(o.d-c.d)<9+g*.12){b=g;t=o.n}}if(t!==c.lock){c.lock=t;c.lockT=0}else if(t>=0){const q=c.lockT;c.lockT+=dt;if(q<=.5&&c.lockT>.5)this.emit('lock',{c:c.n,o:t})}}else{c.lock=-1;c.lockT=0}
    if(!c.done&&c.slots.length<3)for(const p of this.pads)if(p.cd<=0&&Math.abs(p.x-c.x)<3&&Math.abs(p.z-c.z)<3&&Math.abs(p.y-c.y)<2.5&&(p.x-c.x)**2+(p.z-c.z)**2<6.8){c.slots.push({t:p.type,n:p.type==='atis'?3:1});this.emit('pick',{c:c.n,k:p.type,x:p.x,y:p.y+1.4,z:p.z});p.cd=2.6;p.type=pickType();break}
    c.mineD=99;for(const m of this.mines){const g=dw(m.s,c.s);if(g>0&&g<60&&Math.abs(m.d-c.d)<3.4)c.mineD=Math.min(c.mineD,g)}}
   for(const p of this.pads)if(p.cd>0)p.cd-=dt;
   this.contacts();this.weapons(dt);this.rank();
-  const hum=this.cars.filter(c=>c.human);if(!this.over&&this.firstDone&&((hum.length&&hum.every(c=>c.done))||this.t-this.firstDone>40||this.cars.every(c=>c.done))){this.over=true;this.emit('over',{})}}
+  const hum=this.cars.filter(c=>c.human);if(!this.over&&this.firstDone&&((hum.length&&hum.every(c=>c.done))||this.t-this.firstDone>(T.bitis?75:40)||this.cars.every(c=>c.done))){this.over=true;this.emit('over',{})}}
  contacts(){const A=this.cars;for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];if(a.dead||b.dead)continue;const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;if(l2>400){a.rel[j]=0;continue}
    const fx=Math.sin(a.h),fz=Math.cos(a.h),lz=dx*fx+dz*fz,lx=-dx*fz+dz*fx,key=j,was=a.rel[key]||0,now=lz>0?1:-1;
    // yakın geçiş
@@ -225,8 +231,10 @@ export class Sim{
  view(){return this}
 }
 const r2=v=>Math.round(v*100)/100;
+// tek yön pistte bitişe kalan yol (km)
+export const kalan=c=>Math.round(Math.max(0,T.bitis-(c.s>T.bitis+900?c.s-L:c.s))/100)/10;
 // oyuncunun göstergesi: sıra, tur, can, nitro, güçler, uyarılar
-export const hudOf=(c,laps,n)=>({p:c.pos,l:Math.min(laps,Math.max(1,c.lap+1)),hp:Math.round(100*c.hp/c.spec.hp),b:Math.round(c.boost),wd:c.warn?Math.round(c.warnD):0,mi:c.mineD<45?Math.round(c.mineD):0,k:c.lock,kt:Math.round(c.lockT*10)/10,pt:c.pts,s:c.slots.map(s=>s.t+s.n),w:c.warn?1:0,d:c.dead>0?1:0,f:c.done?1:0,dn:c.done?Math.round(c.done*10)/10:0,v:Math.round(Math.abs(c.v)*3.6),n:n});
+export const hudOf=(c,laps,n)=>({p:c.pos,l:Math.min(laps,Math.max(1,c.lap+1)),hp:Math.round(100*c.hp/c.spec.hp),b:Math.round(c.boost),wd:c.warn?Math.round(c.warnD):0,mi:c.mineD<45?Math.round(c.mineD):0,k:c.lock,kt:Math.round(c.lockT*10)/10,pt:c.pts,s:c.slots.map(s=>s.t+s.n),w:c.warn?1:0,d:c.dead>0?1:0,f:c.done?1:0,dn:c.done?Math.round(c.done*10)/10:0,v:Math.round(Math.abs(c.v)*3.6),n:n,km:T.bitis?kalan(c):undefined});
 export function pack(S){return[r2(S.t),S.cars.map(c=>[r2(c.x),r2(c.y),r2(c.z),Math.round(c.h*1000)/1000,r2(c.v),r2(c.pitch),r2(c.roll),r2(c.in.st),Math.round(c.hp),(c.nitro>0?1:0)|(c.shield>0?2:0)|(c.shock>0?4:0)|(c.dead>0?8:0)|(c.ghost>0?16:0)|(c.drift>.3?32:0)|(c.in.b&&!c.dd?64:0)|(c.done?128:0)|(c.bo?256:0)|(c.air?512:0)|(c.in.g?1024:0),c.pos,c.lap,r2(c.s),r2(c.vl),r2(c.sus),r2(c.ry)]),S.shots.map(s=>[s.id,s.k==='gudum'?0:1,r2(s.x),r2(s.y),r2(s.z)]),S.mines.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z)]),S.domes.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z),m.arm>0?1:0]),S.pads.map(p=>p.cd>0?'-':PK.indexOf(p.type)).join(''),S.solids.map(o=>o.off?1:0).join(''),S.hz.map(o=>o.on?1:0).join('')]}
 // telefonda: gelen anlık durumları oynatır. Tampon, ölçülen ağ dalgalanmasına göre uzar/kısalır.
 export class Remote{constructor(cars,track){setTrack(track|0);this.b=[];this.pads=makePads();this.solids=T.solids.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,h:p.h,off:0}});this.hz=T.hazards.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,on:true}});this.cars=cars.map(c=>({...c,in:{st:0,b:0},x:0,y:0,z:0,ry:0,h:0,v:0,vl:0,sus:0,pitch:0,roll:0,hp:100,s:0,pos:1,lap:0,lock:-1,lockT:0}));this.off=null;this.jit=.02;this.iv=.033;this.shots=[];this.mines=[];this.domes=[]}

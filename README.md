@@ -55,8 +55,15 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 - Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
+- İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
+
+## İstanbul pistleri
+
+`istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
+
+Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Lobideki resimler: `uretim/onizleme.mjs`.
 
 ## Kod
 
