@@ -14,3 +14,7 @@ export const loadSound=()=>bin('ses.bin');
 const COL=['asfalt','beton','c0','c1','c2','c3','c4','c5','dukkan','cim','kaya'],DET=['asfalt_n','c0_n','c1_n','c2_n','c3_n','c4_n','c5_n','c0_o','c1_o','c2_o','c3_o','c4_o','c5_o','dukkan_o','dukkan_n','kaya_n'];
 export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','png',1],['palmiye','png',1],['patlama','jpg',0],...(q==='dusuk'?[]:DET.filter(n=>q==='yuksek'||!/_n$/.test(n)).map(n=>[n,'jpg',0]))].filter(x=>!A.tex[x[0]]);let k=0;const ld=new T.TextureLoader();
  return Promise.all([loadCar(q!=='dusuk'),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(base+n+'.'+e,t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:q==='orta'?4:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}
+
+// hafif motorun dosyaları (public/v/h): ilerlemesi görünsün diye parça parça okunur
+export const ilerleme={f:null};
+export const binH=n=>once['h/'+n]=once['h/'+n]||new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',base+'h/'+n+'.bin?s=1');x.responseType='arraybuffer';x.onprogress=e=>{ilerleme.f&&e.lengthComputable&&ilerleme.f(n,e.loaded/e.total)};x.onload=()=>x.status===200||x.status===0&&x.response?ok(x.response):no(Error(n+' '+x.status));x.onerror=()=>no(Error(n));x.send()}).catch(e=>{delete once['h/'+n];throw e});

@@ -70,4 +70,10 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 `npm test` oyun kurallarını ölçer: drift ödülü, zıplama, güdümden kaçış, kalkan, çarpışma, pist sınırı, bot zorluğu, paket kaybı.
 
-`?gfx=dusuk` en hafif grafiği, `?pist=0|1|2` pisti açar.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2` pisti açar. `?kor` 3D çizemeyen TV'yi taklit eder.
+
+### Zayıf TV'ler
+
+TV tarayıcılarında oyun kendiliğinden "Hafif (TV)" grafiğine geçer (`src/hafif.js`). Bu motor WebGL 1 ile çalışır ve ışığı, gölgesi, görünürlüğü önceden hesaplanmış pistleri (`public/v/h/`) çizer. Hız düşerse çözünürlüğü ve görüş uzaklığını azaltır, gerekirse 30 kareye sabitler. TV hiç 3D çizemiyorsa sıralamayı ve haritayı gösterir, herkes arabasını telefonunda görür.
+
+Pist, doku ya da araç modeli değişince hazır dosyaları yeniden üret: `node uretim/hafif.mjs` (Playwright gerekir).
