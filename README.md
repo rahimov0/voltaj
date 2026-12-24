@@ -72,6 +72,10 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 `?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2` pisti açar. `?kor` 3D çizemeyen TV'yi taklit eder.
 
+### TV olmadan, telefonda
+
+Siteye telefondan girince `kol.html` açılır. "TELEFONDA OYNA" bir oda kurar: tek başına yarışılır ya da linkle, QR ile veya kodla en çok 6 kişi kendi telefonundan katılır. Yarışı odayı kuran telefon hesaplar (`src/oda.js`), o çıkınca oda kapanır. Telefonda TV ekranını açmak için adrese `?tv` ekle.
+
 ### Zayıf TV'ler
 
 TV tarayıcılarında oyun kendiliğinden "Hafif (TV)" grafiğine geçer (`src/hafif.js`). Bu motor WebGL 1 ile çalışır ve ışığı, gölgesi, görünürlüğü önceden hesaplanmış pistleri (`public/v/h/`) çizer. Hız düşerse çözünürlüğü ve görüş uzaklığını azaltır, gerekirse 30 kareye sabitler. TV hiç 3D çizemiyorsa sıralamayı ve haritayı gösterir, herkes arabasını telefonunda görür.

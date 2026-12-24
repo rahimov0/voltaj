@@ -27,9 +27,10 @@ const ICE={iceServers:CF.ice||[{urls:'stun:stun.l.google.com:19302'}]};
 const RTC=typeof RTCPeerConnection!=='undefined'&&!qs.has('nortc');
 const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,1800);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
 export class Host{constructor(room,h){this.h=h;this.c=new Map();this.m=[];this.box=new Box(room);
-  this.box.ready.then(()=>{this.T=this.box.topic;this.m=URLS.map(u=>new Mqtt(u,[this.T+'/h'],(b,m)=>this.box.open(b,'h').then(o=>o&&this.recv(o,m)),()=>h.status(this.m.filter(x=>x.ok).length)))},()=>h.status(-1));
-  setInterval(()=>{const n=Date.now();for(const c of this.c.values()){c.q=0;if(c.on&&n-c.last>4500){c.on=false;h.leave(c)}}},700)}
- recv(o,m){if(typeof o._i!=='string'||o._i.length>24||typeof o._k!=='string')return;let c=this.c.get(o._i);if(!c){if(o.t!=='hi'||this.c.size>60)return;c={id:o._i,key:o._k,on:false,n:0,q:0};this.c.set(o._i,c)}
+  this.box.ready.then(()=>{if(this.off)return;this.T=this.box.topic;this.m=URLS.map(u=>new Mqtt(u,[this.T+'/h'],(b,m)=>this.box.open(b,'h').then(o=>o&&this.recv(o,m)),()=>h.status(this.m.filter(x=>x.ok).length)))},()=>h.status(-1));
+  this.iv=setInterval(()=>{const n=Date.now();for(const c of this.c.values()){c.q=0;if(c.on&&n-c.last>4500){c.on=false;h.leave(c)}}},700)}
+ stop(){this.off=true;clearInterval(this.iv);for(const m of this.m)m.close();for(const c of this.c.values())if(c.pc)c.pc.close()}
+ recv(o,m){if(this.off||typeof o._i!=='string'||o._i.length>24||typeof o._k!=='string')return;let c=this.c.get(o._i);if(!c){if(o.t!=='hi'||this.c.size>60)return;c={id:o._i,key:o._k,on:false,n:0,q:0};this.c.set(o._i,c)}
   if(c.key!==o._k||!(o._n>c.n))return;c.n=o._n;c.m=m;if(o.t==='offer')return this.answer(c,o.sdp);this.msg(c,o)}
  msg(c,o){if(++c.q>140)return;c.last=Date.now();
   // aynı telefon ikinci sekmede açılırsa eski sekme bırakılır

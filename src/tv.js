@@ -1,6 +1,6 @@
 import './poly.js';
 import qrcode from 'qrcode-generator';
-import {Sim,CARS,COLS,pack,Remote} from './sim.js';import {World3D,Chase,TvCam,shake,VIEWS} from './render.js';import {Host,Phone,MQ} from './net.js';import {Audio3} from './audio.js';import {Hud,MiniMap,h,set,tm} from './hud.js';import {TRACKS,T as TRK,setTrack} from './track.js';import {loadWorld} from './assets.js';import {Garage,clean as look} from './garage.js';import {Hafif,glVar,loadHafif,yakinArac} from './hafif.js';import {ilerleme} from './assets.js';
+import {Sim,CARS,COLS,pack,Remote,hudOf} from './sim.js';import {World3D,Chase,TvCam,shake,VIEWS} from './render.js';import {Host,Phone,MQ} from './net.js';import {Audio3} from './audio.js';import {Hud,MiniMap,h,set,tm} from './hud.js';import {TRACKS,T as TRK,setTrack} from './track.js';import {loadWorld} from './assets.js';import {Garage,clean as look} from './garage.js';import {Hafif,glVar,loadHafif,yakinArac} from './hafif.js';import {ilerleme} from './assets.js';
 const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search),PREVIEW=!!window.VOLTAJ_ONIZLEME;
 const TVUA=/Tizen|Web0S|webOS|SMART-TV|SmartTV|Android TV|BRAVIA|AFT|VIDAA|Hisense|CrKey|GoogleTV|NetCast|HbbTV/i.test(navigator.userAgent),MOB=/iPhone|iPad|Android.*Mobile/i.test(navigator.userAgent);
 // ekran kartı ne yapabiliyor: null → hiç 3D yok, iki:false → yalnız eski WebGL (hafif motor yeter)
@@ -125,7 +125,7 @@ function ownSet(a){const k=a.map(q=>q[0]).join()+'|'+a.length;if(G.own.k===k&&ow
 // ana TV'den gelen gösterge bilgisini araca işle
 function applyHud(S){for(const p of own){const c=p.sc,o=G.hud[c.n];c.pts=0;c.boost=0;c.slots=[];c.warn=0;c.mineD=99;if(!o)continue;c.pts=o.pt;c.boost=o.b;c.warn=o.w;c.warnD=o.wd;c.mineD=o.mi||99;c.lock=o.k;c.lockT=o.kt;c.done=o.f?o.dn||1:0;c.slots=o.s.map(s=>({t:s.slice(0,-1),n:+s.slice(-1)}))}}
 function resume(p){if(mode==='yaris'&&p.sc&&p.rc===raceNo){net.send(p.c,startMsg(p));if(paused)net.send(p.c,{t:'dur',on:1,ad:durAd})}}
-const hudMsg=c=>({p:c.pos,l:Math.min(cfg.laps,Math.max(1,c.lap+1)),hp:Math.round(100*c.hp/c.spec.hp),b:Math.round(c.boost),wd:c.warn?Math.round(c.warnD):0,mi:c.mineD<45?Math.round(c.mineD):0,k:c.lock,kt:Math.round(c.lockT*10)/10,pt:c.pts,s:c.slots.map(s=>s.t+s.n),w:c.warn?1:0,d:c.dead>0?1:0,f:c.done?1:0,dn:c.done?Math.round(c.done*10)/10:0,v:Math.round(Math.abs(c.v)*3.6),n:sim.cars.length});
+const hudMsg=c=>hudOf(c,cfg.laps,sim.cars.length);
 // Görüntüyü kendi çizenlere (diğer TV'ler, telefon ekranı) saniyede 30 durum; doğrudan bağlanamayana aracı üzerinden 8 durum
 function feed(dt,ev){for(const e of ev){const o={};for(const k in e)o[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k];evq.push(o)}snapT+=dt;hudT+=dt;const T=tvs.filter(t=>t.c.on);
  if(hudT>.066){hudT=0;hudN++;for(const p of live())if(p.c&&inRace(p)&&(net.direct(p.c)?hudN%2===0:hudN%5===0))net.send(p.c,{t:'h',...hudMsg(p.sc)});for(const t of T)if(net.direct(t.c)||hudN%3===0){const a=onTv(t.n).filter(inRace).map(p=>[p.sc.n,hudMsg(p.sc)]);if(a.length&&a.length<5)net.send(t.c,{t:'H',a},net.direct(t.c))}}
