@@ -1,6 +1,6 @@
 {
   "name": "voltaj",
-  "version": "5.4.0",
+  "version": "5.5.0",
   "scripts": {
     "build": "esbuild src/tv.js --bundle --minify --target=chrome51 --outdir=public --log-level=warning && esbuild src/kol.js --bundle --minify --target=chrome68,safari15 --outdir=public --log-level=warning",
     "test": "node --test test/sim.test.mjs"

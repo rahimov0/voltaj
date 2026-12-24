@@ -63,7 +63,7 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 `istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
 
-Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Lobideki resimler: `uretim/onizleme.mjs`.
+Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Yol, apartman, dükkân ve korkuluk dokularını `yenidoku.py` çizer. Karşı şeritteki trafik ve park etmiş arabalar yalnız görüntüdür: ağları `5_kur.py` üretir, `src/hafif.js` çizer. Lobideki resimler: `uretim/onizleme.mjs`.
 
 ## Kod
 

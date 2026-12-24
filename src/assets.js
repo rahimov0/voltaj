@@ -17,4 +17,4 @@ export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','
 
 // hafif motorun dosyaları (public/v/h): ilerlemesi görünsün diye parça parça okunur
 export const ilerleme={f:null};
-export const binH=n=>once['h/'+n]=once['h/'+n]||new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',base+'h/'+n+'.bin?s=1');x.responseType='arraybuffer';x.onprogress=e=>{ilerleme.f&&e.lengthComputable&&ilerleme.f(n,e.loaded/e.total)};x.onload=()=>x.status===200||x.status===0&&x.response?ok(x.response):no(Error(n+' '+x.status));x.onerror=()=>no(Error(n));x.send()}).catch(e=>{delete once['h/'+n];throw e});
+export const binH=n=>once['h/'+n]=once['h/'+n]||new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',base+'h/'+n+'.bin?s=2');x.responseType='arraybuffer';x.onprogress=e=>{ilerleme.f&&e.lengthComputable&&ilerleme.f(n,e.loaded/e.total)};x.onload=()=>x.status===200||x.status===0&&x.response?ok(x.response):no(Error(n+' '+x.status));x.onerror=()=>no(Error(n));x.send()}).catch(e=>{delete once['h/'+n];throw e});

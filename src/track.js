@@ -46,6 +46,7 @@ export function setTrack(i){i=TRACKS[i]?i:0;if(i===cur)return T;cur=i;T=TRACKS[i
  for(let i=0;i<N;i++){const a=m(i-1),b=m(i+1),dx=px[b]-px[a],dz=pz[b]-pz[a],l=Math.hypot(dx,dz);tx[i]=dx/l;tz[i]=dz/l;slope[i]=(py[b]-py[a])/(2*DS);W[i]=lerpK(T.w,i*DS);AO[i]=altOff(i*DS)}
  const k0=F();for(let i=0;i<N;i++){const a=m(i-2),b=m(i+2);k0[i]=(tx[a]*tz[b]-tz[a]*tx[b])/(4*DS)}
  for(let i=0;i<N;i++){let s=0;for(let j=-4;j<=4;j++)s+=k0[m(i+j)];K[i]=s/9}return T}
+TRACKS.forEach(t=>t.genis=s=>lerpK(t.w,s));
 export const trackIndex=()=>cur;
 export const idx=s=>Math.floor(wrap(s)/DS)%N;
 export const wrap=s=>((s%L)+L)%L;
