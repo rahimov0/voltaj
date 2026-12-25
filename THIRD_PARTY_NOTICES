@@ -24,7 +24,7 @@ VOLTAJ - THIRD PARTY NOTICES
    - Overture Maps Foundation, release 2026-12-16.0   https://docs.overturemaps.org/attribution/
    - Elevation: Mapzen Terrain Tiles on AWS Open Data (SRTM, GMTED2010, ETOPO1)
      https://registry.opendata.aws/terrain-tiles/
-     Files: public/v/h/p3.bin, src/istanbul.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/)
+     Files: public/v/h/p3.bin, p5.bin, src/istanbul.js, src/baku.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/)
 
 5. Textures and sounds
    - ambientCG grass and rock textures, CC0   https://ambientcg.com

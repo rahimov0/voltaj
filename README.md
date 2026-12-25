@@ -60,6 +60,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Dev Adım, Dağcı, Yayla ve Çekirge bu gövdelerden türetildi: `uretim/arazi.mjs` koca tekerlek, süspansiyon ve gövde parçaları ekler. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
 - İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
+- Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -72,6 +73,14 @@ Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu
 `test/istanbul.test.mjs` haritadaki üçgenleri tarar; yola bina, köprü ayağı ya da duvar girerse düşer.
 
 Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Yol, apartman, dükkân ve korkuluk dokularını `yenidoku.py` çizer. Karşı şeritteki trafik ve park etmiş arabalar yalnız görüntüdür: ağları `5_kur.py` üretir, `src/hafif.js` çizer. Lobideki resimler: `uretim/onizleme.mjs`.
+
+## Bakü şehir pisti
+
+`baku` gerçek Formula 1 güzergâhını birebir ölçekte izler: Azadlıq Meydanı, Puşkin, Xaqani, Bülbül, Zərifə Əliyeva, İçerişehir surlarının dibi, İstiqlaliyyət, Niyazi, Azneft Meydanı ve Neftçilər düzlüğü. Tur 5,97 km'dir (gerçeği 6,003 km). Yarış akıcı kalsın diye yol gerçeğinden geniştir: en dar yer 10,4 m (gerçeği 7,6 m), en keskin virajın yarıçapı 15 m. Gerçeğinde olmadığı için rampa yoktur.
+
+Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir. Kız Kulesi, surlar, Hükümet Evi, Alev Kuleleri, Hilal Otel, Halı Müzesi ve televizyon kulesi `kur.py` içinde elle kurulur, biçimleri sadedir. Surların batı kısmının yeri yaklaşıktır. Tribünler, pit binasının cephesi ve reklam panoları uydurmadır.
+
+Yeniden üretmek için boş bir klasörde sırayla: `1_veri.py segment|building|water|land_use|infrastructure`, `2_yukseklik.py`, `hat.py` (yol çizgisi ve `src/baku.js`), `kur.py` (`public/v/h/p5.bin`). Hepsi `uretim/baku/` içindedir, dokuları `doku.py` çizer. `test/istanbul.test.mjs` bu pisti de tarar.
 
 ## Çiftlik Yolu ve arazi araçları
 
@@ -115,7 +124,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5` pisti açar (5: Çiftlik Yolu). `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6` pisti açar (5: Çiftlik Yolu, 6: Bakü). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 

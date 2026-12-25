@@ -1,4 +1,4 @@
-import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';
+import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';import {BAKU} from './baku.js';
 // Pist verisi. Her şey (s: yol boyunca metre, d: merkezden sağa metre) koordinatında tanımlı.
 // w: [s,yarıGenişlik] düğümleri · alt: ana yoldan ayrılıp dönen ikinci yol · ramps · solids · hazards · pads
 // engebe: bozuk yol [baş, son, dalga yüksekliği, sol, sağ] · kasis: [metre, yükseklik, 1 ise köprü derzi]
@@ -41,7 +41,14 @@ export const TRACKS=[
  // bozuk yol parçaları [baş, son, dalga yüksekliği]: aracı havalandırmaz, süspansiyonu çalıştırır, tutunmayı azaltır
  engebe:[[298,346,.19],[744,786,.21],[1138,1174,.18],[1404,1454,.21],[1652,1698,.23],[1998,2062,.25],[2224,2282,.19],[2432,2467,.21],[2648,2702,.25],[2912,2958,.21],[3196,3248,.23]],
  hazards:[[286,4,4],[690,-3.5,4],[1108,3.4,4.4],[1468,-4,3.6],[1868,3.6,4.2],[2566,-3.6,4.4],[2900,4,3.8],[3290,-3.6,4.4]].map(([s,d,r])=>({k:'camur',s,d,r})).concat([[176,3.2,5.4],[430,4.2,5.1],[655,3.8,5.4],[1010,-4,5.4],[1345,-3.6,5.1],[1730,3.8,5.4],[2076,-3.8,5.4],[2212,3.4,5.4],[2477,3.4,5.1],[2718,3.8,5.1],[3000,-3.6,5.7],[3264,4.2,5.4]].map(([s,d,r])=>({k:'su',s,d,r})),[[1908,7.6],[3375,6.8]].map(([s,r])=>({k:'dere',s,d:0,r}))),
- rows:[150,400,560,740,850,1130,1290,1500,1700,1950,2090,2240,2460,2620,2800,3040,3190,3400,3500]}];
+ rows:[150,400,560,740,850,1130,1290,1500,1700,1950,2090,2240,2460,2620,2800,3040,3190,3400,3500]},
+// Bakü F1 şehir pisti: kapalı tur, gerçek sokaklar (uretim/baku). Gerçeğinde olmadığı için rampa yoktur
+{id:'baku',name:'Bakü',info:'Gerçek Formula 1 şehir pisti, 6 km, 20 viraj. Hükümet Evi, İçerişehir surları, Kız Kulesi ve 2 km\'lik Neftçilər düzlüğü.',theme:'baku',dosya:'p5',nokta:BAKU.N,adim:4,bas:0,w:BAKU.w,ramps:[],
+ solids:[[1262,2.4],[1265,5],[1268,7.4],[3352,-2.4],[3355,-4.8]].map(KN),
+ hazards:[[520,4.4,3.2],[1905,-3.6,3.2],[3460,3.4,3.2],[5180,-4.4,3.6],[5560,4.6,3.6]].map(SU).concat([[1010,-4.6,3.4],[3985,3.8,3.4],[4420,5,3.6]].map(KU)),
+ // İçerişehir'in dar yokuşu ve yamalı sokaklar
+ engebe:[[1272,1312,.045,.5,9],[2590,2632,.028],[3358,3398,.045,-9,-.5]],
+ rows:[190,440,760,1080,1400,1660,1960,2300,2470,2960,3200,3560,3860,4260,4560,4860,5060,5330,5640]}];
 // İstanbul yolunun zemini: köprü derzleri, E-5'te bozuk asfalt ve su, Kadıköy sokaklarında kasis, sahilde kum. Rampalara ve engellere değmeyecek yere konur
 const ISTZ=(()=>{const z={engebe:[],kasis:[[3040,.045,1],[4690,.045,1]],hazards:[],solids:[]},bos=(s,b)=>!IST.ramps.some(r=>s>r.s-b-25&&s<r.s+130)&&![...IST.hazards,...IST.solids].some(o=>o.s>s-16&&o.s<s+b+12)&&!IST.rows.some(r=>r>s-6&&r<s+4)&&!(s>2960&&s<4760);
  for(let s=420,n=0;s<IST.bitis-260;s+=230){let q=s;while(!bos(q,46)&&q<s+150)q+=6;if(q>=s+150)continue;const y=n&1?1:-1,k=s>16300?['kum','su','kum','bozuk']:s>12700?['kasis','su','bozuk','su']:['bozuk','su','su','bozuk'],t=k[n++%4];
@@ -53,15 +60,15 @@ export const uzunluk=i=>TRACKS[i].bitis?Math.round(TRACKS[i].bitis/1000)+' km':'
 export let T=null,L=0,N=0,DS=2,px,py,pz,tx,tz,K,slope,W,AO; // AO: ikinci yolun merkez kayması (yoksa NaN)
 const noktalar=s=>{const a=s.split(/[ ,]/),o=new Float64Array(a.length);for(let i=0;i<a.length;i++)o[i]=(i>2?o[i-3]:0)+a[i]/100;return o};
 // seçim ekranındaki harita için pistin kaba çizgisi; o an yüklü piste dokunmaz
-export function cizgi(i){const t=TRACKS[i],o=[];if(t.nokta){const a=noktalar(t.nokta);for(let k=t.bas/10;k<=(t.bas+t.bitis)/10;k+=12)o.push([a[k*3],a[k*3+2]])}else{const c=new CatmullRomCurve3(t.P.map(p=>new Vector3(...p)),true,'centripetal');for(let k=0;k<120;k++){const p=c.getPointAt((k/120+t.shift)%1);o.push([p.x,p.z])}}return o}
+export function cizgi(i){const t=TRACKS[i],o=[];if(t.nokta){const a=noktalar(t.nokta);if(!t.bitis)for(let k=0;k<a.length/3;k+=8)o.push([a[k*3],a[k*3+2]]);else for(let k=t.bas/10;k<=(t.bas+t.bitis)/10;k+=12)o.push([a[k*3],a[k*3+2]])}else{const c=new CatmullRomCurve3(t.P.map(p=>new Vector3(...p)),true,'centripetal');for(let k=0;k<120;k++){const p=c.getPointAt((k/120+t.shift)%1);o.push([p.x,p.z])}}return o}
 let cur=-1;const m=i=>((i%N)+N)%N;
 const lerpK=(a,s)=>{if(s<a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(s<a[i][0]){const u=(s-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[i-1][1]+(a[i][1]-a[i-1][1])*u*u*(3-2*u)}return a[a.length-1][1]};
 const sm=u=>{u=u<0?0:u>1?1:u;return u*u*u*(u*(u*6-15)+10)};
 export const altOff=s=>{const a=T.alt;if(!a||s<a.a||s>a.b)return NaN;return a.o*sm((s-a.a)/a.ease)*sm((a.b-s)/a.ease)};
 export function setTrack(i){i=TRACKS[i]?i:0;if(i===cur)return T;cur=i;T=TRACKS[i];
- const F=()=>new Float32Array(N),ham=T.nokta&&noktalar(T.nokta),curve=ham?null:new CatmullRomCurve3(T.P.map(p=>new Vector3(p[0],p[1],p[2])),true,'centripetal');if(ham){N=ham.length/3*5;DS=2;L=N*2}else{curve.arcLengthDivisions=4000;L=curve.getLength();N=Math.floor(L/2);DS=L/N}
+ const AD=()=>(T.adim||10)/2,F=()=>new Float32Array(N),ham=T.nokta&&noktalar(T.nokta),curve=ham?null:new CatmullRomCurve3(T.P.map(p=>new Vector3(p[0],p[1],p[2])),true,'centripetal');if(ham){N=ham.length/3*AD();L=N*2;DS=2;if(!T.bitis){DS=0;for(let i=0;i<ham.length;i+=3){const j=(i+3)%ham.length;DS+=Math.hypot(ham[j]-ham[i],ham[j+2]-ham[i+2])}DS=(L=DS)/N}}else{curve.arcLengthDivisions=4000;L=curve.getLength();N=Math.floor(L/2);DS=L/N}
  px=F();py=F();pz=F();tx=F();tz=F();K=F();slope=F();W=F();AO=F();
- if(ham){const n=N/5;for(let i=0;i<N;i++){const j=(i+T.bas/2)%N,b=Math.floor(j/5),u=j/5-b,c=k=>{const p0=ham[(b+n-1)%n*3+k],p1=ham[b*3+k],p2=ham[(b+1)%n*3+k],p3=ham[(b+2)%n*3+k];return p1+.5*u*(p2-p0+u*(2*p0-5*p1+4*p2-p3+u*(3*(p1-p2)+p3-p0)))};px[i]=c(0);py[i]=c(1);pz[i]=c(2)}}
+ if(ham){const a=AD(),n=N/a;for(let i=0;i<N;i++){const j=(i+T.bas/2)%N,b=Math.floor(j/a),u=j/a-b,c=k=>{const p0=ham[(b+n-1)%n*3+k],p1=ham[b*3+k],p2=ham[(b+1)%n*3+k],p3=ham[(b+2)%n*3+k];return p1+.5*u*(p2-p0+u*(2*p0-5*p1+4*p2-p3+u*(3*(p1-p2)+p3-p0)))};px[i]=c(0);py[i]=c(1);pz[i]=c(2)}}
  else for(let i=0;i<N;i++){const p=curve.getPointAt((i/N+T.shift)%1);px[i]=p.x;py[i]=p.y;pz[i]=p.z}
  if(T.kabart)for(const[s,l,h]of T.kabart)for(let i=0;i<N;i++){const u=(i*DS-s)/l+.5;if(u>0&&u<1)py[i]+=h*(.5-.5*Math.cos(u*Math.PI*2))}
  for(let i=0;i<N;i++){const a=m(i-1),b=m(i+1),dx=px[b]-px[a],dz=pz[b]-pz[a],l=Math.hypot(dx,dz);tx[i]=dx/l;tz[i]=dz/l;slope[i]=(py[b]-py[a])/(2*DS);W[i]=lerpK(T.w,i*DS);AO[i]=altOff(i*DS)}
