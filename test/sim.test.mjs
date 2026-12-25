@@ -42,3 +42,8 @@ test('çiftlik: saman balyası can yakmadan dağılır ve geri gelir; çamur yol
   const hiz=i=>{const s=mk(1,{track:5},i),c=s.cars[0],h=s.hz.find(o=>o.k==='camur');s.solids.length=0;put(s,c,h.s-8,h.d,45);let cikis=0;run(s,1,()=>{c.in.g=1;if(c.cam>0)cikis=c.v});return cikis};
   const yol=hiz(0);assert.ok(yol>30);CARS.forEach((k,i)=>{if(k.arazi)assert.ok(hiz(i)>yol+3,k.name+' '+hiz(i)+' '+yol)});
 });
+test('her aracın motor sesi vardır ve ses dosyasında bulunur',async()=>{
+  const{MOTOR}=await import('../src/audio.js');assert.equal(MOTOR.length,CARS.length);
+  const b=fs.readFileSync(new URL('../public/v/ses.bin',import.meta.url)),n=b.readUInt32LE(0),k=new Set(JSON.parse(b.subarray(8,8+n)).map(h=>h.k));
+  for(const m of new Set(MOTOR))for(const r of[1100,2000,3200,4700,6400,8200])assert.ok(k.has(`e${m}_${r}`),`e${m}_${r}`);
+});

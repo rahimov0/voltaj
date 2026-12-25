@@ -76,6 +76,18 @@ await dene('eğim: izin verilmezse ya da algılayıcı yoksa dokunmatiğe döner
   assert.match(await not(d.p),/cevap vermedi/);await d.c.close();
 });
 
+await dene('bilgisayarda her araçla, ses açıkken yarış çizilir',async()=>{
+  const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&pist=5&'+ARACI,{viewport:{width:640,height:360}},()=>{localStorage['voltaj.kb']='{"car":12,"col":1}'});
+  await p.waitForFunction(()=>window.V&&!document.getElementById('yuk'),0,{timeout:90000});
+  await p.click('#klv');await p.click('#basla');await p.waitForFunction(()=>V.sim&&V.sim.t>.5&&V.aud.B,0,{timeout:90000});
+  assert.equal(await p.evaluate(()=>V.sim.cars.find(c=>c.human).car),12);
+  for(let i=0;i<17;i++){
+    const n=await p.evaluate(i=>{V.sim.cars.find(c=>c.human).car=i;window.CZ=0;const w=V.world;if(!w.say0){w.say0=1;const d=w.draw;w.draw=function(...a){window.CZ++;return d.apply(this,a)}}return V.sim.t},i);
+    await p.waitForFunction(n=>window.CZ>2&&V.sim.t>n,n,{timeout:20000});
+  }
+  assert.deepEqual(hata,[]);await c.close();
+});
+
 await dene('TV sayfası açılır, kare kod çizilir, hata yok',async()=>{
   const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&'+ARACI,{viewport:{width:1280,height:720}});
   await p.waitForFunction(()=>window.V&&document.getElementById('kod').textContent.trim().length===6,0,{timeout:30000});
