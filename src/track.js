@@ -25,7 +25,14 @@ export const TRACKS=[
  hazards:[{k:'alev',s:765,d:-3.6,r:3.1,t:0},{k:'alev',s:800,d:3.6,r:3.1,t:2.1},{k:'alev',s:1120,d:3.5,r:3.6,t:1},{k:'yag',s:565,d:-2.5,r:3.8},{k:'yag',s:1460,d:2.5,r:3.6}],
  rows:[105,300,540,720,880,1055,1290,1440,1650,1790]},
 {id:'istanbul',name:'İstanbul',info:'Gerçek İstanbul yolu, tek yön, 19 km. Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan sahili, Bostancı.',vitrin:3080},
-{id:'kadikoy',name:'Kadıköy - Bostancı',info:'Gerçek İstanbul yolu, tek yön, 6 km. Göztepe, Bağdat Caddesi, Caddebostan sahili, Bostancı.',vitrin:4700,bas:IST.kisa}];
+{id:'kadikoy',name:'Kadıköy - Bostancı',info:'Gerçek İstanbul yolu, tek yön, 6 km. Göztepe, Bağdat Caddesi, Caddebostan sahili, Bostancı.',vitrin:4700,bas:IST.kisa},
+{id:'ciftlik',name:'Çiftlik Yolu',info:'Toprak yol: virajlar, yokuşlar, saman balyaları. Ahırın içinden geçilir. Koca tekerlekli araçlar burada rahat eder.',theme:'ciftlik',dosya:'p4',toprak:1,shift:.03,
+ P:[[-300,6,-235],[-150,6,-246],[10,7,-243],[150,11,-224],[256,19,-170],[298,27,-92],[346,32,-24],[326,34,54],[236,28,84],[150,20,48],[62,11,14],[-24,8,-14],[-104,11,-56],[-176,19,-34],[-204,28,42],[-168,34,106],[-96,36,124],[-24,32,166],[66,24,186],[138,15,140],[226,11,148],[296,11,206],[318,16,296],[262,25,372],[166,30,366],[92,25,308],[14,18,318],[-48,12,382],[-132,10,388],[-198,13,350],[-266,20,358],[-338,25,330],[-336,24,252],[-300,21,182],[-326,14,112],[-400,9,58],[-462,8,-20],[-466,9,-116],[-404,8,-200]],
+ w:[[0,10.4],[300,9],[940,9.2],[1130,8.8],[1240,8.4],[1800,8.8],[2000,9.2],[2650,8.6],[3050,9],[3450,10.4]],
+ ramps:[{s:215,l:16,d:-5,w:3.9,h:2.1},{s:938,l:17,d:0,w:4.4,h:2.3},{s:2392,l:16,d:-4,w:3.9,h:2.1},{s:3128,l:16,d:3.6,w:3.9,h:2.2},{s:3566,l:17,d:5,w:4,h:2.4}],
+ solids:[[118,-3.2],[121,3.4],[352,-.6],[356,5],[452,-5],[598,4.6],[604,-1.2],[792,-4.8],[796,1.6],[884,5],[1176,-4.6],[1181,0],[1330,4.4],[1402,-4.2],[1545,0],[1549,5],[1642,-4.6],[1842,3.6],[1846,-2.4],[1998,-5],[2150,4.2],[2155,-.6],[2288,-4.8],[2500,4.6],[2504,-1],[2742,0],[2746,-4.8],[2836,4.6],[2960,-4.4],[3076,1.2],[3222,-5],[3227,0],[3338,4.8],[3444,-3.6],[3449,3.2]].map(([s,d])=>({k:'saman',s,d})),
+ hazards:[[286,4,4],[690,-3.5,4],[1108,3.4,4.4],[1468,-4,3.6],[1902,3.6,4.2],[2566,-3.6,4.4],[2900,4,3.8],[3290,-3.6,4.4]].map(([s,d,r])=>({k:'camur',s,d,r})),
+ rows:[150,400,560,740,850,1130,1290,1500,1700,1950,2090,2240,2460,2620,2800,3040,3190,3400,3500]}];
 // Gerçek yol pistleri: veri uretim/istanbul.py'den gelir. bas: yolun kaçıncı metresinden başlanır. bitis: yarışın bittiği yer (tek yön).
 // Bitişten başlangıca dönen kapalı hat yalnız hesap içindir, çizilmez ve üzerinde yarışılmaz.
 for(const t of TRACKS)if(t.vitrin){const o=t.bas||0,k=a=>a.filter(x=>x.s>=o+40).map(x=>({...x,s:x.s-o}));Object.assign(t,{theme:'sahil',dosya:'p3',nokta:IST.N,bas:o,bitis:IST.bitis-o,w:IST.w.map(([s,w])=>[Math.max(0,s-o),w]),ramps:k(IST.ramps),hazards:k(IST.hazards),solids:IST.solids.map((x,n)=>({...x,n})).filter(x=>x.s>=o+40).map(x=>({...x,s:x.s-o})),rows:IST.rows.filter(s=>s>o+90).map(s=>s-o)})}
