@@ -433,7 +433,7 @@ K7=np.linspace(-1,1,9);boy=L/round(L/26);YR=(1.12,1.08,1.02)
 def dalga(z):# bozuk yolun fizikteki dalgası ve ona göre ışık
     a,h=z['a'],np.array(z['h']);gs=np.gradient(h,axis=0)
     def f(S,d):
-        i=np.clip(S-a,0,len(h)-1.001)[:,None];j=np.clip(d+10,0,19.999);i0,j0=i.astype(int),j.astype(int);u,w=i-i0,j-j0;al=lambda q:(q[i0,j0]*(1-w)+q[i0,j0+1]*w)*(1-u)+(q[i0+1,j0]*(1-w)+q[i0+1,j0+1]*w)*u;e=al(h);return e,np.clip(1+e*1.9-al(gs)*2.6,.5,1.4)
+        i=np.clip(S-a,0,len(h)-1.001)[:,None];j=np.clip(d+10,0,19.999);i0,j0=i.astype(int),j.astype(int);u,w=i-i0,j-j0;al=lambda q:(q[i0,j0]*(1-w)+q[i0,j0+1]*w)*(1-u)+(q[i0+1,j0]*(1-w)+q[i0+1,j0+1]*w)*u;e=al(h);return e,np.clip(1+e*2.1-al(gs)*2.6,.42,1.5)
     return f
 s0=0.;D17=np.linspace(-1,1,17)
 for z in H0['engebe']+[None]:

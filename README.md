@@ -84,7 +84,17 @@ Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|lan
 
 Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.
 
-Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yakin`.
+Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yakin oz`. `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
+
+## Hız sınıfları
+
+Lobide **Hız sınıfı** seçilir: D (yavaş), C (orta), B (hızlı), A (en hızlı, varsayılan). Sınıf yarıştaki herkesin en yüksek hızını, ivmesini, frenini ve tutuşunu birlikte ölçekler (`src/sim.js` içinde `SINIF` ve `sinifla`). Her aracın garajda görünen kendi sınıf harfi vardır; botlar araçlarını çoğunlukla seçilen sınıftan alır, oyuncu istediği araçla girer.
+
+## Yol fiziği ve çarpışma
+
+- Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistlerinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.
+- Asfalt pistlerde bunların görüntüsü `src/yer.js` ile çalışırken kurulur, iki grafik motoru da aynı köşeleri çizer. Çiftlikte zemin `p4.bin` içindedir.
+- Araçlar birbirine dönük kutu olarak çarpar (`degme`), itme birkaç kareye yayılır ve dönme sınırlıdır (`it`). Yeni araç ya da ölçü eklenirse `test/sim.test.mjs` içindeki çarpışma testi bunu bütün yönlerden dener.
 
 ## Kod
 

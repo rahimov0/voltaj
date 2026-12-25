@@ -58,3 +58,26 @@ test('çiftlik zemini: su, taş ve bozuk yol yol aracını arazi aracından çok
     assert.ok(a.kay<1.5&&a.sars<.4,`${ad}: kayma ${a.kay.toFixed(2)} sarsıntı ${a.sars.toFixed(2)}`);assert.ok(a.hp<12,ad+' hasar '+a.hp)}
   const y=gec(0,2000,2,1.2);assert.equal(y.hava,0,'bozuk yol aracı havalandırmamalı');assert.ok(y.sars>.03,'bozuk yol hissedilmiyor '+y.sars);
 });
+test('araba arabaya çarpınca kimse tek karede durmaz, yoldan keskin dönmez',()=>{
+  const R=Math.PI/180;for(const[ad,d,ds,v1,v2,a1,a2]of[['arkadan',.3,12,58,45,0,0],['hızlı arkadan',.8,14,60,25,0,0],['duran',.5,16,55,0,0,0],['köşeden',1.6,12,58,45,0,0],['yandan',3.2,1,50,50,-12,0],['arka çeyrek',3.2,3.2,52,50,-12,0],['iki yandan',4,0,50,50,-8,8]])for(const[p,q]of[[0,0],[7,6],[6,7],[10,13]])for(const m of[1,-1]){
+    const s=new Sim([{id:'a',name:'a',car:p,col:0},{id:'b',name:'b',car:q,col:1}],{bots:0});s.t=5;s.pads.length=0;s.solids.length=0;const[a,b]=s.cars;put(s,a,40,0,v1);put(s,b,40+ds,d*m,v2);a.h+=a1*m*R;b.h+=a2*m*R;let vur=0,kayip=0;
+    for(let i=0;i<110;i++){a.in.g=1;b.in.g=v2?1:0;const x=a.v,y=b.v;s.step(H);if(a.tch)vur=vur||i;if(vur)kayip=Math.max(kayip,x-a.v,y-b.v);if(vur&&i===vur+45)for(const c of[a,b]){const f=c.h-X.at(c.s,0).h,e=Math.abs(Math.atan2(Math.sin(f),Math.cos(f)))/R;assert.ok(e<9,`${ad} ${p},${q}: çarpmadan sonra ${e.toFixed(0)} derece döndü`)}}
+    assert.ok(vur>0,ad+' temas yok');assert.ok(kayip<16,`${ad} ${p},${q}: bir karede ${kayip.toFixed(1)} m/s kayıp`)}
+});
+test('hız sınıfları: D en yavaş, A en hızlı; her sınıfta araç farkı ve bitiş korunur',async()=>{
+  const{SINIF}=await import('../src/sim.js'),hiz=(sn,car)=>{const s=mk(1,{track:1,sinif:sn},car),c=s.cars[0];put(s,c,1300,0,20);let m=0;run(s,7,()=>{c.in.g=1;m=Math.max(m,c.v)});return m};
+  for(const car of[0,7,10,13]){const v=SINIF.map((_,n)=>hiz(n,car));for(let i=1;i<4;i++)assert.ok(v[i]>v[i-1]*1.08,CARS[car].name+' '+v.map(x=>x|0))}
+  assert.ok(CARS.every(c=>SINIF.some(s=>s.k===c.sn)));assert.ok(hiz(0,7)>hiz(0,10));
+  const s=new Sim([],{bots:10,diff:'orta',laps:1,track:1,sinif:0});while(!s.cars.every(c=>c.done)&&s.t<200){s.step(H);s.ev=[]}assert.ok(s.cars.every(c=>c.done),'D sınıfında herkes bitirir');assert.equal(new Sim([],{sinif:9}).sinif,3);
+  const{Oda}=await import('../src/oda.js'),g=[],o=new Oda('BBBBBB',{msg:m=>g.push(m)},{},false);o.tel.send({t:'hi',name:'a',car:0,col:1});const son=()=>g.filter(m=>m.t==='lob').pop().cfg.sinif;assert.equal(son(),3);o.tel.send({t:'set',k:'sinif',d:1});assert.equal(son(),0);o.tel.send({t:'set',k:'sinif',d:1});assert.equal(son(),1);
+});
+test('yol fiziği her pistte ve her araçta: su yavaşlatır, bozuk yol ve kasis sarsar, hiçbiri rampaya konmaz',()=>{
+  for(const tr of[0,1,2,3,4,5]){const s=mk(1,{track:tr}),T=X.T;assert.ok(T.engebe.length>1&&s.hz.some(o=>o.k==='su'),X.TRACKS[tr].id);if(tr<5)assert.ok(T.kasis.length&&s.solids.some(o=>o.k==='koni'));
+    for(const r of T.ramps.filter(r=>!r.alt)){for(const o of s.hz)if(['su','kum'].includes(o.k)&&Math.abs(o.d-r.d)<r.w+o.r)assert.ok(o.s+o.r<r.s||o.s-o.r>r.s+r.l,`${tr}: ${o.k} ${o.s} rampada`);for(const z of(T.kasis||[]))assert.ok(z[0]<r.s-3||z[0]>r.s+r.l,`${tr}: kasis ${z[0]} rampada`)}
+    const o=s.hz.find(o=>o.k==='su');
+    const gec=(car,su)=>{const s=mk(1,{track:tr},car),c=s.cars[0];s.solids.length=0;if(!su)s.hz.length=0;put(s,c,X.wrap(o.s-9),o.d,48);run(s,.45,()=>{c.in.g=1});return c.v};
+    for(let car=0;car<CARS.length;car++)assert.ok(gec(car,0)-gec(car,1)>.8,`${tr} ${CARS[car].name}: su yavaşlatmadı`);
+    const[a,b,,l]=T.engebe[1],d=l===undefined?0:l<-2?Math.max(l,-8)+3:l+3;for(const car of[0,12]){const s=mk(1,{track:tr},car),c=s.cars[0];s.solids.length=0;put(s,c,a+10,d,45);const E=run(s,.4,()=>{c.in.g=1});assert.ok(E.some(e=>e.t==='sars'),`${tr} bozuk yol ${a}`)}
+    if(T.kasis){const z=T.kasis[0][0],s=mk(1,{track:tr}),c=s.cars[0];s.solids.length=0;put(s,c,z-8,0,45);const E=run(s,.5,()=>{c.in.g=1});assert.ok(E.some(e=>e.t==='sars'),tr+' kasis')}}
+});
+test('oyuncunun kendi aracı için ayrıntılı model dosyası her araçta vardır',()=>{for(let i=0;i<CARS.length;i++){const b=fs.readFileSync(new URL(`../public/v/h/oz/${i}.bin`,import.meta.url)),H=JSON.parse(b.subarray(4,4+b.readUInt32LE(0)));assert.equal(H.m.length,1);assert.ok(H.m[0].n<65536&&H.m[0].top/3>9000,CARS[i].name)}});
