@@ -8,7 +8,7 @@ const SUR=typeof VOLTAJ_SURUM==='undefined'?{}:VOLTAJ_SURUM;
 export const adres=n=>base+n+(SUR[n]?'?s='+SUR[n][0]:'');
 const bin=n=>once[n]=once[n]||al(n,()=>{}).catch(e=>{delete once[n];throw e});
 export const A={tex:{},car:null};
-// Araç dosyası: 17 modelin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
+// Araç dosyası: modellerin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
 const ekli=(a,b)=>{const o={},n=a.p.length/3;for(const k of['p','n','c','r']){o[k]=new a[k].constructor(a[k].length+b[k].length);o[k].set(a[k]);o[k].set(b[k],a[k].length)}o.i=new(n+b.p.length/3>65535?Uint32Array:Uint16Array)(a.i.length+b.i.length);o.i.set(a.i);b.i.forEach((x,k)=>{o.i[a.i.length+k]=x+n});return o};
 const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n+(4-(8+n)%4)%4,D=MeshoptDecoder,src=x=>new Uint8Array(b,o+x[0],x[1]);A.car=A.car||{meta:H.meta,m:H.meta.map(()=>({}))};
  for(const h of H.L){const P=new Int16Array(h.v*4),N=new Int8Array(h.v*4),C=new Uint8Array(h.v*4),I=h.v>65535?new Uint32Array(h.i):new Uint16Array(h.i),U=x=>new Uint8Array(x.buffer);D.decodeVertexBuffer(U(P),h.v,8,src(h.p));D.decodeVertexBuffer(U(N),h.v,4,src(h.n));D.decodeVertexBuffer(C,h.v,4,src(h.c));D.decodeIndexBuffer(U(I),h.i,h.v>65535?4:2,src(h.x));

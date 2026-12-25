@@ -38,8 +38,8 @@ def korkuluk(g,x0,x1,y,tas_=True):
 def cephe(t):
     """1024 piksel: 4 kat (17,6 m) × 5 aralık (18 m)"""
     n=1024
-    if t==0:# petrol zenginlerinin konakları: kemerli pencere, sütunçe, taş korkuluk
-        im=im_(tas(n,n,(229,210,170),32,86));g=ImageDraw.Draw(im);w=n/5
+    if t in(0,9):# petrol zenginlerinin konakları: kemerli pencere, sütunçe, taş korkuluk. 9: aynısının kırmızı tuğlalısı (Şehir Duması)
+        im=im_(tas(n,n,(229,210,170),32,86) if t==0 else tas(n,n,(158,80,60),11,26,20,12));g=ImageDraw.Draw(im);w=n/5
         for f in range(4):
             y=f*256;kem=f%2==0
             for i in range(5):
@@ -86,6 +86,57 @@ def cephe(t):
                     for q in range(4):cam(g,x-80+q*41,y+52,x-45+q*41,y+140,ton=(52,54,52));g.rectangle((x-80+q*41,y+152,x-45+q*41,y+204),fill=(134,88,52),outline=(82,52,30),width=3)
                     g.polygon([(x-96,y+40),(x+96,y+40),(x+84,y+22),(x-84,y+22)],fill=(96,62,36));g.rectangle((x-94,y+214,x+94,y+226),fill=(86,56,32))
                 else:g.rectangle((x-44,y+66,x+44,y+206),fill=(228,206,164),outline=G1,width=3);cam(g,x-32,y+80,x+32,y+194,kem=(i+f)%3==0)
+    elif t==5:# stalin dönemi konutu: cumbalı çıkma, çift sütunlu loca, kararmış taş
+        im=im_(tas(n,n,(212,194,160),28,72,13,6)*(1-.10*np.clip(nz(n,n,60,9),-.4,2))[...,None]);g=ImageDraw.Draw(im);w=n/5;S=(236,220,186)
+        for f in range(4):
+            y=f*256
+            for i in range(5):
+                x=i*w+w/2
+                if i==2:# loca: koyu derinlik, iki ince sütun
+                    g.rectangle((x-92,y+26,x+92,y+226),fill=(120,106,84));g.rectangle((x-92,y+26,x+92,y+62),fill=(92,80,64));cam(g,x-62,y+84,x-8,y+214);cam(g,x+8,y+84,x+62,y+214)
+                    for q in(-88,-30,30,88):g.rectangle((x+q-8,y+30,x+q+8,y+190),fill=S);g.line((x+q+8,y+30,x+q+8,y+190),fill=G2,width=3);g.rectangle((x+q-13,y+26,x+q+13,y+40),fill=A)
+                    korkuluk(g,x-92,x+92,y+184)
+                elif i in(0,4):# çıkma: üçlü pencere
+                    g.rectangle((x-84,y,x+84,y+256),fill=(226,208,172));g.line((x+84,y,x+84,y+256),fill=G2,width=6);g.line((x-84,y,x-84,y+256),fill=A,width=4)
+                    for q in(-52,0,52):cam(g,x+q-21,y+66,x+q+21,y+196)
+                    g.rectangle((x-78,y+200,x+78,y+212),fill=A);g.rectangle((x-70,y+216,x+70,y+238),fill=(206,188,150),outline=G1,width=2)
+                else:g.rectangle((x-46,y+50,x+46,y+206),fill=S,outline=G1,width=2);cam(g,x-36,y+62,x+36,y+198);g.rectangle((x-56,y+38,x+56,y+50),fill=A);g.rectangle((x-52,y+204,x+52,y+214),fill=A)
+                if i in(1,3) and rd.random()<.4:g.rectangle((x-24,y+216,x+24,y+240),fill=(206,206,202),outline=(140,140,136));g.ellipse((x-6,y+218,x+14,y+238),fill=(104,106,108))
+            g.rectangle((0,y+246,n,y+254),fill=S)
+    elif t==6:# Venedik gotiği (İsmailiyyə sarayı): sivri kemer çiftleri, taş dantel, gül bezek. 4 aralık × 3 kat
+        im=im_(tas(n,n,(236,222,190),26,64,9,4));g=ImageDraw.Draw(im);w=n/4;K=(246,234,206)
+        def sivri(x,y0,y1,b,f):g.polygon([(x-b,y1),(x-b,y0+b*1.5)]+[(x-b+b*(1-math.cos(k/8*1.2))*1.57,y0+b*1.5*(1-math.sin(k/8*1.5707))) for k in range(9)]+[(x+b-b*(1-math.cos(k/8*1.2))*1.57,y0+b*1.5*(1-math.sin(k/8*1.5707))) for k in range(8,-1,-1)]+[(x+b,y1)],fill=f)
+        for f in range(3):
+            y=f*341
+            for i in range(4):
+                x=i*w+w/2;sivri(x,y+22,y+306,96,G1);sivri(x,y+27,y+306,91,K)
+                for q in(-42,42):sivri(x+q,y+112,y+288,37,(150,132,100));sivri(x+q,y+119,y+284,31,(48,58,66));g.line((x+q,y+130,x+q,y+284),fill=(110,88,62),width=4);g.line((x+q-30,y+190,x+q+30,y+190),fill=(110,88,62),width=4);g.polygon([(x+q-28,y+284),(x+q-28,y+210),(x+q+8,y+284)],fill=(78,92,102))
+                g.ellipse((x-27,y+62,x+27,y+116),fill=(142,124,94));[g.ellipse((x+math.cos(k*1.571)*12-9,y+89+math.sin(k*1.571)*12-9,x+math.cos(k*1.571)*12+9,y+89+math.sin(k*1.571)*12+9),fill=(58,66,72)) for k in range(4)]
+                g.rectangle((x-6,y+128,x+6,y+288),fill=K);korkuluk(g,x-86,x+86,y+262) if f==1 else g.rectangle((x-92,y+288,x+92,y+302),fill=A)
+                xs=i*w;g.rectangle((xs-15,y,xs+15,y+341),fill=K);g.line((xs+15,y,xs+15,y+341),fill=G1,width=4)
+                for q in range(6):g.ellipse((xs-7,y+20+q*50,xs+7,y+44+q*50),fill=G1)
+            g.rectangle((0,y+314,n,y+338),fill=K)
+            for x in range(0,n,32):g.pieslice((x+2,y+302,x+30,y+332),180,360,fill=(196,176,138))
+            g.rectangle((0,y+336,n,y+341),fill=G2)
+    elif t==7:# 1970 sonrası kamu ve iş binası: dikey beyaz taş, aralarında koyu cam. 6 aralık × 4 kat
+        a=np.ones((n,n,3))*np.array([224,218,204])+nz(n,n,1)[...,None]*2+nz(n,n,40,20)[...,None]*4;im=im_(a);g=ImageDraw.Draw(im);w=n/6
+        for f in range(4):
+            y=f*256
+            for i in range(6):
+                x=i*w;c=rd.choice([(52,70,84),(66,88,102),(80,102,116),(44,58,70)]);g.rectangle((x+34,y,x+w-34,y+256),fill=(98,104,106));g.rectangle((x+38,y+34,x+w-38,y+206),fill=c);g.polygon([(x+38,y+206),(x+38,y+60),(x+w-60,y+34),(x+w-38,y+34)],fill=tuple(int(q*1.25)+6 for q in c));g.line((x+w/2,y+34,x+w/2,y+206),fill=(150,154,152),width=5);g.line((x+38,y+92,x+w-38,y+92),fill=(150,154,152),width=4)
+                if rd.random()<.3:g.rectangle((x+42,y+96,x+w/2-4,y+rd.randrange(130,200)),fill=(196,192,180))
+                g.line((x+33,y,x+33,y+256),fill=(158,150,134),width=5);g.line((x+w-34,y,x+w-34,y+256),fill=(250,246,234),width=4)
+    elif t==8:# Nizami Edebiyat Müzesi: mavi çinili localar, içinde şair heykelleri. 4 aralık × iki kat boyu tek sıra
+        im=im_(tas(n,n,(226,208,170),36,92,12,5));g=ImageDraw.Draw(im);w=n/4;S=(242,226,192);M=[(34,108,142),(24,82,122),(52,140,160),(196,166,92)]
+        for i in range(4):
+            x=i*w+w/2;b=92;sv=lambda b,y0,y1:[(x-b,y1)]+[(x-b*math.cos(k/8*1.5707)**.8,y0+b*1.35*(1-math.sin(k/8*1.5707)**.8)) for k in range(9)]+[(x+b*math.cos(k/8*1.5707)**.8,y0+b*1.35*(1-math.sin(k/8*1.5707)**.8)) for k in range(8,-1,-1)]+[(x+b,y1)];g.polygon(sv(b+16,112,960),fill=S,outline=G1);g.polygon(sv(b,136,940),fill=M[0])
+            for yy in range(180,900,26):
+                for xx in range(int(x-b)+8,int(x+b)-12,26):
+                    if yy>262 or abs(xx+10-x)<(yy-136)*.72-8:g.polygon([(xx+10,yy),(xx+20,yy+10),(xx+10,yy+20),(xx,yy+10)],fill=M[1+((xx//26+yy//26)%3)])
+            H_=(214,204,184);g.rectangle((x-44,850,x+44,940),fill=(188,174,146),outline=G2,width=3);g.polygon([(x-34,850),(x-42,600),(x-30,520),(x+30,520),(x+42,600),(x+34,850)],fill=H_);g.polygon([(x+8,850),(x+14,530),(x+30,520),(x+42,600),(x+34,850)],fill=(178,168,148));g.ellipse((x-21,452,x+21,520),fill=H_);g.pieslice((x-25,440,x+25,496),180,360,fill=(198,188,166));g.line((x-20,600,x+24,660),fill=(160,150,130),width=9)
+            xs=i*w;g.rectangle((xs-26,90,xs+26,980),fill=S);g.line((xs+26,90,xs+26,980),fill=G1,width=5);g.rectangle((xs-36,70,xs+36,96),fill=A,outline=G1)
+        g.rectangle((0,20,n,64),fill=S);g.rectangle((0,64,n,72),fill=G2);g.rectangle((0,980,n,n),fill=S)
+        for x in range(0,n,28):g.rectangle((x,46,x+14,62),fill=G1)
     else:# Hükümet Evi: iki katlı yüksek kemerler
         im=im_(tas(n,n,(233,216,178),30,72,12,5));g=ImageDraw.Draw(im);w=n/5
         for f in range(2):
@@ -172,7 +223,7 @@ def bayrak():# Azerbaycan bayrağı
     g.polygon([(c[0]+(9 if k%2==0 else 4.6)*math.cos(k*math.pi/8),c[1]+(9 if k%2==0 else 4.6)*math.sin(k*math.pi/8)) for k in range(16)],fill='white');return im
 if __name__=='__main__':
     o=Image.new('RGB',(2048,1700),'#444')
-    for i in range(5):o.paste(cephe(i).resize((400,400)),(i*408,0))
+    for i in range(9):o.paste(cephe(i).resize((400,400)).resize((220,220)),(i*226,0))
     o.paste(dukkan(),(0,410));x=0
     for q in(sur(),kule(),yol(),parke(),zemin()):o.paste(q.resize((400,400)),(x,680));x+=408
     y=1090

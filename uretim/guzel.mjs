@@ -1,6 +1,6 @@
 // Araçların yakın görünümünü güzelleştirir: plakaya yazı, stop camına renk, egzoz ucuna çelik tonu; orta seviyenin (1) ayrıntı parçalarını
 // en ayrıntılı seviyeden (0) parça parça yeniden sadeleştirir, böylece egzoz, difüzör ve lamba ezilmez.
-// Kullanım: node uretim/guzel.mjs && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yakin oz   (bir kez uygulanır, yeniden çalışırsa atlar)
+// Kullanım: node uretim/guzel.mjs && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yk oz   (bir kez uygulanır, yeniden çalışırsa atlar)
 import {MeshoptEncoder as E,MeshoptDecoder as D,MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';import path from 'path';await E.ready;await D.ready;await S.ready;
 const K=path.resolve(import.meta.dirname,'../public/v'),U=x=>new Uint8Array(x.buffer,x.byteOffset,x.byteLength),ILK=12;
 const ac=f=>{const b=fs.readFileSync(f),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n)),o=8+n+(4-(8+n)%4)%4;H.L=H.L.filter(h=>h.m<ILK);H.meta=H.meta.slice(0,ILK);for(const h of H.L){const al=x=>new Uint8Array(b.subarray(o+x[0],o+x[0]+x[1]));h.P=new Int16Array(h.v*4);h.N=new Int8Array(h.v*4);h.C=new Uint8Array(h.v*4);h.I=new Uint16Array(h.i);D.decodeVertexBuffer(U(h.P),h.v,8,al(h.p));D.decodeVertexBuffer(U(h.N),h.v,4,al(h.n));D.decodeVertexBuffer(h.C,h.v,4,al(h.c));D.decodeIndexBuffer(U(h.I),h.i,2,al(h.x))}return{f,H}};

@@ -1,10 +1,10 @@
 import {loadSound} from './assets.js';
 // Ses: motorlar egzoz benzetimiyle üretilmiş devir örneklerinden, efektler kayıt/tasarım örneklerinden çalar. Sürekli tını üreten sentez yok.
-const cl=(v,a,b)=>v<a?a:v>b?b:v,RP=[1100,2000,3200,4700,6400,8200],MOTOR=[0,1,2,3,0,0,2,3,3,2,0,1,2,2,0,1,1],TYPE=c=>MOTOR[c.car]||0,GEAR=[0,15,25,35.5,47,59,96];
+const cl=(v,a,b)=>v<a?a:v>b?b:v,RP=[1100,2000,3200,4700,6400,8200],MOTOR=[0,1,2,3,0,0,2,3,3,2,0,1,2,2,0,1,1,2,2,0,0,0,2,3,3,1],TYPE=c=>MOTOR[c.car]||0,GEAR=[0,15,25,35.5,47,59,96];
 export {MOTOR};
 export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir kez bildirilir, oyun sürer
   for(const k of['engines','events','ambient']){const f=this[k];this[k]=(...a)=>{try{return f.apply(this,a)}catch(e){if(!this.hata){this.hata=e;setTimeout(()=>{throw e})}}}}
-  this.on=true;this.eng=[];this.v={motor:.6,efekt:.8};this.B=null;this.last={}}
+  this.on=true;this.h=1;this.eng=[];this.v={motor:.6,efekt:.8};this.B=null;this.last={}}
  // tarayıcı sesi yalnızca bir dokunuş/tuştan sonra açar; telefon araması, kilit gibi kesintilerden sonra da yeniden denenir
  get kapali(){return!this.x||this.x.state!=='running'}
  uyan(){if(this.x&&this.x.state!=='running'&&this.x.state!=='closed')try{const p=this.x.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}
@@ -16,9 +16,10 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  play(k,v=1,r=1,pan=0,lp=0){if(!this.B||!this.B[k]||v<.02)return;const x=this.x,n=x.currentTime;if(this.last[k]&&n-this.last[k]<.045)return;this.last[k]=n;const s=x.createBufferSource(),g=x.createGain();s.buffer=this.B[k];s.playbackRate.value=r*(.96+Math.random()*.08);g.gain.value=Math.min(1,v);let e=s;if(lp){const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;e.connect(f);e=f}if(pan&&x.createStereoPanner){const p=x.createStereoPanner();p.pan.value=cl(pan,-.8,.8);e.connect(p);e=p}e.connect(g);g.connect(this.fx);s.start()}
  mk(c){const x=this.x,t=TYPE(c),f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=900;f.Q.value=.3;g.gain.value=0;f.connect(g);g.connect(this.mo);const e={t,f,g,L:RP.map(r=>this.loop('e'+t+'_'+r,f)),sk:this.loop('lastik',this.fx),wi:this.loop('ruzgar',this.fx),ro:this.loop('yol',this.fx),rpm:1100,gear:1,cut:0,ld:0};return e}
  kill(e){for(const l of[...e.L,e.sk,e.wi,e.ro]){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect()}
+ // h: hız sınıfının hız oranı. Vitesler sınıfın hızına bölünür, yavaş sınıfta da son vitese çıkılır
  // list: dinlenen araçlar (TV'de oyuncular, telefonda kendi aracı)
  engines(list,kis=1){if(!this.x||!this.B)return;const t=this.x.currentTime,dt=cl(t-(this.te||t),0,.1);this.te=t;while(this.eng.length>list.length)this.kill(this.eng.pop());list.forEach((c,i)=>{let e=this.eng[i];if(!e||e.t!==TYPE(c)){if(e)this.kill(e);e=this.eng[i]=this.mk(c)}
-   if(!isFinite(e.rpm))e.rpm=1100;const k=kis/Math.sqrt(list.length),v=Math.max(0,Math.abs(c.v)||0),dead=c.dead>0||c.dead===8||!isFinite(c.v),red=e.t===3?8300:e.t===0?7400:6300;if(!dead&&!c.air){if(v>GEAR[e.gear]*1.0&&e.gear<6){e.gear++;e.cut=.13;this.play('vites',.16*k)}else if(e.gear>1&&v<GEAR[e.gear-1]*.86)e.gear--}
+   if(!isFinite(e.rpm))e.rpm=1100;const k=kis/Math.sqrt(list.length),v=Math.max(0,Math.abs(c.v)||0)/Math.pow(this.h||1,.8),dead=c.dead>0||c.dead===8||!isFinite(c.v),red=e.t===3?8300:e.t===0?7400:6300;if(!dead&&!c.air){if(v>GEAR[e.gear]*1.0&&e.gear<6){e.gear++;e.cut=.13;this.play('vites',.16*k)}else if(e.gear>1&&v<GEAR[e.gear-1]*.86)e.gear--}
    const lo=GEAR[e.gear-1]*.52,u=cl((v-lo)/(GEAR[e.gear]-lo),0,1),on=(c.in&&c.in.g||c.bo||c.nitro>0)&&!(c.in&&c.in.b&&!(c.drift>.3))?1:0;let want=1050+(red-1050)*(.24+.76*u)*(e.gear===1?cl(v/7+.3,.3,1):1);if(c.air&&on)want=red*.97;if(c.drift>.3)want=Math.min(red,want*1.08);if(v<1.5)want=on?2600:1050;
    e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?22:10)));e.ld+=((e.cut>0?.15:on?1:.28)-e.ld)*(1-Math.exp(-dt*14));const r=cl(e.rpm,900,9000);
    let j=0;while(j<4&&r>RP[j+1])j++;const m=cl((r-RP[j])/(RP[j+1]-RP[j]),0,1);e.L.forEach((l,n)=>{l.s.playbackRate.setTargetAtTime(cl(r/RP[n],.45,2.2),t,.02);l.g.gain.setTargetAtTime(n===j?Math.cos(m*1.5708):n===j+1?Math.sin(m*1.5708):0,t,.03)});

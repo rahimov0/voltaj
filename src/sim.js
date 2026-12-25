@@ -1,4 +1,4 @@
-import {at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,T,L,DS,N,K,W} from './track.js';
+import {TRACKS,at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,T,L,DS,N,K,W} from './track.js';
 // Araçlar: özgün tasarımlar. turn: direksiyon tepkisi, dr: drift kabiliyeti, xp: kilit puanı
 export const CARS=[
  {id:'kor',sn:'B',name:'Kor GT',tag:'Dengeli',top:63,acc:25,grip:49,mass:1.0,hp:180,turn:9,dr:1,xp:0},
@@ -18,13 +18,39 @@ export const CARS=[
  {id:'har',sn:'D',name:'Harman 90',tag:'Traktör: çekişi bol',top:58.8,acc:33,grip:56,mass:2.1,hp:306,turn:8.6,dr:.8,xp:0,arazi:1},
  {id:'cek',sn:'C',name:'Çekirge',tag:'Arazi: hafif ve oynak',top:60,acc:31,grip:51,mass:.7,hp:146,turn:12,dr:1.45,xp:1800,arazi:1},
  {id:'yay',sn:'D',name:'Yayla',tag:'Arazi: saman yüklü',top:61.5,acc:26.5,grip:49,mass:1.5,hp:232,turn:7.9,dr:1.05,xp:3200,arazi:1},
- {id:'dev',sn:'B',name:'Dev Adım',tag:'Canavar kamyonet',top:61.5,acc:28.5,grip:46,mass:2,hp:320,turn:7.3,dr:1.25,xp:8000,arazi:1}];
+ {id:'dev',sn:'B',name:'Dev Adım',tag:'Canavar kamyonet',top:61.5,acc:28.5,grip:46,mass:2,hp:320,turn:7.3,dr:1.25,xp:8000,arazi:1},
+ // Sovyet ve Anadolu eskileri, sonra süper arabalar (uretim/yeni.mjs)
+ {id:'alt',sn:'D',name:'Altılı',tag:'Eski toprak, arkadan itişli',top:60.5,acc:26,grip:45,mass:1.0,hp:182,turn:9.4,dr:1.5,xp:0,yay:1.5},
+ {id:'yed',sn:'D',name:'Yeddi',tag:'Krom burun, yana yana gider',top:61,acc:26.5,grip:44.5,mass:1.02,hp:184,turn:9.2,dr:1.6,xp:0,yay:1.45},
+ {id:'bar',sn:'D',name:'Barja 24',tag:'Ağır, yumuşak, uzun yol',top:62,acc:24.5,grip:45.5,mass:1.42,hp:238,turn:7.9,dr:1.35,xp:0,yay:1.8},
+ {id:'koz',sn:'D',name:'Kozlik 469',tag:'Çukur tanımaz',top:59.6,acc:28,grip:48,mass:1.6,hp:262,turn:8,dr:1.05,xp:0,arazi:1,yay:1.5},
+ {id:'mar',sn:'D',name:'Marşrut 65',tag:'Minibüs: çarpan pişman olur',top:60,acc:24.5,grip:46,mass:2,hp:318,turn:7,dr:1,xp:0,yay:1.6},
+ {id:'knt',sn:'D',name:'Kanat 131',tag:'Mahalle efsanesi',top:61.2,acc:26.5,grip:46,mass:1.0,hp:180,turn:9.6,dr:1.45,xp:0,yay:1.35},
+ {id:'xez',sn:'A',name:'Xəzər V12',tag:'Hiper: düzlükte yakalanmaz',top:67.5,acc:24.5,grip:52,mass:.88,hp:142,turn:10.2,dr:.85,xp:0,yay:.6},
+ {id:'alv',sn:'A',name:'Alov RS',tag:'Dev kanat, virajda yapışır',top:64,acc:26,grip:56,mass:.85,hp:146,turn:11.2,dr:.95,xp:0,yay:.6},
+ {id:'qar',sn:'A',name:'Qartal 12',tag:'Uzun burun, bol tork',top:66,acc:27,grip:49.5,mass:1.08,hp:172,turn:9.4,dr:1.2,xp:5000,yay:.75}];
 // fren ve havada çeviklik aracın tutuşundan, ağırlığından ve direksiyonundan gelir. Kor GT 1 sayılır
 for(const c of CARS){const s=(v,a,b)=>Math.max(a,Math.min(b,v));c.fren=s(1+(c.grip-49)*.012-(c.mass-1)*.12,.82,1.18);c.hava=s(Math.pow(c.turn/9,.6)/Math.pow(c.mass,.25),.7,1.35)}
+// gövde yaylanması: y yaylanan değer {x,v}, h hedef, f saniyedeki salınım, z sönüm (1 altı biraz sallanır). Uzun karede de kararlıdır (örtük çözüm)
+export const yaylan=(y,h,dt,f,z)=>{const w=6.2832*f,a=1+2*dt*z*w,b=dt*w*w,d=1/(a+dt*b),x=(a*y.x+dt*y.v+dt*b*h)*d;y.v=(y.v+b*(h-y.x))*d;y.x=x;return x};
 // Hız sınıfları: yarış tek sınıfta sürülür. h: A sınıfına göre hız. Araç hangi sınıftan olursa olsun o yarışın hızına ayarlanır,
 // araçlar arasındaki fark (ivme, tutuş, ağırlık) korunur. Yavaş sınıfta tutunma da azalır: virajlar yine fren ister
 export const SINIF=[{k:'D',ad:'D · Yavaş',h:.6},{k:'C',ad:'C · Orta',h:.74},{k:'B',ad:'B · Hızlı',h:.87},{k:'A',ad:'A · En hızlı',h:1}];
 export const sinifla=(c,n)=>{const h=(SINIF[n]||SINIF[3]).h;return h===1?{...c,h}:{...c,h,top:c.top*h,acc:c.acc*Math.pow(h,.85),grip:c.grip*Math.pow(h,1.45),fren:c.fren*Math.pow(h,.9)}};
+// Haritanın araçları: her pistin her sınıfında o yere yakışanlar. Sıra garajdaki sıradır; her listede puansız açık en az bir araç bulunur
+const FILO={
+ neon:['fin knt kale alt','vez sal bal yed','kor boz tul vol','xez sim alv cita met vol'],
+ sahil:['knt bar fin kale','vez sal cek bar','kor tul boz qar','qar sim xez cita met'],
+ sanayi:['koz mar kale yay har','bal dag vez mar','boz kor dev tul','alv sim vol met qar'],
+ istanbul:['knt mar yed fin','vez knt sal bal dag','kor boz tul vol','sim xez alv cita vol met'],
+ ciftlik:['har koz yay kale','dag cek yay koz','dag cek dev boz','dag dev cek boz'],
+ baku:['alt yed bar koz mar','bar yed vez koz sal','kor boz qar tul vez','xez alv qar sim met cita vol']};
+FILO.kadikoy=FILO.istanbul;
+export const filo=(pist,sinif)=>{const t=TRACKS[pist]||TRACKS[0],f=(FILO[t.id]||FILO.neon)[SINIF[sinif]?sinif:3];return f.split(' ').map(k=>CARS.findIndex(c=>c.id===k))};
+// serbest değilse araç haritanınkilerden olur: seçilen oradaysa o, değilse o haritada son sürülen, o da yoksa açık olan ilki
+export const uygun=(car,pist,sinif,xp=0,son)=>{const f=filo(pist,sinif),ok=i=>f.includes(i)&&CARS[i].xp<=xp;return ok(car)?car:ok(son)?son:f.find(ok)??f[0]};
+// oyuncunun aracını yarışa uydurur. sec: garajda en son seçtiği, hat: her haritada son sürdüğü
+export const aracSec=(p,c,xp)=>{const k=c.pist+'.'+c.sinif,h=p.hat=p.hat||{},s=p.sec===undefined?p.car|0:p.sec;p.car=c.serbest?CARS[s]&&CARS[s].xp<=xp?s:0:uygun(s,c.pist,c.sinif,xp,h[k]);h[k]=p.car;return p.car};
 export const POW={
  gudum:{name:'Güdüm',col:'#f2503f'},dalga:{name:'Dalga',col:'#a878e8'},atis:{name:'Atış',col:'#f0a83c'},simsek:{name:'Şimşek',col:'#4f9be8'},
  mayin:{name:'Mayın',col:'#e85fae'},nitro:{name:'Nitro',col:'#5fd487'},kalkan:{name:'Kalkan',col:'#6fd3e6'},tamir:{name:'Tamir',col:'#f3f6ff'}};
@@ -50,11 +76,11 @@ export function makePads(){const o=[],add=(s,d,h)=>{const p=at(s,d);o.push({s,d,
 const DIFF={kolay:{corner:.7,cap:.87,react:.34,noise:2.2,fire:2.8,boost:.25,drift:0,alt:.15,dodge:.12,smart:.3},orta:{corner:.81,cap:.955,react:.18,noise:.8,fire:1.4,boost:.7,drift:.22,alt:.4,dodge:.5,smart:.7},zor:{corner:.9,cap:1.01,react:.09,noise:.2,fire:.6,boost:1,drift:.6,alt:.6,dodge:.85,smart:1}};
 export class Sim{
  // entrants:[{id,name,car,col,rim,neon,kap,nit}]
- constructor(entrants,{bots=8,diff='orta',laps=3,track=0,sinif=3}={}){setTrack(track);this.track=track;this.sinif=SINIF[sinif]?sinif:3;const vit=T.bitis&&laps>50?T.vitrin:0;this.vit=vit;// vit: lobideki gösteri sürüşü, yolun güzel yerinden başlar
+ constructor(entrants,{bots=8,diff='orta',laps=3,track=0,sinif=3,serbest=false}={}){setTrack(track);this.track=track;this.sinif=SINIF[sinif]?sinif:3;const vit=T.bitis&&laps>50?T.vitrin:0;this.vit=vit;// vit: lobideki gösteri sürüşü, yolun güzel yerinden başlar
   this.laps=T.bitis&&!vit?1:laps;this.diff=DIFF[diff]||DIFF.orta;this.t=-4.2;this.over=false;this.ev=[];this.shots=[];this.mines=[];this.domes=[];this.waves=[];this.nid=1;this.cars=[];this.firstDone=0;this.stat={};
   const used=new Set(entrants.map(e=>e.col)),free=COLS.map((_,i)=>i).filter(i=>!used.has(i)),names=[...BOT].sort(()=>zar()-.5),R=n=>zar()*n|0;
-  // botlar çoğunlukla yarışın sınıfından araç seçer; toprak yolda arazi araçları önce gelir
-  const sec=()=>{const ar=!!T.toprak&&zar()<.6,u=CARS.map((_,i)=>i).filter(i=>!!CARS[i].arazi===ar),k=u.filter(i=>CARS[i].sn===SINIF[this.sinif].k),l=k.length&&zar()<.7?k:u;return l[R(l.length)]};
+  // botlar haritanın araçlarını sürer. Serbest yarışta çoğunlukla yarışın sınıfından seçerler; toprak yolda arazi araçları önce gelir
+  const fl=filo(track,this.sinif),sec=()=>{if(!serbest)return fl[R(fl.length)];const ar=!!T.toprak&&zar()<.6,u=CARS.map((_,i)=>i).filter(i=>!!CARS[i].arazi===ar),k=u.filter(i=>CARS[i].sn===SINIF[this.sinif].k),l=k.length&&zar()<.7?k:u;return l[R(l.length)]};
   const grid=[];for(let i=0;i<bots;i++)grid.push({id:'b'+i,name:names[i%12],car:sec(),col:free.length?free.splice(R(free.length),1)[0]:i%12,rim:R(4),neon:0,kap:zar()<.55?0:R(6),nit:R(4),bot:true});
   [...grid,...entrants].forEach((e,i)=>{const spec=sinifla(CARS[e.car]||CARS[0],this.sinif),s=vit?vit-i*7:L-10-i*7,d=i%2?4.2:-4.2,p=at(s,d);
    this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,bot:!!e.bot,human:!e.bot,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:vit?0:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},

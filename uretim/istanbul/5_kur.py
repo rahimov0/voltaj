@@ -1,5 +1,5 @@
 # İstanbul pistini kurar: rota.json, dem.npz ve Overture verisinden → public/v/h/p3.bin + src/istanbul.js
-import json,math,struct,io,sys,random,numpy as np
+import json,math,re,struct,io,sys,random,numpy as np
 from collections import defaultdict
 from scipy.ndimage import gaussian_filter1d as gf
 from scipy.spatial import cKDTree
@@ -119,7 +119,8 @@ def kat(d,a,x,z,s,k,h):
 KISA=(3500,6200)
 # gerçek yükseklikler (skyscrapercenter.com) ve kendine özgü yapılar. BICIM: ad → (yükseklik, cephe türü, renk)
 BICIM={'Çiftçi Towers':(194,3,(.92,1.0,1.08)),'Sigorta Bilgi Ve Gözetim Merkezi':(116,3,(.95,1.02,1.05)),'Akasya Kule':(194,4,(1.,1.,1.)),'İstanbul Oyuncak Müzesi':(11,1,(1.12,1.1,1.02))}
-OZEL=[]
+OZEL=[];CAMI=[]
+cami_mi=lambda ad,cl:cl=='mosque' or bool(ad and re.search(r'\bCami',ad))
 # yolun iki yanındaki boşluk, binanın bütün kenarı boyunca ölçülür (yalnız köşelere bakınca yolu kesen uzun binalar kaçıyordu)
 def yolbos(p):
     c=np.array(shapely.segmentize(p,2.).exterior.coords);e,j=ag.query(c);sol=((c-P[j])*np.c_[-T_[j,1],T_[j,0]]).sum(1)<0
@@ -150,6 +151,7 @@ for d,i,q,h,k,ad,cl in BIN:
         if su(cx,cz):continue
         tg.polygon([((a-gx0)/2,(b-gz0)/2) for a,b in c],fill=float(top))
         yak=np.array(gor[max(0,i-9):i+10]);typ=random.choices([0,1,2,3,4],[5,5,3.5,.3 if H<34 else 4,.7])[0];ren=np.array(random.choice(RENK))*rr(.9,1.06);ou=random.randrange(8)/8;ov=random.randrange(8)/8;top=max(top,tb.max()+3)
+        if cami_mi(ad,cl) and p.area>90:CAMI.append((p,cx,cz,float(tb.min()),s,0));nb+=1;continue
         if ad in BICIM:typ=BICIM[ad][1];ren=np.array(BICIM[ad][2])
         for a in range(len(c)):
             A_,B_=c[a],c[(a+1)%len(c)];l=np.hypot(*(B_-A_))
@@ -183,6 +185,7 @@ for d,i,q,h,k,ad,cl in BIN:
         for t in tr.geoms:V+=[(a,top,b) for a,b in list(t.exterior.coords)[:3]]
         V=np.array(V);ekle(DUZ,s,V,np.c_[V[:,0],V[:,2]]/9%16,isik(np.array([0,1.,0]))*np.array(CAT[3+random.randrange(3)])*rr(.8,1.1),np.arange(len(V)));nb+=1
     else:
+        if cami_mi(ad,cl) and ad!='Büyük Mecidiye Camii' and p.area>90 and not su(cx,cz):CAMI.append((p,cx,cz,float(dem(cx,cz))-1,s,1));continue
         kopru=s>2500 and s<6600
         if not kopru and d>(420 if s<12300 else 330) and not(h and h>60):continue
         if kopru and d>700 and random.random()<.35:continue
@@ -321,7 +324,9 @@ YE=shapely.union_all(YE);shapely.prepare(YE);yes=lambda x,z:shapely.contains_xy(
 def zrenk(x,z,s=None,d=None):
     n=np.sin(x/37)*np.cos(z/29)*.06+np.sin(x/11+z/17)*.04;g=yes(x,z)
     if s is not None:g=g|((s>1300)&(s<12300)&(d<70))|((s>16950)&(d<45))
-    a=np.array([.62,.70,.40]);b=np.array([.80,.79,.77]);return (np.where(g[...,None],a,b)*(1+n[...,None]))
+    kuru=.5+.5*np.sin(x/53+np.sin(z/71)*2)*np.cos(z/47);a=np.array([.56,.63,.39])*(1-kuru[...,None])+np.array([.67,.66,.44])*kuru[...,None];b=np.array([.80,.79,.77]);w=np.where(g,1.,0.)
+    if s is not None:w=np.maximum(w,np.where((s>250)&(s<12350),np.clip((330-d)/200,.25,.85),0))# yol çevresi çıplak beton değil: kuru ot ve toprak
+    return (a*w[...,None]+b*(1-w[...,None]))*(1+n[...,None])
 RG=zrenk(XX,ZZ,s_[ii],dd);gz_,gx_=np.gradient(YYs,HU);NN=np.stack([-gx_,np.ones_like(gx_),-gz_],-1);CC=isik(NN)*RG;CC[k]*=golge(XX[k],YYs[k],ZZ[k])[...,None]
 tri=0;hc=defaultdict(list)
 for j in range(nz-1):
@@ -569,6 +574,25 @@ for k,(x,z,tx,tz,w,s,ic) in enumerate(YANT):
     if q<YW[j]/2+.8 or m<Wd[o]+(18 if OTO[0]<s_[o]<OTO[1] else 5) or su(x,z) or viy[o] or not bos(x,z,1):continue
     g0=float(zemin(np.array([x]),np.array([z]))[0]);h=RY.uniform(5.5,8.5);agac(AGAC,x,g0-.2,z,h,h*.92,float(np.clip(s,S0,S1)),.8 if golge(x,g0+5,z)<.9 else 1.);AG.append((x,z))
 random.setstate(_r)
+# şevlerde çalı ve sık ağaç: E-5 kenarı. Kendi rastgelesi var, oyun nesnelerinin yeri değişmesin
+RC=random.Random(11);_r=random.getstate();nc=0
+def cali(s,d,H,ww,c):
+    x,_,z,_,_=[float(q) for q in at(s,d)];e,j=ag.query((x,z))
+    if su(x,z) or viy[j] or e<Wd[j]+1.6 or dolu(x,z) or yerY(x,z)<.35 or TP[int((z-gz0)/2),int((x-gx0)/2)]>-90:return 0
+    g0=float(zemin(np.array([x]),np.array([z]))[0])-.25;a=RC.uniform(0,3.14);t=c*(.72 if golge(x,g0+2,z)<.9 else 1.);V=[];U=[];C=[];I=[]
+    for q in(0,1.5708):
+        X,Z=math.cos(a+q)*ww/2,math.sin(a+q)*ww/2;o=len(V);V+=[(x-X,g0,z-Z),(x+X,g0,z+Z),(x+X,g0+H,z+Z),(x-X,g0+H,z-Z)];U+=[(.004,.36),(.996,.36),(.996,.996),(.004,.996)];C+=[(.66*t,.72*t,.60*t)]*2+[(t*1.04,t,.86*t)]*2;I+=list(QI+o)
+    ekle(AGAC,s,V,U,np.array(C),I,cift=1,al=1,kucuk=1);return 1
+for s in np.arange(340,12300,6.5):
+    for e in(1,-1):
+        ic=Wf(s)+(2.6 if e>0 else 19.5)
+        for _ in range(2):
+            if RC.random()<.62:nc+=cali(s+RC.uniform(-3,3),e*(ic+RC.random()**1.6*26),RC.uniform(1.1,2.6),RC.uniform(2.2,4.6),RC.uniform(.82,1.12))
+random.seed(12)
+for s in np.arange(1250,12250,9.):
+    for e in(1,-1):
+        if RC.random()<.8:dik(s+RC.uniform(-4,4),e*(Wf(s)+(10 if e>0 else 27)+RC.random()*48))
+random.setstate(_r);print('çalı',nc)
 print('ağaç',len(AG))
 # ——— lambalar, üst geçitler, levhalar
 for s in np.arange(20,SON-20,46):
@@ -682,7 +706,7 @@ for s,d_ in RAMP:
         a,b=i/n,(i+1)/n;q=lambda u,e,g=None:(lambda t:np.array([float(t[0]),float(t[1])+(gr(u)+.02 if g is None else g),float(t[2])]))(at(s+u*L_*.9999,d_+e*w));dort(RAMPA,s,q(a,-1),q(a,1),q(b,1),q(b,-1),[(0,a*4.7%1),(1,a*4.7%1),(1,a*4.7%1+.47),(0,a*4.7%1+.47)],(1,1,1),(0,1,0),cift=1)
         for e in(-1,1):r=(-T_[int((s+ON)/2),1]*e,0,T_[int((s+ON)/2),0]*e);dort(DUZ,s,q(a,e,-.1),q(b,e,-.1),q(b,e),q(a,e),[(0,0),(.5,0),(.5,.3),(0,.3)],(.34,.35,.36),r,cift=1)
     dort(DUZ,s,q(1,-1,-.1),q(1,1,-.1),q(1,1),q(1,-1),[(0,0),(1,0),(1,.3),(0,.3)],(.3,.31,.32),(0,.3,0),cift=1)
-SOL=[];HZ=[]
+SOL=[];HZ=[];random.seed(77)# görünüm değişince engellerin yeri değişmesin
 def bosmu(s,g=45):return not any(-g<s-r['s']<g+50 for r in RL) and not any(abs(s-k_)<120 for k_ in kaps) and not any(abs(s-o['s'])<60 for o in SOL)
 for s in list(range(560,int(BITIS)-150,390)):
     s=s+random.randrange(-60,60)
@@ -701,12 +725,13 @@ for i,o in enumerate(SOL):
         for n,a,l,w in((r,f,3.2,1.4),(-r,-f,3.2,1.4),(f,-r,2.8,1.6),(-f,r,2.8,1.6)):q=c0+n*w;dort(BLOK,o['s'],q-a*l/2,q+a*l/2,q+a*l/2+U,q-a*l/2+U,[(0,0),(1,0),(1,1),(0,1)],(1,1,1),n)
         dort(BLOK,o['s'],*[c0+r*a*1.4+f*b*1.6+U for a,b in((-1,-1),(1,-1),(1,1),(-1,1))],[(0,.1),(.1,.1),(.1,.2),(0,.2)],(1,1,1),(0,1,0));reds.append([round(x,2),round(yy+1.35,2),round(z,2)])
 for o in HZ:
-    V=[];x,yy,z,*_=[float(q) for q in at(o['s'],o['d'])];V.append((x,yy+.035,z));
+    V=[];x,yy,z,tx,tz=[float(q) for q in at(o['s'],o['d'])];eg=(float(at(o['s']+4,o['d'])[1])-float(at(o['s']-4,o['d'])[1]))/8# yokuşta leke yolun eğimine yatar
+    V.append((x,yy+.035,z));
     # yağ birikintisi: kenarı asfalta karışır, içinde hafif gökkuşağı parıltısı
     N_=28;C_=[(.10,.10,.13)];I_=[]
     for t_,ren in((.34,None),(.62,(.075,.075,.085)),(.86,(.10,.10,.105)),(1.06,(.30,.30,.305))):
         for k_ in range(N_):
-            a=k_/N_*6.283;f=o['r']*t_*(.84+.10*math.sin(a*3+x)+.07*math.sin(a*5+z)+.03*math.sin(a*9));V.append((x+math.cos(a)*f,yy+.035,z+math.sin(a)*f));C_.append(ren or tuple(.13+.055*math.sin(a*2+p_) for p_ in(0,2.1,4.2)))
+            a=k_/N_*6.283;f=o['r']*t_*(.84+.10*math.sin(a*3+x)+.07*math.sin(a*5+z)+.03*math.sin(a*9));V.append((x+math.cos(a)*f,yy+.035+(math.cos(a)*tx+math.sin(a)*tz)*f*eg,z+math.sin(a)*f));C_.append(ren or tuple(.13+.055*math.sin(a*2+p_) for p_ in(0,2.1,4.2)))
     for k_ in range(N_):
         q_=(k_+1)%N_;I_.append((0,1+k_,1+q_))
         for h_ in range(3):b_=1+h_*N_;I_+=[(b_+k_,b_+N_+k_,b_+N_+q_),(b_+k_,b_+N_+q_,b_+q_)]
@@ -726,6 +751,70 @@ for d,i,q,h,k,ad,cl in BIN:
         x,z=q[:-1].mean(0);B0=2.;F=dict(uz=1,kose=kose_(x,z));BEY=(1.06,1.03,.97);kutu((CEPHE,1),0,x,B0-3,z,22,20,22,.9,.43,BEY,**F);silindir(DUZ,x,z,[B0+16,B0+20,B0+26,B0+30,B0+32],[9.5,9.5,8,4,.2],[BEY,(.66,.69,.72),(.66,.69,.72),(.66,.69,.72)],**F)
         for a in(-13,13):silindir(DUZ,x+a,z-9,[B0-3,B0+27,B0+28,B0+36,B0+43],[1.5,1.2,2,1,.1],[BEY,BEY,BEY,(.6,.64,.68)],n=8,**F)
         break
+# ——— camiler: yerleri ve büyüklükleri gerçek veriden, biçimleri sade (kübik gövde, kasnak, kurşun kubbe, minare)
+_c=c;KRS=(.60,.65,.69);RM=random.Random(5)
+def minare(x,z,y0,H,s,r,ren,**k):silindir(DUZ,x,z,[y0-2,y0+H*.60,y0+H*.61,y0+H*.65,y0+H*.80,y0+H],[r*1.2,r,r*1.7,r*1.7,r*.8,.05],[ren]*4+[KRS],n=5,s=s,**k) if k else silindir(DUZ,x,z,[y0-2,y0+H*.20,y0+H*.23,y0+H*.60,y0+H*.61,y0+H*.645,y0+H*.65,y0+H*.80,y0+H],[r*1.35,r*1.35,r,r*.94,r*1.7,r*1.7,r*.8,r*.8,.05],[ren]*7+[KRS],n=8,s=s,**k)
+for p,x,z,y0,s,uzk in CAMI:
+    m=np.array(p.minimum_rotated_rectangle.exterior.coords)[:4];a,b=np.hypot(*(m[1]-m[0])),np.hypot(*(m[2]-m[1]));q=min(1.,math.sqrt(p.area/(a*b))) if p.area<.8*a*b else 1.
+    if a<b:t=(m[2]-m[1])/b;a,b=b,a
+    else:t=(m[1]-m[0])/a
+    a=min(a*q,40);b=min(b*q,34);g=np.array([-t[1],t[0]]);x,z=p.centroid.x,p.centroid.y
+    kose4=lambda f:Polygon([(x+t[0]*u*a*f/2+g[0]*v_*b*f/2,z+t[1]*u*a*f/2+g[1]*v_*b*f/2) for u,v_ in((-1,-1),(1,-1),(1,1),(-1,1))])
+    f=next((f for f in(1,.85,.7,.55) if yolbos(kose4(f))[0].min()>4),0)# dikdörtgen yola taşarsa küçült
+    if not f:print('cami yola sığmadı',s);continue
+    a*=f;b*=f;k=dict(uz=1,kose=kose_(x,z)) if uzk else {};B=tuple(np.array(RM.choice([(1.04,1.0,.92),(1.0,.99,.96),(.98,.93,.84)])));h=min(11,max(5.5,b*.5));R=min(b*.40,10);sk=0 if uzk else s
+    kutu(DUZ,sk,x,y0-2,z,b,h+2,a,t[0],t[1],B,**k);kutu(DUZ,sk,x,y0+h,z,b*1.03,.5,a*1.03,t[0],t[1],tuple(np.array(B)*1.04),**k);kutu(DUZ,sk,x,y0+h,z,R*2.1,R*.42,R*2.1,t[0],t[1],B,**k)
+    yk_=y0+h+R*.42;aa=np.linspace(0,1.5,4 if uzk else 6);silindir(DUZ,x,z,[yk_,yk_+R*.32]+[yk_+R*.32+math.sin(q_)*R*.86 for q_ in aa[1:]]+[yk_+R*1.55],[R,R*1.02]+[math.cos(q_)*R*1.02 for q_ in aa[1:]]+[.04],[B]+[KRS]*7,n=8 if uzk else 14,s=sk,**k)
+    if not uzk:
+        for e in(-1,1):# kubbe kasnağı ve gövde pencereleri
+            for i in range(max(2,int(a/3.4))):
+                u=(i+.5)/max(2,int(a/3.4))-.5
+                for yy0,hh in((1.4,1.9),(h-2.4,1.5)):
+                    if hh+yy0<h-.4:c=np.array([x,z])+t*u*a+g*e*(b/2+.03);kutu(DUZ,s,c[0],y0+yy0,c[1],.12,hh,1.1,t[0],t[1],(.22,.30,.36),kucuk=1)
+        for i in(-1,0,1):c=np.array([x,z])+t*(a/2+1.6)*1+g*i*b*.3;kutu(DUZ,s,c[0],y0-1,c[1],b*.28,5,3.2,t[0],t[1],B) if yolbos(Point(*c).buffer(4))[0].min()>3 else None
+    Hm=min(46,max(19,b*1.9))
+    for i in range(2 if p.area>620 else 1):c=np.array([x,z])+t*(a/2-1.)*(1 if i==0 else -1)+g*(b/2-1.);minare(c[0],c[1],y0+h*.4,Hm,sk,min(1.5,max(.85,b*.05)),B,**k)
+print('cami',len(CAMI))
+# ——— köprüden görünen tarihî siluet: gerçek yer ve yükseklikte, sade biçim
+def ly(la,lo):x,z=xy((lo,la));return x,z,max(1.,float(dem(x,z)))
+def ulu(la,lo,R,hk,mins,Hm,gen):# büyük selatin camisi: gövde, yarım kubbeler, ana kubbe, minareler
+    x,z,b=ly(la,lo);f=dict(uz=1,kose=kose_(x,z));B=(.93,.90,.85);kutu(DUZ,0,x,b-6,z,gen,hk*.45+6,gen,1,0,B,**f);kutu(DUZ,0,x,b+hk*.45,z,gen*.62,hk*.17,gen*.62,1,0,B,**f)
+    for a_,c in((-1,0),(1,0),(0,-1),(0,1)):silindir(DUZ,x+a_*R*1.1,z+c*R*1.1,[b+hk*.40,b+hk*.52,b+hk*.64,b+hk*.70],[R*.85,R*.8,R*.45,.1],[B,KRS,KRS],n=10,**f)
+    silindir(DUZ,x,z,[b+hk*.6,b+hk*.70,b+hk*.86,b+hk*.96,b+hk],[R,R,R*.78,R*.4,.1],[B,KRS,KRS,KRS],n=16,**f)
+    for a_,c,q in mins:minare(x+a_*gen*.56,z+c*gen*.56,b,Hm*q,0,2.1,B,**f)
+D4=[(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)]
+ulu(41.0086,28.9802,16,55,D4,60,76);ulu(41.0054,28.9768,12,43,D4+[(-1,2.2,.86),(1,2.2,.86)],64,64);ulu(41.0162,28.9640,14,53,[(-1,-1,1),(1,-1,1),(-1,-2,.74),(1,-2,.74)],76,62);ulu(41.0172,28.9718,9,36,[(-1,-1,1),(1,-1,1)],52,44)
+x,z,b=ly(41.02565,28.97415);f=dict(uz=1,kose=kose_(x,z));silindir(DUZ,x,z,[b-5,b+40,b+41,b+50,b+51,b+66],[8.5,8.2,8.8,8.8,9.4,.1],[(.80,.74,.64)]*4+[(.42,.46,.50)],n=16,**f)# Galata Kulesi
+x,z,_=ly(41.0211,29.0041);f=dict(uz=1,kose=kose_(x,z));silindir(DUZ,x,z,[-3,1.6,1.61],[26,24,.1],[(.72,.70,.64)]*2,n=14,**f);kutu(DUZ,0,x,1,z,24,8,16,1,0,(1.08,1.06,1.),**f);kutu(DUZ,0,x,1,z,8,17,8,1,0,(1.1,1.08,1.02),**f);silindir(DUZ,x,z,[18,20,23,28],[4.6,4.6,2.6,.1],[(1.05,1.03,.98),KRS,KRS],n=8,**f)# Kız Kulesi
+def saray(a,b,g,h,ren,kl):# kıyı sarayı: uzun beyaz cephe
+    A_,B_=np.array(xy(a[::-1])),np.array(xy(b[::-1]));m=(A_+B_)/2;t=(B_-A_)/np.hypot(*(B_-A_));l=float(np.hypot(*(B_-A_)));f=dict(uz=1,kose=kose_(*m));kutu((CEPHE,1),0,m[0],-1,m[1],g,h+3,l,t[0],t[1],ren,**f);kutu((CEPHE,1),0,m[0],-1,m[1],g*1.25,h+10,l*kl,t[0],t[1],ren,**f);kutu(DUZ,0,m[0],h+9,m[1],g*1.3,1.5,l*kl*1.03,t[0],t[1],(1.05,1.03,.98),**f)
+saray((41.0383,28.9985),(41.0403,29.0031),40,15,(1.14,1.12,1.05),.20);saray((41.0435,29.0152),(41.0444,29.0179),38,16,(1.14,1.12,1.05),.3)# Dolmabahçe, Çırağan
+x,z,b=ly(41.0394,28.9925);kutu((CEPHE,3),0,x,b-8,z,44,150,26,.8,.6,(.80,.92,1.02),uz=1,kose=kose_(x,z))# Süzer Plaza
+uzakarazi(-9000,-3000,-6500,2300,160,lambda x,z:np.broadcast_to(np.array([.66,.67,.58]),x.shape+(3,)),lambda d,x,z:d>2350)
+RM=random.Random(9);nk=0
+for _ in range(9000):# karşı kıyıların kent dokusu: yerleri temsilî küçük bloklar
+    if nk>=1900:break
+    x,z=RM.uniform(-8600,-2600),RM.uniform(-6200,2200);d=ag.query((x,z))[0]
+    if d<1500 or su(x,z):continue
+    b=float(dem(x,z))
+    if b<2.5 or abs(x+5174)<420 and abs(z-55)<420:continue
+    w,l,h=RM.uniform(16,34),RM.uniform(22,52),RM.uniform(11,21)*(1.7 if z<-3600 and RM.random()<.12 else 1);a=RM.uniform(0,3.14);c=np.array(RM.choice(RENK))*RM.uniform(.9,1.08);g=np.array([math.cos(a),math.sin(a)]);q=np.array([-g[1],g[0]]);m=np.array([x,z]);v=np.array([-924-x,-3717-z]);k=dict(uz=1,kose=kose_(x,z));tex=(CEPHE,RM.choice([0,1,2]))
+    for n_,e,W_,D_2 in((g,q,l,w),(q,g,w,l)):# yalnız köprüye bakan iki yüz ve çatı
+        n_=n_ if n_@v>0 else -n_;o=m+n_*D_2/2;A_,B_=o-e*W_/2,o+e*W_/2;dort(tex,0,(A_[0],b-5,A_[1]),(B_[0],b-5,B_[1]),(B_[0],b+h,B_[1]),(A_[0],b+h,A_[1]),[(0,0),(W_/25.6,0),(W_/25.6,(h+5)/25.6),(0,(h+5)/25.6)],tuple(c),np.array([n_[0],0,n_[1]]),cift=1,**k)
+    nk+=1
+print('siluet bloğu',nk)
+# Boğaz sırtlarındaki korular: uzak ağaç kümeleri
+nk=0
+for _ in range(30000):
+    if nk>=2600:break
+    i=RM.randrange(int((KU0-1500+ON)/2),int((KU1+1900+ON)/2));d=RM.uniform(170,1500)*RM.choice((-1,1));x,z=float(P[i,0]-T_[i,1]*d),float(P[i,1]+T_[i,0]*d)
+    if ag.query((x,z))[0]<160 or su(x,z) or not(yes(x,z) or RM.random()<.10):continue
+    b=float(dem(x,z))
+    if b<2:continue
+    H_=RM.uniform(9,15);w=H_*RM.uniform(1.,1.5);t=RM.uniform(.72,1.);a=RM.uniform(0,3.14);V=[];U=[];C=[];I=[]
+    for q in(0,1.5708):X,Z=math.cos(a+q)*w/2,math.sin(a+q)*w/2;o=len(V);V+=[(x-X,b-3,z-Z),(x+X,b-3,z+Z),(x+X,b-3+H_,z+Z),(x-X,b-3+H_,z-Z)];U+=[(.004,.25),(.996,.25),(.996,.996),(.004,.996)];C+=[(.6*t,.66*t,.56*t)]*2+[(t,t,.9*t)]*2;I+=list(QI+o)
+    ekle(AGAC,0,V,U,np.array(C),I,cift=1,al=1,uz=1,kose=kose_(x,z));nk+=1
+print('koru',nk);c=_c
 # dev bayrak: Anadolu yakası girişinde
 FB=Image.new('RGB',(384,256),'#c8102e');fd=ImageDraw.Draw(FB);fd.ellipse((64,64,192,192),fill='white');fd.ellipse((94,77,196,179),fill='#c8102e');cx_,cy_=205,128;fd.polygon([(cx_+(28 if k%2==0 else 10.7)*math.cos(math.pi+k*math.pi/5),cy_+(28 if k%2==0 else 10.7)*math.sin(math.pi+k*math.pi/5)) for k in range(10)],fill='white')
 for s,d_,h_ in((KU1+470,Wf(KU1)+30,58),(BITIS+20,-26,24),(8420,Wf(8420)+22,46)):

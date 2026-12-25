@@ -50,7 +50,7 @@ def golge_yapi(p,h):
     gd.polygon([(a+SX*h,b+SZ*h) for a,b in c],fill=255)
 # ——— binalar
 ESKI=Polygon([(-478,34),(-740,79),(-800,130),(-900,215),(-920,300),(-900,400),(-872,500),(-790,592),(-680,582),(-600,520),(-440,375),(-405,222)])
-TIP={0:(3.6,5,4.4,4),1:(3.6,5,4.4,4),2:(2.,10,3.6,8),3:(3.5,4,3.4,4),4:(5.,5,11.,2)}# aralık m, aralık sayısı, kat m, kat sayısı
+TIP={0:(3.6,5,4.4,4),1:(3.6,5,4.4,4),2:(2.,10,3.6,8),3:(3.5,4,3.4,4),4:(5.,5,11.,2),5:(3.7,5,4.2,4),6:(4.6,4,6.2,3),7:(3.4,6,3.7,4),8:(4.8,4,13.,1),9:(3.6,5,4.4,4)}# aralık m, aralık sayısı, kat m, kat sayısı
 def duvar(s,A,B,y0,y1,t,ren,n,ou=0,**k):
     l=float(np.hypot(*(B-A)));a,na,kh,nk=TIP[t];u=max(1,round(l/a))/na;ov=0;dort(f'cephe{t}',s,(A[0],y0,A[1]),(B[0],y0,B[1]),(B[0],y1,B[1]),(A[0],y1,A[1]),[(ou,ov),(ou+u,ov),(ou+u,ov+(y1-y0)/(kh*nk)),(ou,ov+(y1-y0)/(kh*nk))],ren,(n[0],0,n[1]),**k)
 def cati(s,p,y,ren=(.86,.80,.70),**k):
@@ -58,25 +58,106 @@ def cati(s,p,y,ren=(.86,.80,.70),**k):
     for t in shapely.constrained_delaunay_triangles(p).geoms:
         q=list(t.exterior.coords)[:3];q=q if (q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])<0 else q[::-1];V+=[(a,y,b) for a,b in q]
     if V:V=np.array(V);ekle('duz',s,V,np.c_[V[:,0]-V[0,0],V[:,2]-V[0,2]]/20,isik(np.array([0,1.,0]))*np.array(ren),np.arange(len(V)),**k)
+# adı bilinen binalar: ad → (yükseklik, cephe, renk). Biçim ve renkler fotoğraf tariflerinden, yükseklikler kat sayısından
+OZEL={'Azərbaycan Milli Elmlər Akademiyası Rəyasət Heyəti':(21,6,(1.05,1.02,.95)),'Bakı Səadət Sarayı':(18.6,6,(1.02,1.,.97)),'Bakı Şəhəri İcra Hakimiyyəti':(18.4,9,(1.05,1.,.95)),'Azərbaycan Dövlət Filarmoniyası':(15,0,(1.14,1.03,.76)),
+'Məhəmməd Füzuli adına Əlyazmalar İnstitutu':(14,0,(1.05,1.01,.94)),'Azərbaycan Dövlət İqtisad Universiteti':(19,1,(1.03,1.,.95)),'Muzey Mərkəzi':(19,5,(1.14,1.1,1.06)),'Azərbaycan Dövlət Kukla Teatrı':(11,0,(1.12,1.1,1.06)),
+'Four Seasons':(27,0,(1.06,1.03,.98)),'Prezident Aparatı':(46,7,(1.08,1.08,1.08)),'Nazirlər Kabineti':(28,7,(1.02,.98,.90)),'Heydar Aliyev foundation':(32,2,(.95,1.02,1.06)),'Socar Nəqliyyat idarəsi':(27,5,(1.03,.98,.90)),
+'Hilton':(92,7,(.98,.94,.88)),'Marriott Abşeron Otel':(84,2,(1.02,.94,.80)),'InterContinental':(33,7,(1.06,1.,.9)),'Park Inn Radisson':(33,7,(1.,.97,.93)),'Park Bulvar':(25,2,(1.05,1.05,1.05)),'Bakı Biznes Mərkəzi':(19,2,(.92,1.,1.05)),
+'Bakı Dəniz Vağzalı':(15,7,(1.05,1.05,1.05)),'Landmark-III':(46,2,(.96,1.,1.02)),'Landmark II':(16,5,(.98,.95,.9)),'Landmark-1':(22,7,(1.02,.97,.9)),'City Center / Monolit':(27,5,(1.04,1.,.92)),'Sərhəd Qoşunları Xidməti':(24,5,(.98,.94,.86)),
+'Konstitusiya Məhkəməsi':(19,0,(1.04,1.,.92)),'Azərbaycan Həmkarlar İttifaqları Konfederasiyası':(16,9,(1.02,.98,.92)),'Gənc Tamaşaçılar Teatrı':(15,7,(1.05,1.02,.95)),'BEGOC Business Center':(26,2,(.95,1.,1.04)),'AzerEnerji JSC':(24,7,(1.,.97,.9))}
+MUZE=Point(-573,-94)# Nizami Edebiyat Müzesi'nin gerçek konumu
+RENK=[(1,1,1),(1.03,.99,.92),(.96,.94,.90),(1.04,.97,.86),(.95,.95,.96),(.84,.80,.74),(.88,.86,.84),(1.07,1.05,1.02),(1.02,.92,.80)]
 BI=[];FAR=[];kose=lambda x,z:int((x+3000)//700)*20+int((z+3000)//700);nb=0
+def kubbe(x,z,s,y,r,h,ren,cat=(.44,.56,.54)):# köşe kulesi: kısa silindir, kubbe, sivri uç
+    T=Yer(x,y,z);donel(T,s,'duz',[0,h,h,h+.35],[r,r,r*1.16,r*1.16],[ren,ren*1.05,ren*1.08],n=12);o=[(math.cos(a),math.sin(a)) for a in np.linspace(0,1.45,6)];donel(T,s,'duz',[h+.35+b*r*1.25 for _,b in o]+[h+r*2.1],[a*r*1.05 for a,_ in o]+[.03],[np.array(cat)]*6,n=12)
+    for k in range(6):a=k/6*2*math.pi;Q=Yer(x+math.cos(a)*r,y,z+math.sin(a)*r,math.pi/2-a);kutu(Q,s,'duz',-.32,.32,h*.25,h*.85,-.1,.06,(.20,.24,.28),kucuk=1)
+def geri(p,s,y,h,ren,ic=1.8,cat=(.5,.5,.5)):# geri çekilmiş çatı katı
+    q=p.buffer(-ic,join_style=2);q=max(q.geoms,key=lambda g:g.area) if q.geom_type=='MultiPolygon' else q
+    if q.is_empty or q.area<60:return
+    q=shapely.geometry.polygon.orient(q.simplify(.3),1);c=np.array(q.exterior.coords)
+    for a,b in zip(c,c[1:]):
+        l=float(np.hypot(*(b-a)));n=np.array([(b-a)[1],-(b-a)[0]])/max(l,.01);dort('duz',s,(b[0],y,b[1]),(a[0],y,a[1]),(a[0],y+h,a[1]),(b[0],y+h,b[1]),[(0,0),(1,0),(1,1),(0,1)],ren,(n[0],.25,n[1]))
+        for k in range(int(l/4)):m=a+(b-a)*(k+.5)/max(1,int(l/4));kutu(Yer(m[0],y,m[1],math.atan2(n[0],n[1])),s,'duz',-.7,.7,.5,min(h-.4,2.3),-.3,.22,(.24,.29,.34),kucuk=1)
+    cati(s,q,y+h,cat)
+def onyuz(p):# yola en yakın uzun kenar: orta, yön, boy, dışa normal
+    c=np.array(p.exterior.coords);en=None
+    for a,b in zip(c,c[1:]):
+        l=float(np.hypot(*(b-a)))
+        if l<7:continue
+        n=np.array([(b-a)[1],-(b-a)[0]])/l;m=(a+b)/2;v=P[ag.query(m)[1]]-m;k=float(v@n)/max(1,np.hypot(*v))*min(l,45)
+        if en is None or k>en[0]:en=(k,m,(b-a)/l,l,n)
+    return en
+def susle(p,ad,H,t,s,top,zt,ren,d):
+    en=onyuz(p)
+    if en is None:return
+    _,m,u,l,n=en;ac=math.atan2(n[0],n[1]);T=Yer(m[0],zt,m[1],ac);B=np.array(ren);on=lambda e,ic:m+u*e-n*ic
+    if ad=='Bakı Şəhəri İcra Hakimiyyəti':# Şehir Duması: ortada kaldırıma çıkan kemerli kule, sivri çinko çatı
+        kr=np.array([1.12,1.04,.90]);h=H+6
+        for e in(-4.2,4.2):kutu(T,s,'duz',e-1.1,e+1.1,-1,5.4,-1,3.2,kr)
+        kutu(T,s,'cephe9',-5.3,5.3,5.4,h,-1,3.2,B,m=18);kutu(T,s,'duz',-5.8,5.8,h,h+1,-1.4,3.7,kr)
+        donel(Yer(*T(0,0,1.1),ac+math.pi/4),s,'duz',[h+1,h+7.5,h+7.5,h+10,h+10,h+15],[7.4,3.2,2.6,2.6,3.1,.05],[(.60,.66,.70),(.60,.66,.70),kr,(.60,.66,.70),(.66,.72,.76)],n=4)
+        for f in(-1,1):kutu(T,s,'duz',f*l*.42-3,f*l*.42+3,H,H+2.4,-2.2,.3,kr)
+    elif ad=='Azərbaycan Milli Elmlər Akademiyası Rəyasət Heyəti':# İsmailiyyə: taçlı orta cephe ve sivri kuleler
+        kr=np.array([1.12,1.08,.98]);kutu(T,s,'cephe6',-7,7,0,H+5.5,-1,1.3,B,m=18.4)
+        for e in(-7,-2.4,2.4,7):kutu(T,s,'duz',e-.45,e+.45,0,H+7,.9,1.9,kr);donel(Yer(*T(e,0,1.4)),s,'duz',[H+7,H+10.5],[.62,.04],[kr],n=6)
+        for q in np.arange(-l/2+1,l/2-1,1.7):
+            if abs(q)>8:kutu(T,s,'duz',q-.42,q+.42,H,H+1.7,-.4,.35,kr,kucuk=1)
+        for e in(-l/2+1.2,l/2-1.2):kutu(T,s,'duz',e-1,e+1,0,H+3.4,-1,.6,kr);donel(Yer(*T(e,0,-.2)),s,'duz',[H+3.4,H+7],[1.1,.05],[kr],n=8)
+    elif ad=='Azərbaycan Dövlət Filarmoniyası':# iki yanda kubbeli kule, ortada kemerli teras
+        for e in(-l/2+4,l/2-4):x,z=on(e,3.4);kutu(Yer(x,top,z,ac),s,'cephe0',-3.4,3.4,0,7,-3.4,3.4,B,m=18);kubbe(x,z,s,top+7,3.3,1.6,B*1.02,(.66,.42,.30))
+        geri(p,s,top,3.2,B*.98,6,(.62,.40,.30))
+    elif ad=='Muzey Mərkəzi':# eski Lenin müzesi: bütün çevrede iki kat boyu sütunlar
+        c=np.array(p.exterior.coords);kr=np.array([1.10,1.02,.92])
+        for a,b in zip(c,c[1:]):
+            L_=float(np.hypot(*(b-a)))
+            if L_<9:continue
+            n_=np.array([(b-a)[1],-(b-a)[0]])/L_;v=(b-a)/L_;k=max(2,round(L_/4.6))
+            for j in range(k+1):q=a+v*(1.2+(L_-2.4)*j/k)+n_*1.9;donel(Yer(q[0],zt,q[1]),s,'duz',[-1,.9,.9,14.2,14.2,15],[1.05,1.05,.78,.66,1.05,1.05],[kr]*5,n=10)
+            x,z=(a+b)/2;kutu(Yer(x,zt,z,math.atan2(n_[0],n_[1])),s,'duz',-L_/2-1.6,L_/2+1.6,15,17.4,0,3.1,kr,alt=True);kutu(Yer(x,zt,z,math.atan2(n_[0],n_[1])),s,'duz',-L_/2-1.6,L_/2+1.6,-1,.35,0,3.4,kr*.9)
+    elif ad=='Azərbaycan Dövlət Kukla Teatrı':# üç büyük kemerli beyaz cephe
+        kr=np.array([1.16,1.15,1.12]);kutu(T,s,'duz',-9,9,H,H+3.2,-2,.6,kr)
+        for e in(-9,-3,3,9):kutu(T,s,'duz',e-.7,e+.7,0,H+3.8,.3,1.5,kr);kure(T,s,'duz',(e,H+4.5,.9),(.6,.7,.6),kr,n=6,m=4)
+        for f in(-1,1):x,z=on(f*(l/2-3),3);kubbe(x,z,s,top,2.3,1.6,kr,(.60,.66,.70))
+    elif ad=='Four Seasons':# arduvaz mansart çatı, köşe kubbeleri
+        geri(p,s,top,5.2,np.array([.50,.54,.60]),1.6,(.52,.55,.60))
+        for f in(-1,1):x,z=on(f*(l/2-3.2),3.2);kubbe(x,z,s,top,3.1,5,B,(.46,.50,.56))
+    elif ad=='Hilton':# tepede dönen lokanta
+        x,z=p.centroid.x,p.centroid.y;donel(Yer(x,top,z),s,'duz',[0,3,3,7.5,7.5,9],[9,9,14.5,14.5,15,8],[(.8,.8,.78),(.9,.9,.88),(.34,.44,.52),(.92,.92,.9),(.8,.8,.78)],n=22)
+    elif ad=='Socar Nəqliyyat idarəsi' or ad=='City Center / Monolit':# yüksek kemerli orta gövde
+        kr=np.array([1.08,1.02,.90]);kutu(T,s,'cephe5',-8,8,0,H+4.6,-1,1.2,B,m=18.5)
+        for e in(-8,-2.8,2.8,8):kutu(T,s,'duz',e-.6,e+.6,0,H+4.6,1,1.9,kr)
+        kutu(T,s,'duz',-9,9,H+4.6,H+5.8,-1.6,2.3,kr);geri(p,s,top,3.6,B*.94,3.)
+    elif ad in OZEL and t==7:geri(p,s,top,3.4,np.array([.62,.66,.68]),3.)
+    elif t in(0,1,5,9) and H>12 and d<75:# sıradan binalar: kimi köşe kubbeli, kimi çatı katlı, kimi taçlı
+        z_=random.random();kr=B*np.array([1.05,1.,.90])
+        if z_<.26 and t in(0,9):
+            c=np.array(p.exterior.coords)[:-1];q=c[int(np.argmin(ag.query(c)[0]))];w=np.array([p.representative_point().x,p.representative_point().y])-q;w/=max(.1,np.hypot(*w));x,z=q+w*2.6;kubbe(x,z,s,top,2.1,3.2,B,random.choice([(.44,.56,.54),(.50,.52,.56),(.62,.42,.32)]))
+        elif z_<.55:geri(p,s,top,3.3,B*random.choice([.92,.8]),2.2,random.choice([(.62,.42,.34),(.56,.56,.56)]))
+        elif z_<.8 and l>12:kutu(T,s,'duz',-3.6,3.6,H,H+2.2,-.9,.7,kr);kutu(T,s,'duz',-1.9,1.9,H+2.2,H+3.4,-.8,.6,kr)
+        if random.random()<.5:
+            for _ in range(3):
+                x,z=on(rr(-.4,.4)*l,rr(2.5,6))
+                if p.contains(Point(x,z).buffer(.8)):kutu(Yer(x,top,z,ac),s,'duz',-.5,.5,0,rr(1.4,2.4),-.4,.4,(.74,.62,.50),kucuk=1)
 def bina(p,ad,h,kt,s,d,i):
     global nb
     cx,cz=p.centroid.x,p.centroid.y;A=p.area;eski=ESKI.contains(Point(cx,cz));park=PARK.contains(Point(cx,cz)) and A<2500 and not h and not kt
     if ad=='Baku City Circuit':H=9.;t='pit'
     elif not ad and 720<cx<940 and -515<cz<-435 and A<330:H=7.;t='beyaz'
     elif ad=='Hökumət Evi':H=44.;t=4
-    elif ad=='Azərbaycan Dövlət Filarmoniyası':H=17.6;t=0
+    elif ad in OZEL:H,t,oren=OZEL[ad]
+    elif ad=='Nizami müzesi':H=13.;t=8;oren=(1.06,1.02,.94)
     else:
         f=kt or (random.choice([2,2,3]) if eski else 1 if park or A<70 else random.choice([4,4,5,5,6]) if A>250 else random.choice([2,3,3]))
         if eski:f=min(f,3);t=3;H=f*3.4+.6
         elif h and h>40:t=2;H=h
         elif f>=11:t=2;H=f*3.6
-        else:t=0 if f<=4 and random.random()<.72 or random.random()<.3 else 1;H=5+(f-1)*4.4 if f>1 else 5
+        else:z_=random.random();t=(0 if z_<.66 else 1 if z_<.84 else 9) if f<=3 else (0 if z_<.36 else 5 if z_<.62 else 1 if z_<.88 else 7) if f<=5 else (5 if z_<.4 else 1 if z_<.68 else 7);H=5+(f-1)*4.4 if f>1 else 5
     p=p.simplify(.5)
     if p.geom_type!='Polygon' or p.is_empty:return
-    p=shapely.geometry.polygon.orient(p,1);dis=[np.array(p.exterior.coords)]+[np.array(q.coords) for q in p.interiors];z=yer(dis[0][:,0],dis[0][:,1]);y0=float(z.min())-.8;zt=float(np.median(z));top=max(zt,float(z.max())-1)+H;golge_yapi(p,H);yak=P[::5];yak=yak[np.hypot(*(yak-[cx,cz]).T)<460];g=rr(.90,1.05);ren=np.array(random.choice([(1,1,1),(1.03,.99,.92),(.97,.95,.92),(1.04,.97,.86),(.95,.95,.96)]))*g
+    p=shapely.geometry.polygon.orient(p,1);dis=[np.array(p.exterior.coords)]+[np.array(q.coords) for q in p.interiors];z=yer(dis[0][:,0],dis[0][:,1]);y0=float(z.min())-.8;zt=float(np.median(z));top=max(zt,float(z.max())-1)+H;golge_yapi(p,H);yak=P[::5];yak=yak[np.hypot(*(yak-[cx,cz]).T)<460];g=rr(.90,1.05);ren=np.array(random.choice(RENK))*g
     if t==2:ren=np.array(random.choice([(1,1,1),(.9,1.02,1.05),(1.05,1.,.92)]))
-    if ad=='Azərbaycan Dövlət Filarmoniyası':ren=np.array([1.12,1.0,.70])
+    if ad in OZEL or t==8:ren=np.array(oren)
+    kemer=t in(0,1,5,9) and ad not in OZEL# zemin kat dükkânlı
     for ci,c in enumerate(dis):
         for a,b in zip(c,c[1:]):
             l=float(np.hypot(*(b-a)))
@@ -87,19 +168,23 @@ def bina(p,ad,h,kt,s,d,i):
             if t=='pit':dort('pit',s,(a_[0],y0+.7,a_[1]),(b_[0],y0+.7,b_[1]),(b_[0],top,b_[1]),(a_[0],top,a_[1]),[(0,0),(max(1,round(l/6))/6,0),(max(1,round(l/6))/6,1),(0,1)],(1,1,1),(n[0],0,n[1]));continue
             if t=='beyaz':dort('duz',s,(a_[0],y0,a_[1]),(b_[0],y0,b_[1]),(b_[0],top,b_[1]),(a_[0],top,a_[1]),[(0,0),(1,0),(1,1),(0,1)],(.95,.96,.98),(n[0],0,n[1]));mm=zt+3.4;dort('duz',s,(a_[0]+n[0]*.05,mm,a_[1]+n[1]*.05),(b_[0]+n[0]*.05,mm,b_[1]+n[1]*.05),(b_[0]+n[0]*.05,mm+2.2,b_[1]+n[1]*.05),(a_[0]+n[0]*.05,mm+2.2,a_[1]+n[1]*.05),[(0,0),(1,0),(1,1),(0,1)],(.22,.34,.42),(n[0],0,n[1]));continue
             ou=random.randrange(TIP[t][1])/TIP[t][1];yb=y0
-            if t in(0,1) and H>4.9 and de<70 and ci==0:
+            if kemer and H>4.9 and de<70 and ci==0:
                 u=random.randrange(10)/10;nu=max(1,round(l/3.6))/10;gy=min(top,zt+5);dort('dukkan',s,(a_[0],gy-5,a_[1]),(b_[0],gy-5,b_[1]),(b_[0],gy,b_[1]),(a_[0],gy,a_[1]),[(u,.004),(u+nu,.004),(u+nu,.996),(u,.996)],ren,(n[0],0,n[1]));dort('sur',s,(a_[0],y0-1,a_[1]),(b_[0],y0-1,b_[1]),(b_[0],gy-5,b_[1]),(a_[0],gy-5,a_[1]),[(0,0),(l/6,0),(l/6,.2),(0,.2)],ren,(n[0],0,n[1]),kucuk=1);yb=gy
+            if ad in OZEL and t==9:duvar(s,a_,b_,zt,zt+5,0,ren,n);yb=zt+5;dort('sur',s,(a_[0],y0-1,a_[1]),(b_[0],y0-1,b_[1]),(b_[0],zt,b_[1]),(a_[0],zt,a_[1]),[(0,0),(l/6,0),(l/6,.2),(0,.2)],ren,(n[0],0,n[1]),kucuk=1)# altı kireç taşı, üstü kırmızı tuğla
             if top-yb>.5:duvar(s,a_,b_,yb if yb>y0 or t==2 else top-H,top,t,ren,n,ou) if yb>y0 or t==2 else (duvar(s,a_,b_,zt,top,t,ren,n,ou),dort('sur',s,(a_[0],y0-1,a_[1]),(b_[0],y0-1,b_[1]),(b_[0],zt,b_[1]),(a_[0],zt,a_[1]),[(0,0),(l/6,0),(l/6,.2),(0,.2)],ren,(n[0],0,n[1]),kucuk=1))
-            if t in(0,1,4) and H>8 and de<90 and l>2.5:# taşkın korniş
+            if t in(0,1,4,5,6,8,9) and H>8 and de<90 and l>2.5:# taşkın korniş
                 o=n*.7;q=lambda w,yy,e:(w[0]+o[0]*e,yy,w[1]+o[1]*e);r=ren*np.array([1.06,1.0,.88])*.98
                 dort('duz',s,q(a_,top-.75,1),q(b_,top-.75,1),q(b_,top+.35,1),q(a_,top+.35,1),[(0,0),(1,0),(1,.2),(0,.2)],r,(n[0],0,n[1]));dort('duz',s,q(a_,top-.75,0),q(b_,top-.75,0),q(b_,top-.75,1),q(a_,top-.75,1),[(0,0),(1,0),(1,.2),(0,.2)],r*.72,(0,-1,0));dort('duz',s,q(a_,top+.35,0),q(b_,top+.35,0),q(b_,top+.35,1),q(a_,top+.35,1),[(0,0),(1,0),(1,.2),(0,.2)],r,(0,1,0))
     cati(s,p,top,(.80,.76,.68) if t not in('pit','beyaz') else (.9,.92,.94));nb+=1
+    susle(p,ad,H,t,s,top,zt,ren,d)
     if ad=='Hökumət Evi':# köşe kuleleri ve ortadaki yüksek gövde
         c=np.array(p.minimum_rotated_rectangle.exterior.coords)[:4];o=c.mean(0);u=np.array([-.92,.39]);v=np.array([.39,.92])
         for a,b,w_,h__ in((-36,-22,9,15),(36,-22,9,15),(-36,20,8,12),(36,20,8,12)):
             m=o+u*a+v*b;T=Yer(m[0],top,m[1],math.atan2(*v));kutu(T,s,'cephe4',-w_,w_,0,h__,-w_,w_,ren,m=22);kutu(T,s,'duz',-w_-.8,w_+.8,h__,h__+1.2,-w_-.8,w_+.8,(1.05,.98,.84));kutu(T,s,'cephe4',-w_*.6,w_*.6,h__+1.2,h__+7,-w_*.6,w_*.6,ren,m=22);kutu(T,s,'duz',-w_*.7,w_*.7,h__+7,h__+8,-w_*.7,w_*.7,(1.05,.98,.84))
 SUR=[]
+_mz=min((q for q in binalar() if 500<q[0].area<5000 and not q[1]),key=lambda q:q[0].distance(MUZE))[0]
 for p,ad,h,kt,cl in binalar():
+    if p.equals(_mz):ad='Nizami müzesi';print('müze',p.centroid,p.area)
     cx,cz=p.centroid.x,p.centroid.y;d,i=ag.query((cx,cz));s=float(i*DS);uz=float(shapely.distance(p,YOLA)) if d<400 else d
     if ad in('Tower 1','Tower 2','Tower 3','Crescent Hotel','Qız Qalası','Azərbaycan Xalçası Muzeyi','Carousel'):continue
     if ad=='Crescent City Tower 1':FAR.append((p,h,kt,d,i));continue
@@ -404,5 +489,5 @@ H1,b1=Z.eski(KOK+'public/v/h/p1.bin');H4,b4=Z.eski(KOK+'public/v/h/p4.bin');ix={
 def al(H,b,t,r=0):return((b(t['d']),(t['w'],t['h'])),b(t['a']) if t['a'] else None,r)
 c4=lambda ad,r=0:al(H4,b4,ix[ad],r);c1=lambda i,r=0:al(H1,b1,H1['tex'][i],r);jp=lambda im,q=82,r=1:(jpg(im,q),None,r);tl=D.cit()
 DOKU=dict(duz=c4('duz'),agac=c4('agac'),cim=c4('cim'),ok=c4('ok'),palm=c1(1),servi=c1(3),dama=c1(16),dukkan=jp(D.dukkan()),sur=jp(D.sur()),kule=jp(D.kule()),yol=jp(D.yol(),84),parke=jp(D.parke()),zemin=jp(D.zemin()),sokak=jp(Image.fromarray((np.clip(100+D.nz(256,256,.7)*7,0,255)[...,None]*np.ones(3)).astype('uint8'))),bariyer=jp(D.bariyer(),86),cit=(jpg(tl[0]),jpg(tl[1],90)[0],1),kerb=jp(D.kerb()),tecpro=jp(D.tecpro()),seyirci=jp(D.seyirci(),86),pit=jp(D.pit()),alev=jp(D.alev()),levha=jp(D.levha(YZ),86),bayrak=jp(D.bayrak(),88))
-for t in range(5):DOKU[f'cephe{t}']=jp(D.cephe(t),78)
+for t in range(10):DOKU[f'cephe{t}']=jp(D.cephe(t),78)
 Z.paketle(KOK+'public/v/h/p5.bin',DOKU,dict(ad='baku',sis=[.72,.79,.84],sisK=.00055,sisU=.00020,uzak=6500,deniz=0.,lamps=[],reds=[],smoke=[],varil=[],isik=dict(sun=[1.16,1.02,.84],ust=H1['isik']['ust'],alt=[.24,.21,.16],exp=.72)),(b4(H4['tex'][-1]['d']),(H4['tex'][-1]['w'],H4['tex'][-1]['h'])))

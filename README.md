@@ -57,7 +57,7 @@ Ayrıntılar ve bilinen sınırlar: [SECURITY_REPORT.md](SECURITY_REPORT.md).
 
 Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
-- Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Dev Adım, Dağcı, Yayla ve Çekirge bu gövdelerden türetildi: `uretim/arazi.mjs` koca tekerlek, süspansiyon ve gövde parçaları ekler. Bu satır ve oyundaki isim bilgisi kalmalı.
+- Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Dev Adım, Dağcı, Yayla ve Çekirge bu gövdelerden türetildi: `uretim/arazi.mjs` koca tekerlek, süspansiyon ve gövde parçaları ekler. Xəzər V12, Alov RS ve Qartal 12 de bu gövdelerden türetildi (`uretim/yeni.mjs`). Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
 - İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
@@ -68,7 +68,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 
 `istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla, Düşük, Orta ya da Yüksek seviyede çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
 
-Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu Mezarlığı duvarı ve kapısı, Çiftçi Towers, metrobüs durakları (Zincirlikuyu, Altunizade, Acıbadem, Uzunçayır, Göztepe Köprüsü), Beylerbeyi Sarayı, 15 Temmuz Şehitler Makamı, Marmaray treni, Medeniyet Üniversitesi, M4 Göztepe Metro, Caddebostan Plajı, Bostancı İskelesi ve vapurlar. Biçimleri sadeleştirilmiştir, plajın sınırı yaklaşıktır. Yol gerçektekinden geniş, virajları yumuşaktır.
+Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu Mezarlığı duvarı ve kapısı, Çiftçi Towers, metrobüs durakları (Zincirlikuyu, Altunizade, Acıbadem, Uzunçayır, Göztepe Köprüsü), Beylerbeyi Sarayı, 15 Temmuz Şehitler Makamı, Marmaray treni, Medeniyet Üniversitesi, M4 Göztepe Metro, Caddebostan Plajı, Bostancı İskelesi ve vapurlar. Yolun iki yanındaki 138 cami gerçek yerinde ve büyüklüğünde, sade kubbe ve minareyle kurulur. Köprüden bakınca Ortaköy Camii, Dolmabahçe, Çırağan, Kız Kulesi, Galata Kulesi, Ayasofya, Sultanahmet ve Süleymaniye gerçek yerlerinde görünür; karşı kıyıdaki küçük bina kütleleri ise temsilîdir. Biçimleri sadeleştirilmiştir, plajın sınırı yaklaşıktır. Yol gerçektekinden geniş, virajları yumuşaktır.
 
 `test/istanbul.test.mjs` haritadaki üçgenleri tarar; yola bina, köprü ayağı ya da duvar girerse düşer.
 
@@ -78,7 +78,7 @@ Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|lan
 
 `baku` gerçek Formula 1 güzergâhını birebir ölçekte izler: Azadlıq Meydanı, Puşkin, Xaqani, Bülbül, Zərifə Əliyeva, İçerişehir surlarının dibi, İstiqlaliyyət, Niyazi, Azneft Meydanı ve Neftçilər düzlüğü. Tur 5,97 km'dir (gerçeği 6,003 km). Yarış akıcı kalsın diye yol gerçeğinden geniştir: en dar yer 10,4 m (gerçeği 7,6 m), en keskin virajın yarıçapı 15 m. Gerçeğinde olmadığı için rampa yoktur.
 
-Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir. Kız Kulesi, surlar, Hükümet Evi, Alev Kuleleri, Hilal Otel, Halı Müzesi ve televizyon kulesi `kur.py` içinde elle kurulur, biçimleri sadedir. Surların batı kısmının yeri yaklaşıktır. Tribünler, pit binasının cephesi ve reklam panoları uydurmadır.
+Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir. Kız Kulesi, surlar, Hükümet Evi, Alev Kuleleri, Hilal Otel, Halı Müzesi ve televizyon kulesi `kur.py` içinde elle kurulur. İsmailiyyə sarayı (Bilimler Akademisi), kırmızı tuğlalı Şehir Duması, Filarmoni, Nizami Edebiyat Müzesi, Müze Merkezi, Kukla Tiyatrosu ve adı bilinen öteki binalar gerçek yerlerinde kendi cepheleriyle durur (`OZEL`, `susle`); biçimleri sadeleştirilmiştir, yükseklikleri kat sayısından hesaplanır. Adı bilinmeyen binalar dönem cephelerinden birini alır. Surların batı kısmının yeri yaklaşıktır. Tribünler, pit binasının cephesi ve reklam panoları uydurmadır.
 
 Yeniden üretmek için boş bir klasörde sırayla: `1_veri.py segment|building|water|land_use|infrastructure`, `2_yukseklik.py`, `hat.py` (yol çizgisi ve `src/baku.js`), `kur.py` (`public/v/h/p5.bin`). Hepsi `uretim/baku/` içindedir, dokuları `doku.py` çizer. `test/istanbul.test.mjs` bu pisti de tarar.
 
@@ -93,11 +93,17 @@ Yeniden üretmek için boş bir klasörde sırayla: `1_veri.py segment|building|
 
 Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.
 
-Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yakin oz`. `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
+Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/yeni.mjs && node uretim/hafif.mjs uzak yk oz && node uretim/kucuk.mjs` (sonuncusu garaj ve lobi resimlerini çizer, önce `npm run build` gerekir). `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
 
 ## Hız sınıfları
 
-Lobide **Hız sınıfı** seçilir: D (yavaş), C (orta), B (hızlı), A (en hızlı, varsayılan). Sınıf yarıştaki herkesin en yüksek hızını, ivmesini, frenini ve tutuşunu birlikte ölçekler (`src/sim.js` içinde `SINIF` ve `sinifla`). Her aracın garajda görünen kendi sınıf harfi vardır; botlar araçlarını çoğunlukla seçilen sınıftan alır, oyuncu istediği araçla girer.
+Lobide **Hız sınıfı** seçilir: D (yavaş), C (orta), B (hızlı), A (en hızlı, varsayılan). Sınıf yarıştaki herkesin en yüksek hızını, ivmesini, frenini ve tutuşunu birlikte ölçekler (`src/sim.js` içinde `SINIF` ve `sinifla`). Her aracın garajda görünen kendi sınıf harfi vardır.
+
+## Haritaya göre araçlar
+
+Araçlar pistle ve hız sınıfıyla birlikte değişir (`src/sim.js` içinde `FILO`, `filo`, `uygun`). Bakü'de D sınıfında yalnız eski Sovyet araçları (Altılı, Yeddi, Barja 24, Kozlik 469, Marşrut 65) vardır, C'de çoğu onlardandır; B'de hızlı spor araçlar, A'da süper araçlar gelir. İstanbul'da düşük sınıfta Kanat 131 ve minibüs, çiftlikte arazi araçları vardır. Garaj yalnız o yarışın filosunu gösterir ve telefon her harita için son seçimi hatırlar. Lobideki **Araçlar** ayarı **Serbest** yapılırsa bütün garaj açılır. Oyun gerçek marka adı ve logosu kullanmaz.
+
+Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
 ## Yol fiziği ve çarpışma
 
