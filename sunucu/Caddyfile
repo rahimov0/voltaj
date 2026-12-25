@@ -1,0 +1,9 @@
+{$ALAN} {
+	handle /mqtt {
+		reverse_proxy mqtt:8083
+	}
+	handle /jeton {
+		reverse_proxy jeton:3000
+	}
+	respond 404
+}

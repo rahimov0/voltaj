@@ -5,8 +5,8 @@ TV tarayıcısında çalışan, telefonların kol olduğu silahlı araba yarış
 ## Yayınlama
 
 **GitHub Pages:** `main` dalına her gönderimde `.github/workflows/pages.yml` testleri çalıştırır, derler ve siteyi yayınlar.
-**Vercel:** Klasörü bir GitHub deposuna koy, Vercel'de "Import" de. Ayar gerekmez: `npm run build` çalışır, `public` yayınlanır.
-**Hazır dosyalar:** `public` klasörü derlenmiş hâldedir; HTTPS veren her statik barındırmaya olduğu gibi yüklenebilir.
+**Vercel:** Klasörü bir GitHub deposuna koy, Vercel'de "Import" de. Ayar gerekmez: `npm run build` çalışır, `dist` yayınlanır.
+**Başka barındırma:** `npm ci && npm run build` sonrası oluşan `dist` klasörünü HTTPS veren herhangi bir yere yükle. `dist` depoda tutulmaz.
 
 Telefonu eğerek sürmek için adres HTTPS olmalı.
 
@@ -42,16 +42,20 @@ Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya, C güç değiştir
 
 ## Bağlantı ve güvenlik
 
-Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (WebRTC) konuşur.
+Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (WebRTC) konuşur. Doğrudan bağlantı kurulamazsa aynı şifreli mesajlar aracıdan geçer.
 
-- Oda kodundan bir anahtar türetilir (PBKDF2), aracıdan geçen her mesaj AES-GCM ile şifrelenir. Aracı kodu, isimleri ve komutları göremez.
-- Her telefonun gizli bir anahtarı vardır: başka biri onun yerine komut gönderemez, aynı telefon iki kez oyuncu olamaz. Eski mesajların yeniden gönderilmesi reddedilir.
+- Her cihazın kendi anahtarı ve odayı kuran cihazla ayrı şifreli oturumu vardır. Bir oyuncu başkasının yerine komut gönderemez, onun mesajlarını okuyamaz.
+- QR kod TV'nin kimliğini taşır. Kodu elle yazan telefon ilk gördüğü TV'ye güvenir.
 - Kodu bilen herkes odaya girebilir. Puan ve araç kilitleri telefonda saklanır, hileye karşı korunmaz.
 - HTTPS şarttır (tarayıcı şifrelemeyi yalnızca orada açar).
 
-**Kendi altyapına geçiş:** Varsayılan aracılar (EMQX, HiveMQ) herkese açık ve garantisizdir. Oyunu geniş kitleye açmadan önce: (1) kendi MQTT aracını kur (ör. EMQX veya Mosquitto, WSS ile), (2) kısıtlı ağlar için TURN sunucusu ekle (ör. coturn), (3) adresleri `public/ayar.js` dosyasına yaz. Başka kod değişmez.
+Ayrıntılar ve bilinen sınırlar: [SECURITY_REPORT.md](SECURITY_REPORT.md).
+
+**Kendi sunucun:** Varsayılan aracılar (EMQX, HiveMQ) herkese açık ve garantisizdir. Kendi MQTT, TURN ve HTTPS sunucunun kurulumu [sunucu/README.md](sunucu/README.md) içinde. Kurduktan sonra yalnız `public/ayar.js` değişir.
 
 ## Kaynaklar ve lisanslar
+
+Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
 - Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
@@ -61,7 +65,7 @@ Telefon ile TV birbirini bir MQTT aracısı üzerinden bulur, sonra doğrudan (W
 
 ## İstanbul pistleri
 
-`istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
+`istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla, Düşük, Orta ya da Yüksek seviyede çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
 
 Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Yol, apartman, dükkân ve korkuluk dokularını `yenidoku.py` çizer. Karşı şeritteki trafik ve park etmiş arabalar yalnız görüntüdür: ağları `5_kur.py` üretir, `src/hafif.js` çizer. Lobideki resimler: `uretim/onizleme.mjs`.
 
@@ -73,18 +77,29 @@ Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|lan
 - `src/sim.js` fizik, silahlar, botlar, puan. Çizimden bağımsızdır.
 - `src/world.js` çevre, `src/cars.js` araç modelleri ve boya, `src/render.js` görüntü ve kamera, `src/fx.js` ateş, duman, kıvılcım, parça
 - `src/garage.js` garaj, `src/audio.js` ses, `src/hud.js` ekran bilgileri
-- `src/net.js` bağlantı, `src/tv.js` TV ekranı, `src/kol.js` telefon
+- `src/net.js` bağlantı, `src/kimlik.js` şifreleme ve cihaz kimliği, `src/tv.js` TV ekranı, `src/kol.js` telefon
+- `yap.mjs` derleme: `public/` ve `src/` → `dist/`. Dosya sürümlerini kendisi yazar.
+- `sunucu/` isteğe bağlı kendi sunucun
 
-`npm test` oyun kurallarını ölçer: drift ödülü, zıplama, güdümden kaçış, kalkan, çarpışma, pist sınırı, bot zorluğu, paket kaybı.
+```
+npm ci
+npm test                 # fizik, oyun kuralları, ağ, izin sunucusu, derleme
+npm run build            # dist/ klasörünü üretir
+npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
+```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2` pisti açar. `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4` pisti açar. `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 
-Siteye telefondan girince `kol.html` açılır. "TELEFONDA OYNA" bir oda kurar: tek başına yarışılır ya da linkle, QR ile veya kodla en çok 6 kişi kendi telefonundan katılır. Yarışı odayı kuran telefon hesaplar (`src/oda.js`), o çıkınca oda kapanır. Telefonda TV ekranını açmak için adrese `?tv` ekle.
+Siteye telefondan girince `kol.html` açılır. "TELEFONDA OYNA" bir oda kurar: tek başına yarışılır ya da linkle, QR ile veya kodla en çok 6 kişi kendi telefonundan katılır. Yarışı odayı kuran telefon hesaplar (`src/oda.js`), o çıkınca oda kapanır. Telefonda grafik ⚙ menüsünden seçilir: otomatik, yüksek, orta, düşük. Telefonda TV ekranını açmak için adrese `?tv` ekle.
 
 ### Zayıf TV'ler
 
 TV tarayıcılarında oyun kendiliğinden "Hafif (TV)" grafiğine geçer (`src/hafif.js`). Bu motor WebGL 1 ile çalışır ve ışığı, gölgesi, görünürlüğü önceden hesaplanmış pistleri (`public/v/h/`) çizer. Hız düşerse çözünürlüğü ve görüş uzaklığını azaltır, gerekirse 30 kareye sabitler. TV hiç 3D çizemiyorsa sıralamayı ve haritayı gösterir, herkes arabasını telefonunda görür.
 
 Pist, doku ya da araç modeli değişince hazır dosyaları yeniden üret: `node uretim/hafif.mjs` (Playwright gerekir).
+
+## Raporlar
+
+[Denetim](AUDIT_REPORT.md) · [Düzeltmeler](FIXES_REPORT.md) · [Performans](PERFORMANCE_REPORT.md) · [Güvenlik](SECURITY_REPORT.md) · [Testler](TEST_REPORT.md)

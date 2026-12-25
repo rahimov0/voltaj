@@ -1,0 +1,75 @@
+# VOLTAJ sunucusu: MQTT aracısı (EMQX), izin dağıtıcı, HTTPS (Caddy), TURN (coturn). Kurulum: README.md
+services:
+  mqtt:
+    image: emqx/emqx:5.8.9
+    restart: unless-stopped
+    environment:
+      EMQX_AUTHENTICATION__1__MECHANISM: jwt
+      EMQX_AUTHENTICATION__1__FROM: password
+      EMQX_AUTHENTICATION__1__USE_JWKS: "false"
+      EMQX_AUTHENTICATION__1__ALGORITHM: hmac-based
+      EMQX_AUTHENTICATION__1__SECRET: ${MQTT_GIZLI:?.env dosyasına yaz}
+      EMQX_AUTHENTICATION__1__VERIFY_CLAIMS: '{username = "$${username}"}'
+      EMQX_AUTHORIZATION__NO_MATCH: deny
+      EMQX_AUTHORIZATION__DENY_ACTION: disconnect
+      EMQX_AUTHORIZATION__SOURCES: "[]"
+      EMQX_MQTT__MAX_PACKET_SIZE: 128KB
+      EMQX_MQTT__RETAIN_AVAILABLE: "false"
+      EMQX_MQTT__WILDCARD_SUBSCRIPTION: "false"
+      EMQX_LISTENERS__TCP__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__SSL__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WSS__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WS__DEFAULT__MESSAGES_RATE: 200/s
+  jeton:
+    image: node:22-alpine
+    restart: unless-stopped
+    user: node
+    read_only: true
+    command: node /jeton.mjs
+    volumes: ["./jeton.mjs:/jeton.mjs:ro"]
+    environment:
+      MQTT_GIZLI: ${MQTT_GIZLI:?.env dosyasına yaz}
+      TURN_GIZLI: ${TURN_GIZLI:?.env dosyasına yaz}
+      SITELER: ${SITELER:?.env dosyasına yaz}
+      TURN: turn:${ALAN}:3478?transport=udp,turn:${ALAN}:3478?transport=tcp
+      STUN: stun:${ALAN}:3478
+      VEKIL: "1"
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      ALAN: ${ALAN:?.env dosyasına yaz}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [mqtt, jeton]
+  turn:
+    image: coturn/coturn:4.7
+    restart: unless-stopped
+    network_mode: host
+    # izinsiz kullanım ve sunucunun iç ağına erişim kapalı
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-port=3478
+      - --min-port=49160
+      - --max-port=49400
+      - --realm=${ALAN}
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_GIZLI}
+      - --external-ip=${DIS_IP:?.env dosyasına yaz}
+      - --fingerprint
+      - --no-cli
+      - --no-tls
+      - --no-dtls
+      - --no-multicast-peers
+      - --user-quota=12
+      - --total-quota=300
+      - --denied-peer-ip=0.0.0.0-0.255.255.255
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=100.64.0.0-100.127.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --denied-peer-ip=169.254.0.0-169.254.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+volumes:
+  caddy: {}

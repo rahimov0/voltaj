@@ -6,11 +6,11 @@ const ad=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12)||'
 const ZOR=['kolay','orta','zor'],YAKIN=/^(hit|boom|near|jumpok|dtier|block|fall|land)$/;
 export class Oda{
  // h.msg: kuran telefona giden mesajlar · h.durum: aracıya bağlantı sayısı (arkadaş çağrılabilir mi)
- constructor(room,h,cfg,ag=true){this.room=room;this.h=h;this.cfg={pist:0,bots:7,diff:'orta',laps:3,...cfg};this.pl=[];this.sim=null;this.mode='lobi';this.no=0;this.dur=false;this.durAd='';this.q=[];this.sT=this.hT=this.hN=this.son=0;
+ constructor(room,h,cfg,ag=true,kim){this.room=room;this.h=h;this.cfg={pist:0,bots:7,diff:'orta',laps:3,...cfg};this.pl=[];this.sim=null;this.mode='lobi';this.no=0;this.dur=false;this.durAd='';this.q=[];this.sT=this.hT=this.hN=this.son=0;
   const ben=this.ben={id:'ben',on:true,yerel:true,car:0,col:1,in:{st:0,g:0,b:0,n:0}};this.tel={joined:false,direct:true,ping:0,rtc(){},stop(){},send:o=>this.al(ben,o)};
   this.net=ag?new Host(room,{status:n=>h.durum&&h.durum(n),leave:c=>{const p=this.bul(c);if(p){p.on=false;if(p.sc)p.sc.away=true;this.it()}},back:c=>{const p=this.bul(c);if(p){p.on=true;if(p.sc)p.sc.away=false;this.surdur(p);this.it()}},
    msg:(c,o)=>{let p=this.bul(c);if(o.t==='hi'){if(o.ekran||o.cagir)return;// TV'ler bu odaya bağlanmaz
-     if(!p){if(this.pl.length>=EN_COK){const i=this.mode==='lobi'?this.pl.findIndex(x=>!x.on):-1;if(i<0)return this.net.send(c,{t:'dolu',n:EN_COK});this.pl.splice(i,1)}p={id:c.id,in:{st:0,g:0,b:0,n:0}}}p.c=c}if(p)this.al(p,o)}}):null}
+     if(!p){if(this.pl.length>=EN_COK){const i=this.mode==='lobi'?this.pl.findIndex(x=>!x.on):-1;if(i<0)return this.net.send(c,{t:'dolu',n:EN_COK});this.pl.splice(i,1)}p={id:c.id,in:{st:0,g:0,b:0,n:0}}}p.c=c}if(p)this.al(p,o)}},kim):null}
  bul(c){return this.pl.find(p=>p.id===c.id)}
  canli(){return this.pl.filter(p=>p.on)}
  ver(p,o,hizli){if(p.yerel)this.h.msg(o);else if(this.net&&p.c)this.net.send(p.c,o,hizli)}

@@ -1,4 +1,4 @@
-// Lobideki pist resimleri (public/v/o). Önce public/ klasörünü 8100 portunda yayınla. node uretim/onizleme.mjs istanbul 3 2960 4.6 2 -.02 .6
+// Lobideki pist resimleri (public/v/o). Önce npm run build, sonra dist/ klasörünü 8100 portunda yayınla. node uretim/onizleme.mjs istanbul 3 2960 4.6 2 -.02 .6
 // sıra: ad, pist no, yolun metresi, kamera yüksekliği, sağa kayma, bakış açısı, aşağı bakış
 import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire(process.env.PW||import.meta.url)('playwright');
 const [id,pist,s0,h,d,yan,asa]=process.argv.slice(2);const s=+s0;

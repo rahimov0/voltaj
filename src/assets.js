@@ -2,7 +2,11 @@ import * as T from 'three';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 // Dış dosyalar: araç ağı, dokular, ses bankası. Her biri bir kez yüklenir.
 const base='v/',once={};
-const bin=n=>once[n]=once[n]||fetch(base+n).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer()});
+/* global VOLTAJ_SURUM */
+// yap.mjs derlerken yazar: {dosya:[özet, sıkıştırılmış kopya var mı]}
+const SUR=typeof VOLTAJ_SURUM==='undefined'?{}:VOLTAJ_SURUM;
+export const adres=n=>base+n+(SUR[n]?'?s='+SUR[n][0]:'');
+const bin=n=>once[n]=once[n]||al(n,()=>{}).catch(e=>{delete once[n];throw e});
 export const A={tex:{},car:null};
 // Araç dosyası: 12 modelin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
 const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n+(4-(8+n)%4)%4,D=MeshoptDecoder,src=x=>new Uint8Array(b,o+x[0],x[1]);A.car=A.car||{meta:H.meta,m:H.meta.map(()=>({}))};
@@ -13,8 +17,13 @@ export const loadCar=(hi=true)=>{const a=once.car_=once.car_||bin('araclar.bin')
 export const loadSound=()=>bin('ses.bin');
 const COL=['asfalt','beton','c0','c1','c2','c3','c4','c5','dukkan','cim','kaya'],DET=['asfalt_n','c0_n','c1_n','c2_n','c3_n','c4_n','c5_n','c0_o','c1_o','c2_o','c3_o','c4_o','c5_o','dukkan_o','dukkan_n','kaya_n'];
 export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','png',1],['palmiye','png',1],['patlama','jpg',0],...(q==='dusuk'?[]:DET.filter(n=>q==='yuksek'||!/_n$/.test(n)).map(n=>[n,'jpg',0]))].filter(x=>!A.tex[x[0]]);let k=0;const ld=new T.TextureLoader();
- return Promise.all([loadCar(q!=='dusuk'),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(base+n+'.'+e,t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:q==='orta'?4:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}
+ return Promise.all([loadCar(q!=='dusuk'),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(adres(n+'.'+e),t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:q==='orta'?4:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}
 
 // hafif motorun dosyaları (public/v/h): ilerlemesi görünsün diye parça parça okunur
 export const ilerleme={f:null};
-export const binH=n=>once['h/'+n]=once['h/'+n]||new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',base+'h/'+n+'.bin?s=2');x.responseType='arraybuffer';x.onprogress=e=>{ilerleme.f&&e.lengthComputable&&ilerleme.f(n,e.loaded/e.total)};x.onload=()=>x.status===200||x.status===0&&x.response?ok(x.response):no(Error(n+' '+x.status));x.onerror=()=>no(Error(n));x.send()}).catch(e=>{delete once['h/'+n];throw e});
+const iste=(u,f)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',u);x.responseType='arraybuffer';x.onprogress=e=>{e.lengthComputable&&f(e.loaded/e.total)};x.onload=()=>x.status===200||x.status===0&&x.response?ok(x.response):no(Error(u+' '+x.status));x.onerror=()=>no(Error(u));x.send()});
+// açabilen tarayıcı sıkıştırılmış kopyayı indirir (yaklaşık yarısı kadar), olmazsa aslını
+function al(n,f){const s=SUR[n];if(s&&s[1]&&typeof DecompressionStream!=='undefined')return iste(base+n+'z?s='+s[0],f).then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).catch(()=>iste(adres(n),f));return iste(adres(n),f)}
+// pistler büyüktür: bellekte yalnız son ikisi tutulur, eskisi gerekirse tarayıcının önbelleğinden gelir
+const sonPist=[];
+export const binH=n=>{if(/^p\d/.test(n)){const i=sonPist.indexOf(n);if(i>=0)sonPist.splice(i,1);sonPist.push(n);if(sonPist.length>2)delete once['h/'+sonPist.shift()]}return once['h/'+n]=once['h/'+n]||al('h/'+n+'.bin',u=>ilerleme.f&&ilerleme.f(n,u)).catch(e=>{delete once['h/'+n];throw e})};

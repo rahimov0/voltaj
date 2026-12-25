@@ -1,0 +1,87 @@
+// Gerçek tarayıcı denemesi: npm run build && npm run test:tarayici
+// Playwright oyunun paketi değildir. Kurulu değilse: npm i --no-save playwright && npx playwright install chromium
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+const yukle=()=>{try{return createRequire(import.meta.url)('playwright')}catch{return createRequire(execSync('npm root -g').toString().trim()+'/')('playwright')}};
+const {chromium}=yukle(),DIST=fileURLToPath(new URL('../dist/',import.meta.url));
+const TUR={html:'text/html',js:'text/javascript',jpg:'image/jpeg',png:'image/png'};
+const s=http.createServer((q,r)=>{
+  const f=path.join(DIST,path.normalize(decodeURIComponent(q.url.split('?')[0])));
+  if(!f.startsWith(DIST)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+  r.writeHead(200,{'content-type':TUR[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r);
+});
+await new Promise(r=>s.listen(0,r));
+const U=`http://localhost:${s.address().port}/`;
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+// Ağa çıkılmaz: aracı adresi bilerek kapalı bir kapıdır, tek kişilik oyun yine çalışmalıdır
+const ARACI='mq=ws://localhost:9';
+
+async function sayfa(yol,o,once){
+  const c=await b.newContext(o),p=await c.newPage(),hata=[];
+  await c.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;Element.prototype.webkitRequestFullscreen=undefined});
+  if(once)await c.addInitScript(once);
+  p.on('pageerror',e=>hata.push(e.message));
+  p.on('response',r=>{if(r.url().startsWith(U)&&r.status()>=400&&!r.url().endsWith('favicon.ico'))hata.push(r.status()+' '+r.url())});
+  await p.route(/googleapis|gstatic/,r=>r.abort());
+  await p.goto(U+yol);
+  return {c,p,hata};
+}
+const TEL={viewport:{width:844,height:390},isMobile:true,hasTouch:true};
+let kotu=0;
+const dene=async(ad,f)=>{try{await f();console.log('✓ '+ad)}catch(e){kotu++;console.log('✗ '+ad+'\n  '+(e.stack||e))}};
+const egimHazir=()=>{
+  DeviceMotionEvent.requestPermission=async()=>'granted';
+  window.DN=0;const a=window.addEventListener,k=window.removeEventListener,L=new Set();
+  window.addEventListener=function(t,f,...r){if(t==='devicemotion'){L.add(f);DN=L.size}return a.call(this,t,f,...r)};
+  window.removeEventListener=function(t,f,...r){if(t==='devicemotion'){L.delete(f);DN=L.size}return k.call(this,t,f,...r)};
+  window.salla=(x,y)=>{const e=new Event('devicemotion');Object.defineProperty(e,'accelerationIncludingGravity',{value:{x,y,z:0}});window.dispatchEvent(e)};
+};
+const bas=(p,id)=>p.evaluate(i=>document.getElementById(i).click(),id),not=p=>p.textContent('#m-not');
+
+await dene('telefonda tek başına yarış başlar ve ilerler, eksik dosya ve hata yok',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL);
+  await p.fill('#ad','Deneme');await p.tap('#kur');
+  await p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined,0,{timeout:90000});
+  await p.tap('#go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.t>4,0,{timeout:90000});
+  assert.ok(await p.evaluate(()=>K.oda.sim.cars[0].v>5),'araba ilerlemedi');
+  // grafik seçimi: seçilen seviye motora ulaşır ve saklanır
+  const G=[];for(let i=0;i<4;i++){await bas(p,'m-gfx');G.push(await p.evaluate(()=>[document.getElementById('m-gfx').textContent.replace('Grafik: ',''),K.W.kd]))}
+  assert.deepEqual(Object.fromEntries(G),{'yüksek':2,orta:1,'düşük':0,otomatik:1});
+  assert.deepEqual(hata,[]);await c.close();
+});
+
+await dene('eğim: dinleyici açılır, kapanınca kalkar, düz ayarı çalışır',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,egimHazir);
+  for(let i=0;i<3;i++){await bas(p,'m-egim');await p.evaluate(()=>salla(1,1));assert.equal(await p.evaluate(()=>DN),1);await bas(p,'m-egim');assert.equal(await p.evaluate(()=>DN),0)}
+  await bas(p,'m-egim');
+  const v=()=>p.evaluate(()=>{for(let i=0;i<40;i++)salla(3,3);return K.st.st});
+  assert.ok(Math.abs(await v())>.2,'eğim direksiyonu çevirmedi');
+  await bas(p,'m-duz');assert.ok(Math.abs(await v())<.05,'düz ayarı çalışmadı');
+  assert.deepEqual(hata,[]);await c.close();
+});
+
+await dene('eğim: izin verilmezse ya da algılayıcı yoksa dokunmatiğe döner ve nedenini yazar',async()=>{
+  const a=await sayfa('kol.html?'+ARACI,TEL,()=>{DeviceMotionEvent.requestPermission=async()=>'denied'});
+  await bas(a.p,'m-egim');await a.p.waitForTimeout(100);
+  assert.match(await not(a.p),/izni verilmedi/);assert.equal(await a.p.evaluate(()=>K.P.tilt),false);await a.c.close();
+  const d=await sayfa('kol.html?'+ARACI,TEL,egimHazir);
+  await d.p.evaluate(()=>window.addEventListener('devicemotion',e=>e.isTrusted&&e.stopImmediatePropagation(),true));
+  await bas(d.p,'m-egim');await d.p.waitForTimeout(1900);
+  assert.match(await not(d.p),/cevap vermedi/);await d.c.close();
+});
+
+await dene('TV sayfası açılır, kare kod çizilir, hata yok',async()=>{
+  const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&'+ARACI,{viewport:{width:1280,height:720}});
+  await p.waitForFunction(()=>window.V&&document.getElementById('kod').textContent.trim().length===6,0,{timeout:30000});
+  assert.ok(await p.evaluate(()=>document.getElementById('qr').width>50));
+  assert.deepEqual(hata,[]);await c.close();
+});
+
+await b.close();s.closeAllConnections();s.close();
+process.exit(kotu?1:0);

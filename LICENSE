@@ -1,0 +1,22 @@
+VOLTAJ
+Telif hakkı (c) 2026 rahimov0. Tüm hakları saklıdır.
+Copyright (c) 2026 rahimov0. All rights reserved.
+
+Bu depodaki kod ve özgün içerik incelenebilir. Yazılı izin olmadan kopyalanamaz,
+değiştirilerek dağıtılamaz ya da ticari olarak kullanılamaz.
+
+The source code and original content in this repository are published for viewing.
+No permission is granted to copy, modify, distribute or use them commercially
+without prior written permission.
+
+Aşağıdakiler bu metnin dışındadır ve kendi lisanslarına tabidir / The following are
+excluded and remain under their own licences:
+
+- public/v/h/p3.bin, src/istanbul.js: ODbL 1.0
+- public/v/araclar.bin, public/v/araclar0.bin, public/v/h/uzak.bin,
+  public/v/h/yakin.bin: CC BY 4.0
+- THIRD_PARTY_NOTICES dosyasında sayılan her şey / everything listed in
+  THIRD_PARTY_NOTICES
+
+Yazılım olduğu gibi sunulur, hiçbir garanti verilmez.
+The software is provided "as is", without warranty of any kind.
