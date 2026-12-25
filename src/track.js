@@ -26,12 +26,16 @@ export const TRACKS=[
  rows:[105,300,540,720,880,1055,1290,1440,1650,1790]},
 {id:'istanbul',name:'İstanbul',info:'Gerçek İstanbul yolu, tek yön, 19 km. Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan sahili, Bostancı.',vitrin:3080},
 {id:'kadikoy',name:'Kadıköy - Bostancı',info:'Gerçek İstanbul yolu, tek yön, 6 km. Göztepe, Bağdat Caddesi, Caddebostan sahili, Bostancı.',vitrin:4700,bas:IST.kisa},
-{id:'ciftlik',name:'Çiftlik Yolu',info:'Toprak yol: virajlar, yokuşlar, saman balyaları. Ahırın içinden geçilir. Koca tekerlekli araçlar burada rahat eder.',theme:'ciftlik',dosya:'p4',toprak:1,shift:.03,
+{id:'ciftlik',name:'Çiftlik Yolu',info:'Engebeli toprak yol: tümsekler, taşlar, çamur, su birikintileri ve iki dere geçişi. Koca tekerlekli araçlar burada rahat eder.',theme:'ciftlik',dosya:'p4',toprak:1,shift:.03,
  P:[[-300,6,-235],[-150,6,-246],[10,7,-243],[150,11,-224],[256,19,-170],[298,27,-92],[346,32,-24],[326,34,54],[236,28,84],[150,20,48],[62,11,14],[-24,8,-14],[-104,11,-56],[-176,19,-34],[-204,28,42],[-168,34,106],[-96,36,124],[-24,32,166],[66,24,186],[138,15,140],[226,11,148],[296,11,206],[318,16,296],[262,25,372],[166,30,366],[92,25,308],[14,18,318],[-48,12,382],[-132,10,388],[-198,13,350],[-266,20,358],[-338,25,330],[-336,24,252],[-300,21,182],[-326,14,112],[-400,9,58],[-462,8,-20],[-466,9,-116],[-404,8,-200]],
  w:[[0,10.4],[300,9],[940,9.2],[1130,8.8],[1240,8.4],[1800,8.8],[2000,9.2],[2650,8.6],[3050,9],[3450,10.4]],
  ramps:[{s:215,l:16,d:-5,w:3.9,h:2.1},{s:938,l:17,d:0,w:4.4,h:2.3},{s:2392,l:16,d:-4,w:3.9,h:2.1},{s:3128,l:16,d:3.6,w:3.9,h:2.2},{s:3566,l:17,d:5,w:4,h:2.4}],
- solids:[[118,-3.2],[121,3.4],[352,-.6],[356,5],[452,-5],[598,4.6],[604,-1.2],[792,-4.8],[796,1.6],[884,5],[1176,-4.6],[1181,0],[1330,4.4],[1402,-4.2],[1545,0],[1549,5],[1642,-4.6],[1842,3.6],[1846,-2.4],[1998,-5],[2150,4.2],[2155,-.6],[2288,-4.8],[2500,4.6],[2504,-1],[2742,0],[2746,-4.8],[2836,4.6],[2960,-4.4],[3076,1.2],[3222,-5],[3227,0],[3338,4.8],[3444,-3.6],[3449,3.2]].map(([s,d])=>({k:'saman',s,d})),
- hazards:[[286,4,4],[690,-3.5,4],[1108,3.4,4.4],[1468,-4,3.6],[1902,3.6,4.2],[2566,-3.6,4.4],[2900,4,3.8],[3290,-3.6,4.4]].map(([s,d,r])=>({k:'camur',s,d,r})),
+ solids:[[118,-3.2],[121,3.4],[352,-.6],[356,5],[452,-5],[598,4.6],[604,-1.2],[792,-4.8],[796,1.6],[884,5],[1176,-4.6],[1181,0],[1330,4.4],[1402,-4.2],[1545,0],[1549,5],[1642,-4.6],[1842,3.6],[1846,-2.4],[1998,-5],[2150,4.2],[2155,-.6],[2288,-4.8],[2500,4.6],[2504,-1],[2742,0],[2746,-4.8],[2836,4.6],[2960,-4.4],[3076,1.2],[3222,-5],[3227,0],[3338,4.8],[3444,-3.6],[3449,3.2]].map(([s,d])=>({k:'saman',s,d})).concat([[318,6],[323,5],[545,-5.4],[549,-4.2],[775,5.6],[779,4.6],[1147,5.2],[1150,4],[1256,-5.6],[1260,-4.6],[1386,5.4],[1626,5.2],[1630,4.1],[1746,-5.6],[1749,-4.5],[1964,5.6],[2031,-1],[2034,.3],[2186,-5.2],[2271,4.9],[2455,-4.8],[2459,-3.7],[2655,-5.2],[2659,-4.1],[2886,-5.2],[3012,4],[3245,-1.8],[3249,-.5],[3412,5.6],[3416,4.5]].map(([s,d])=>({k:'tas',s,d}))),
+ // yolun kendi biçimi [orta, boy, yükseklik]: artı tümsek, eksi dere yatağı
+ kabart:[[505,17,.5],[1560,17,.5],[1604,16,.45],[1800,17,.45],[3482,17,.55],[1908,24,-.62],[3375,22,-.55]],
+ // bozuk yol parçaları [baş, son, dalga yüksekliği]: aracı havalandırmaz, süspansiyonu çalıştırır, tutunmayı azaltır
+ engebe:[[298,346,.11],[744,786,.12],[1138,1174,.1],[1404,1454,.12],[1652,1698,.13],[1998,2062,.14],[2224,2282,.11],[2432,2467,.12],[2648,2702,.14],[2912,2958,.12],[3196,3248,.13]],
+ hazards:[[286,4,4],[690,-3.5,4],[1108,3.4,4.4],[1468,-4,3.6],[1868,3.6,4.2],[2566,-3.6,4.4],[2900,4,3.8],[3290,-3.6,4.4]].map(([s,d,r])=>({k:'camur',s,d,r})).concat([[176,3.2,3.6],[430,4.2,3.4],[655,3.8,3.6],[1010,-4,3.6],[1345,-3.6,3.4],[1730,3.8,3.6],[2076,-3.8,3.6],[2212,3.4,3.6],[2477,3.4,3.4],[2718,3.8,3.4],[3000,-3.6,3.8],[3264,4.2,3.6]].map(([s,d,r])=>({k:'su',s,d,r})),[[1908,7.6],[3375,6.8]].map(([s,r])=>({k:'dere',s,d:0,r}))),
  rows:[150,400,560,740,850,1130,1290,1500,1700,1950,2090,2240,2460,2620,2800,3040,3190,3400,3500]}];
 // Gerçek yol pistleri: veri uretim/istanbul.py'den gelir. bas: yolun kaçıncı metresinden başlanır. bitis: yarışın bittiği yer (tek yön).
 // Bitişten başlangıca dönen kapalı hat yalnız hesap içindir, çizilmez ve üzerinde yarışılmaz.
@@ -50,6 +54,7 @@ export function setTrack(i){i=TRACKS[i]?i:0;if(i===cur)return T;cur=i;T=TRACKS[i
  px=F();py=F();pz=F();tx=F();tz=F();K=F();slope=F();W=F();AO=F();
  if(ham){const n=N/5;for(let i=0;i<N;i++){const j=(i+T.bas/2)%N,b=Math.floor(j/5),u=j/5-b,c=k=>{const p0=ham[(b+n-1)%n*3+k],p1=ham[b*3+k],p2=ham[(b+1)%n*3+k],p3=ham[(b+2)%n*3+k];return p1+.5*u*(p2-p0+u*(2*p0-5*p1+4*p2-p3+u*(3*(p1-p2)+p3-p0)))};px[i]=c(0);py[i]=c(1);pz[i]=c(2)}}
  else for(let i=0;i<N;i++){const p=curve.getPointAt((i/N+T.shift)%1);px[i]=p.x;py[i]=p.y;pz[i]=p.z}
+ if(T.kabart)for(const[s,l,h]of T.kabart)for(let i=0;i<N;i++){const u=(i*DS-s)/l+.5;if(u>0&&u<1)py[i]+=h*(.5-.5*Math.cos(u*Math.PI*2))}
  for(let i=0;i<N;i++){const a=m(i-1),b=m(i+1),dx=px[b]-px[a],dz=pz[b]-pz[a],l=Math.hypot(dx,dz);tx[i]=dx/l;tz[i]=dz/l;slope[i]=(py[b]-py[a])/(2*DS);W[i]=lerpK(T.w,i*DS);AO[i]=altOff(i*DS)}
  const k0=F();for(let i=0;i<N;i++){const a=m(i-2),b=m(i+2);k0[i]=(tx[a]*tz[b]-tz[a]*tx[b])/(4*DS)}
  for(let i=0;i<N;i++){let s=0;for(let j=-4;j<=4;j++)s+=k0[m(i+j)];K[i]=s/9}return T}
@@ -63,6 +68,9 @@ export function span(s,d,o){o=o||{};const f=wrap(s)/DS,i=Math.floor(f)%N,u=f-Mat
 const onRamp=(r,s,d)=>{const u=wrap(s-r.s);return u<=r.l&&Math.abs(d-r.d)<=r.w?u/r.l:-1};
 // zemin yüksekliği (yol + rampa); yıkık köprüde boşluk
 export function ground(s,d,y){for(const r of T.ramps){const u=onRamp(r,s,d);if(u>=0)return y+r.h*u*u*(1.55-.55*u)}const g=T.alt&&T.alt.gap;if(g&&s>g[0]&&s<g[1]&&span(s,d).alt)return y-60;return y}
+// bozuk yolda zeminin ince dalgası (metre). bozuk(): yolun o yerde ne kadar bozuk olduğu, 0-1
+export function bozuk(s){let k=0;if(T.engebe)for(const[a,b]of T.engebe)if(s>a&&s<b)k=Math.min(1,(s-a)/8,(b-s)/8);return k}
+export function engebe(s,d){if(!T.engebe)return 0;for(const[a,b,h]of T.engebe)if(s>a&&s<b){const k=Math.min(1,(s-a)/8,(b-s)/8);return k*h*(.55*Math.sin(s*1.21+d*.22)+.3*Math.sin(s*1.83-d*.9+1)+.35*Math.sin(s*.62+d*.75+a))}return 0}
 export function at(s,d,o){o=o||{};s=wrap(s);const f=s/DS,i=Math.floor(f)%N,j=(i+1)%N,u=f-Math.floor(f);
  const x=px[i]+(px[j]-px[i])*u,z=pz[i]+(pz[j]-pz[i])*u;let a=tx[i]+(tx[j]-tx[i])*u,c=tz[i]+(tz[j]-tz[i])*u;const l=Math.hypot(a,c);a/=l;c/=l;
  o.y=py[i]+(py[j]-py[i])*u;o.tx=a;o.tz=c;o.x=x-c*(d||0);o.z=z+a*(d||0);o.h=Math.atan2(a,c);o.k=K[i];o.sl=slope[i];return o}

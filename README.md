@@ -38,7 +38,7 @@ Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına böl
 
 O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; bir TV kapanırsa oradaki oyuncular telefondan izleyerek sürer, ana TV kapanırsa yarış durur.
 
-Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya, C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV oturumunun oda kodu kendine özgüdür.
+Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV oturumunun oda kodu kendine özgüdür.
 
 ## Bağlantı ve güvenlik
 
@@ -79,6 +79,7 @@ Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|lan
 
 - Saman balyası çarpınca dağılır, can yakmaz ama hız keser; 12 saniye sonra yerine gelir.
 - Çamur yol araçlarını yavaşlatır ve kaydırır. Arazi araçları neredeyse etkilenmez, toprakta da daha iyi tutunur.
+- Yolda tümsekler, iki dere geçişi, su birikintileri, taşlar ve bozuk parçalar vardır (`src/track.js` içinde `kabart`, `engebe`, `hazards`, `solids`). Suda direnç hızın karesiyle artar ve lastik suyun üstünde kayar; sudan çıkan lastik kısa süre ıslak kalır. Bozuk yolda her tekerin altındaki yükseklik gövdeyi ayrı ayrı sarsar. Taş araca küçük hasar verir ve savrulur. Büyük teker hepsinden daha az etkilenir.
 - Botlar bu pistte çoğunlukla arazi aracı seçer.
 
 Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.

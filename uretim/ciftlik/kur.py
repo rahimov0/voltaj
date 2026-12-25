@@ -15,6 +15,13 @@ def at(s,d=0.):
 def W(s):f=(np.asarray(s,float)%L)/DS;i=np.floor(f).astype(int)%N;u=f-np.floor(f);return WD[i]*(1-u)+WD[(i+1)%N]*u
 kv=lambda s:float(KV[int((s%L)/DS)%N])
 YP,YY=P[::3],Y[::3]
+# ——— dereler: yolu enine geçen, iki yanda tarlaya uzanan su. Yatak araziye oyulur, su düz bir yüzeydir, kıyıyı ikisinin kesişimi çizer
+DERE=[]
+for h in H0['hazards']:
+    if h['k']!='dere':continue
+    w=float(W(h['s']));en=np.linspace(-w-46,w+46,60);x,_,z,tx,tz=at(np.full(60,h['s']),en);u=np.clip((np.abs(en)-w-6)/14,0,1)*7*np.sin(en/15+h['s']);DERE.append(dict(s=h['s'],yol=np.c_[x+tx*u,z+tz*u],t=np.c_[tx,tz],su=float(at(h['s'])[1])+.36))
+def dereye(x,z):# en yakın dereye uzaklık ve o derenin su düzeyi
+    q=np.c_[np.ravel(x),np.ravel(z)];d=np.stack([cKDTree(e['yol']).query(q)[0] for e in DERE],1);return d.min(1).reshape(np.shape(x)),np.array([e['su'] for e in DERE])[d.argmin(1)].reshape(np.shape(x))
 def nz2(x,z):
     h=lambda a,b:(lambda v:v-np.floor(v))(np.sin(a*127.1+b*311.7)*43758.5453);i,j=np.floor(x),np.floor(z);f,g=x-i,z-j;u,w=f*f*(3-2*f),g*g*(3-2*g);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-w)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*w
 def kenar(x,z):e,i=ag.query(np.c_[np.ravel(x),np.ravel(z)]);return(e-WD[i]).reshape(np.shape(x)),i.reshape(np.shape(x))
@@ -22,7 +29,7 @@ def yukseklik(x,z):
     x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));q=np.c_[x.ravel(),z.ravel()];o=np.empty(len(q))
     for a in range(0,len(q),4000):
         p=q[a:a+4000];d2=((p[:,None]-YP[None])**2).sum(2);w=1/(d2+16)**2.4;o[a:a+4000]=(w@YY)/w.sum(1)
-    o=o.reshape(x.shape);e,_=kenar(x,z);k=sm(14,150,e);t=nz2(x/130+7,z/130+3)*.65+nz2(x/47,z/47)*.35-.42;return o-.35+t*30*k+sm(260,620,e)*(24+46*nz2(x/260+1,z/260+5))
+    o=o.reshape(x.shape);e,_=kenar(x,z);k=sm(14,150,e);t=nz2(x/130+7,z/130+3)*.65+nz2(x/47,z/47)*.35-.42;o=o-.35+t*30*k+sm(260,620,e)*(24+46*nz2(x/260+1,z/260+5));d,su=dereye(x,z);return np.where(d<30,(su-.75+1.35*sm(5.5,12.5,d))*(1-sm(13,30,d))+o*sm(13,30,d),o)
 GZ=12.;x0,z0=P.min(0)-300;x0,z0=math.floor(x0/GZ)*GZ,math.floor(z0/GZ)*GZ;nx=int((P[:,0].max()+300-x0)/GZ)+1;nz=int((P[:,1].max()+300-z0)/GZ)+1
 XX,ZZ=np.meshgrid(x0+np.arange(nx+1)*GZ,z0+np.arange(nz+1)*GZ);YG=yukseklik(XX,ZZ)
 def yer(x,z):
@@ -68,6 +75,8 @@ def agac(tex,x,z,h,w,c=1.,y=None,gol=1,uz=0,**k):
     ekle(tex,ag.query((x,z))[1]*DS,V,U,np.array(C),I,cift=1,al=1,**(dict(uz=1,kose=int(x//500)*50+int(z//500)) if uz else k))
     if gol:golge_agac(x,z,h,w*.42)
 DOLU=[]# yapıların çevresi: ağaç ve ekin girmez
+for e in DERE:DOLU+=[(float(a),float(b),11.) for a,b in e['yol'][::4]]
+kuru=lambda x,z:float(dereye(x,z)[0])>7.5
 bos=lambda x,z,m=0:all(math.hypot(x-a,z-b)>r+m for a,b,r in DOLU)
 def sira(tex,s0,s1,q,e,h,vs=None,ad=3.,c=1.,renk=(1,1,1),kucuk=1,ok=None):
     """yolun q yanında, kıyıdan e metre açıkta yola koşut bitki sırası"""
@@ -282,7 +291,7 @@ for a,b,q in((8,58,-1),(8,52,1),(3570,3650,-1),(3615,3650,1),(232,262,-1),(955,9
 # ——— yol kenarı: çit, taş duvar, viraj dışında balya duvarı
 def kenarlik(s,q):
     k=kv(s);u=s%L
-    if A0-3<u<A1+3:return None
+    if A0-3<u<A1+3 or any(abs(u-e['s'])<9 for e in DERE):return None
     if abs(k)>.0125 and k*q<0:return'balya'
     if 300<u<560 or 1840<u<2060 or 2240<u<2380:return'tas'
     if u<290 or u>3420 or 960<u<1150:return'beyaz'
@@ -338,7 +347,7 @@ for q in(-1,1):
     while s<L-1:
         s1=min(L,s+adim);t=bolum(s+12,q);iyi=lambda x,z:bos(x,z,1.5) and float(kenar(x,z)[0])>2.2
         if not(A0-4<s1 and s<A1+4):
-            sira('ot',s,s1,q,1.15,.62,1.5);sira('ot',s,s1,q,2.7,.85,1.9,c=.95)
+            sira('ot',s,s1,q,1.15,.62,1.5,ok=kuru);sira('ot',s,s1,q,2.7,.85,1.9,c=.95,ok=kuru)
             if t in('mera','orman','meyve','avlu','aniz'):sira('ot',s,s1,q,5.2,.7,1.8,c=1.02,ok=iyi)
             if t in('mera','orman'):sira('ot',s,s1,q,8.6,.8,2.1,c=1.,ok=iyi)
             if t=='misir':
@@ -414,24 +423,50 @@ for j in range(nz):
                 if pl.geom_type!='Polygon' or pl.area<.02:continue
                 for t in shapely.constrained_delaunay_triangles(pl).geoms:v=np.array(t.exterior.coords)[:3];cr=(v[1,0]-v[0,0])*(v[2,1]-v[0,1])-(v[1,1]-v[0,1])*(v[2,0]-v[0,0]);yuzey(tex,s,v,[0,1,2] if cr<0 else[0,2,1],ac);say+=1
 print('zemin üçgen',say)
-def serit(tex,s0,s1,ad,D,yf,U,vs,renk,nrm=None,dek=0):
+def serit(tex,s0,s1,ad,D,yf,U,vs,renk,nrm=None,dek=0,biçim=None):
     for a in np.arange(s0,s1-.01,126.):
-        b=min(s1,a+126.);n=max(1,int(math.ceil((b-a)/ad)));S=np.linspace(a,b,n+1);d=np.array([D(s) for s in S]);m=d.shape[1];x,y,z,tx,tz=at(np.repeat(S[:,None],m,1),d);y=yf(x,y,z,d,S);V=np.stack([x,y,z],-1);nn=norm(x,z);C=isik(nn)*np.array(renk)*(1+(ton(x,z)-1)*.6)*(1-.42*golge(x,z))[...,None];u=np.broadcast_to(np.asarray(U,float),d.shape) if not callable(U) else U(x,z)[0];v=np.repeat(((S-a)/vs+(a/vs)%1)[:,None],m,1) if not callable(U) else U(x,z)[1];I=[]
+        b=min(s1,a+126.);n=max(1,int(math.ceil((b-a)/ad)));S=np.linspace(a,b,n+1);d=np.array([D(s) for s in S]);m=d.shape[1];x,y,z,tx,tz=at(np.repeat(S[:,None],m,1),d);y=yf(x,y,z,d,S);de,dr=biçim(S,d) if biçim else (0.,1.);y=y+de;V=np.stack([x,y,z],-1);nn=norm(x,z);C=isik(nn)*np.array(renk)*(1+(ton(x,z)-1)*.6)*(1-.42*golge(x,z))[...,None];C=C*(dr[...,None] if biçim else 1.);u=np.broadcast_to(np.asarray(U,float),d.shape) if not callable(U) else U(x,z)[0];v=np.repeat(((S-a)/vs+(a/vs)%1)[:,None],m,1) if not callable(U) else U(x,z)[1];I=[]
         for i in range(n):
             for k in range(m-1):o=i*m+k;I+=[o,o+1,o+m,o+1,o+m+1,o+m]
         ekle(tex,a+.1,V,np.stack([u,v],-1),C,I,dek=dek)
 K7=np.linspace(-1,1,9);boy=L/round(L/26);YR=(1.12,1.08,1.02)
-serit('yol',0,L,3.,lambda s:K7*(float(W(s))+.25),lambda x,y,z,d,S:y,(K7+1)/2,boy,YR)
+def dalga(z):# bozuk yolun fizikteki dalgası ve ona göre ışık
+    a,h=z['a'],np.array(z['h']);gs=np.gradient(h,axis=0)
+    def f(S,d):
+        i=np.clip(S-a,0,len(h)-1.001)[:,None];j=np.clip(d+10,0,19.999);i0,j0=i.astype(int),j.astype(int);u,w=i-i0,j-j0;al=lambda q:(q[i0,j0]*(1-w)+q[i0,j0+1]*w)*(1-u)+(q[i0+1,j0]*(1-w)+q[i0+1,j0+1]*w)*u;e=al(h);return e,np.clip(1+e*1.9-al(gs)*2.6,.5,1.4)
+    return f
+s0=0.;D17=np.linspace(-1,1,17)
+for z in H0['engebe']+[None]:
+    serit('yol',s0,z['a'] if z else L,2.,lambda s:K7*(float(W(s))+.25),lambda x,y,z,d,S:y,(K7+1)/2,boy,YR)
+    if z:serit('yol',z['a'],z['b'],1.,lambda s:D17*(float(W(s))+.25),lambda x,y,z,d,S:y,(D17+1)/2,boy,YR,biçim=dalga(z));s0=z['b']
 # ahır tabanı ve kıyı
 for q in(-1,1):
     of=[.2,1.6,3.4,5.6,8.,10.6];of=of if q>0 else[-o for o in of[::-1]]
     def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];k=sm(0,9,e);h=y*(1-k)+yer(x,z)*k-.05-np.where(e>10,.3,0);return h
-    serit('cim',0,L,3.,lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z:((x/7-np.round(x.mean()/7)),(z/7-np.round(z.mean()/7))),7,RT['cim'])
-# çamur birikintileri
+    serit('cim',0,L,2.,lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z:((x/7-np.round(x.mean()/7)),(z/7-np.round(z.mean()/7))),7,RT['cim'])
+# çamur ve su birikintileri
 for h in H0['hazards']:
-    x,y,z,tx,tz=[float(v) for v in at(h['s'],h['d'])];n=22;V=[(x,y+.035,z)];U=[(.5,.5)]
-    for i in range(n):a=i/n*6.283;f=h['r']*(.86+.14*math.sin(a*3+h['s'])+.08*math.sin(a*5));X,Q=x+math.cos(a)*f,z+math.sin(a)*f;_,ii=ag.query((X,Q));V.append((X,float(Y[ii]+((X-P[ii,0])*TX[ii]+(Q-P[ii,1])*TZ[ii])*(Y[(ii+1)%N]-Y[ii-1])/(2*DS))+.035,Q));U.append((.5+math.cos(a)*.49,.5+math.sin(a)*.49))
-    ekle('camur',h['s'],V,U,np.array([1.,1.,1.]),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),dek=1)
+    if h['k']=='dere':continue
+    x,y,z,tx,tz=[float(v) for v in at(h['s'],h['d'])];n=44;V=[(x,y+.035,z)];U=[(.5,.5)]
+    for i in range(n):a=i/n*6.283;f=h['r']*(.86+.14*math.sin(a*3+h['s'])+.08*math.sin(a*5)+.035*math.sin(a*11+h['s'])+.02*math.sin(a*19));X,Q=x+math.cos(a)*f,z+math.sin(a)*f;_,ii=ag.query((X,Q));V.append((X,float(Y[ii]+((X-P[ii,0])*TX[ii]+(Q-P[ii,1])*TZ[ii])*(Y[(ii+1)%N]-Y[ii-1])/(2*DS))+.035,Q));U.append((.5+math.cos(a)*.415,.5+math.sin(a)*.415))
+    ekle('camur' if h['k']=='camur' else 'suluk',h['s'],V,U,np.array([1.,1.,1.]),sum([[0,(i+1)%n+1,i+1] for i in range(n)],[]),dek=1)
+# dere yüzeyi ve kıyı taşları
+def kaya(x,y,z,r,s,**k):
+    T=Yer(x,y,z,rr(0,6.28));t=rr(0,9);g=rr(.8,1.1);kure(T,s,'duz',(0,r*.25,0),(r,r*.72,r*.86),lambda a,b,c:np.array((.62,.59,.53))*g*(1+.16*math.sin(a*5+t)+.12*math.sin(c*7+t*2)+.1*b),8,6,**k)
+for e in DERE:
+    n=len(e['yol']);V=[];U=[];I=[]
+    for i,((x,z),(tx,tz)) in enumerate(zip(e['yol'],e['t'])):
+        for j,q in enumerate(np.linspace(-11.5,11.5,5)):V.append((x+tx*q,e['su'],z+tz*q));U.append((q/9,i*1.9/9))
+        if i:
+            for j in range(4):o=(i-1)*5+j;I+=[o,o+1,o+5,o+1,o+6,o+5]
+    U=np.array(U);ekle('dere',e['s'],V,U-np.round(U.mean(0)),np.array([1.,1.,1.]),I,cift=1)
+    for q in(-1,1):# geçidin iki ucunda çit yerine iri kıyı taşları
+        for ds in np.arange(-9.5,10,1.55):x,y,z,*_=[float(v) for v in at(e['s']+ds+rr(-.3,.3),q*(float(W(e['s']))+.75+rr(-.1,.25)))];kaya(x,y-.12,z,rr(.55,.85),e['s'])
+    for (x,z),(tx,tz) in zip(e['yol'][::2],e['t'][::2]):
+        if float(kenar(x,z)[0])<3.5:continue
+        for q in(-1,1):
+            if rr(0,1)<.75:X,Q=x+tx*q*rr(7,10.5),z+tz*q*rr(7,10.5);kaya(X,float(yer(X,Q))-.1,Q,rr(.25,.8),e['s'],kucuk=1)
+            X,Q=x+tx*q*rr(9,11.5),z+tz*q*rr(9,11.5);a=rr(.9,1.5);agac('ot',X,Q,a,a*2.2,gol=0,kucuk=1)
 # ——— uzaklar: tepeler, orman lekeleri, rüzgâr türbinleri
 def uzak(h,R,ic):
     xs=np.arange(P[:,0].min()-R,P[:,0].max()+R+h,h);zs=np.arange(P[:,1].min()-R,P[:,1].max()+R+h,h);X,Q=np.meshgrid(xs,zs);e,_=kenar(X,Q);Yy=yukseklik(X,Q)+sm(700,2300,e)*(60+190*nz2(X/700+3,Q/700))-4.*(e<330);a,b=np.gradient(Yy,h);n=np.stack([-b,np.ones_like(a),-a],-1)
@@ -466,12 +501,25 @@ jp=Z.jpg;J=lambda im,q=82,r=1:(jp(im,q),None,r);AL=lambda t,r=0:(jp(t[0],80),jp(
 av=Image.fromarray(np.clip(D.toprak(512,512,np.array([176,146,106.])),0,255).astype('uint8'))
 def camurla():
     n=256;y,x=np.mgrid[0:n,0:n]/n-.5;r=np.hypot(x,y)*2;a=np.zeros((n,n,3))+np.array([84,61,41.])+D.nz(n,n,5)[...,None]*5;iz=np.sin((x+.012*np.sin(y*17))*2*math.pi*7);a*=(1+.16*iz)[...,None];w=np.clip((D.nz(n,n,13)*.8-.55-iz*.5)*2.5,0,1)*(r<.8);a=a*(1-w[...,None]*.8)+(np.array([150,164,178.])*(.8+.25*y[...,None]))*w[...,None]*.8;a+=D.nz(n,n,1)[...,None]*4;k=np.clip((r-.72+D.nz(n,n,6)*.06)/.2,0,1)[...,None];return Image.fromarray(np.clip(a*(1-k)+np.array([160,127,90.])*k,0,255).astype('uint8'))
+def suluk(n=256):# birikinti: çamurlu kıyı, içinde göğü yansıtan su
+    y,x=np.mgrid[0:n,0:n]/n-.5;r=np.hypot(x,y)*2+D.nz(n,n,14)*.05;su=np.array([118,142,160.])*(1.02-.35*y[...,None])+D.nz(n,n,7,20)[...,None]*4;ca=np.array([92,68,46.])+D.nz(n,n,2)[...,None]*6;k=np.clip((r-.70)/.05,0,1)[...,None];a=su*(1-k)+ca*k;k=np.clip((r-.80)/.16,0,1)[...,None];return Image.fromarray(np.clip(a*(1-k)+np.array([160,127,90.])*k,0,255).astype('uint8'))
+def dere(n=512):# akan su: taşlı dip, ince dalga çizgileri
+    a=np.zeros((n,n,3))+np.array([72,104,112.]);a+=D.nz(n,n,30)[...,None]*np.array([9,8,5.])+D.nz(n,n,5,16)[...,None]*np.array([7,9,10.]);t=np.clip(D.nz(n,n,3,11)-1.35,0,1);a+=t[...,None]*np.array([70,74,74.]);return Image.fromarray(np.clip(a,0,255).astype('uint8'))
 tahta=D.tahta(512,np.array([206,200,192.]))
-DOKU=dict(duz=h1(0),ok=h1(13),yol=J(D.yol(),86),cim=J(D.cim(),84),avlu=J(av,80),bugday=J(D.ekin('bugday'),80),yesil=J(D.ekin('yesil'),80),aniz=J(D.ekin('aniz'),80),surulmus=J(D.ekin('surulmus'),80),lavanta=J(D.ekin('lavanta'),80),tahta=J(tahta),kalas=J(D.kalas()),sac=J(D.sac()),tas=J(D.tasduvar()),saman=J(D.saman(),84),camur=J(camurla(),84),levha=J(D.levhalar(),84),agac=AL(D.agac()),elma=AL(D.agac((104,128,56),.86,(196,44,34))),cam=AL(D.cam()),misir=AL(D.sira('misir'),1),bugdaysira=AL(D.sira('bugday'),1),aycicek=AL(D.sira('aycicek'),1),ot=AL(D.sira('ot'),1),bag=AL(D.sira('bag'),1))
+DOKU=dict(duz=h1(0),ok=h1(13),yol=J(D.yol(),86),cim=J(D.cim(),84),avlu=J(av,80),bugday=J(D.ekin('bugday'),80),yesil=J(D.ekin('yesil'),80),aniz=J(D.ekin('aniz'),80),surulmus=J(D.ekin('surulmus'),80),lavanta=J(D.ekin('lavanta'),80),tahta=J(tahta),kalas=J(D.kalas()),sac=J(D.sac()),tas=J(D.tasduvar()),saman=J(D.saman(),84),camur=J(camurla(),84),suluk=J(suluk(),86),dere=J(dere(),84),levha=J(D.levhalar(),84),agac=AL(D.agac()),elma=AL(D.agac((104,128,56),.86,(196,44,34))),cam=AL(D.cam()),misir=AL(D.sira('misir'),1),bugdaysira=AL(D.sira('bugday'),1),aycicek=AL(D.sira('aycicek'),1),ot=AL(D.sira('ot'),1),bag=AL(D.sira('bag'),1))
 from io import BytesIO
 gk=np.asarray(Image.open(BytesIO(b1(H1['tex'][-1]['d']))).convert('RGB'));sa=H1['sun'];ac=(math.atan2(GN[2],GN[0])-math.atan2(sa[2],sa[0]))/6.283185;gk=np.roll(gk,int(round(ac*gk.shape[1])),axis=1)
 va=[]
 for i,o in enumerate(H0['solids']):x,y,z,tx,tz=[float(v) for v in at(o['s'],o['d'])];va.append([i,round(x,2),round(y,2),round(z,2),round(math.atan2(tx,tz)+rr(-.35,.35),2)])
 V,U,C,I=balya(Yer(0,0,0,0),None,.86,1.7,n=20);C=np.array(C)*.5
+# yoldaki taş: köşeli, yanık gri
+def tas_ag(n=9,m=6):
+    V=[];I=[]
+    for j in range(m+1):
+        h=(j/m-.5)*math.pi
+        for i in range(n+1):
+            a=(i%n)/n*6.28318;d=np.array([math.cos(h)*math.cos(a),math.sin(h),math.cos(h)*math.sin(a)]);f=1+.16*math.sin(d[0]*4.1+1)+.13*math.sin(d[2]*5.3+d[1]*3)+.1*math.sin(d[1]*6+2);p=d*f*np.array([.78,.56,.66])+[0,.3,0];nn=d/np.array([.78,.56,.66]);V.append(np.r_[p,(i/n*2,j/m),isik(nn)*np.array((1.,.97,.9))*(.32+.12*(d[1]+1)),1.])
+            if j<m and i<n:o=j*(n+1)+i;I+=[o,o+n+1,o+1,o+1,o+n+1,o+n+2]
+    return np.array(V),I,jp(Image.fromarray(np.clip(np.array([150,144,132.])+D.nz(128,128,1.2)[...,None]*13+D.nz(128,128,9)[...,None]*12,0,255).astype('uint8')),84)[0]
 sis=[.72,.79,.82]
-Z.paketle(KOK+'public/v/h/p4.bin',DOKU,dict(ad='ciftlik',sis=sis,sisK=.00062,sisU=.00026,uzak=5200,deniz=None,lamps=[],reds=[],smoke=[],varil=va,isik=dict(sun=[1.2,1.04,.82],ust=H1['isik']['ust'],alt=[.25,.2,.11],exp=.72)),(jp(Image.fromarray(gk),86)[0],(2048,512)),(np.c_[np.array(V),np.array(U),C,np.ones(len(V))],I,jp(D.saman(),84)[0]))
+Z.paketle(KOK+'public/v/h/p4.bin',DOKU,dict(ad='ciftlik',sis=sis,sisK=.00062,sisU=.00026,uzak=5200,deniz=None,lamps=[],reds=[],smoke=[],varil=va,isik=dict(sun=[1.2,1.04,.82],ust=H1['isik']['ust'],alt=[.25,.2,.11],exp=.72)),(jp(Image.fromarray(gk),86)[0],(2048,512)),(np.c_[np.array(V),np.array(U),C,np.ones(len(V))],I,jp(D.saman(),84)[0]),tas_ag())

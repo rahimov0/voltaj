@@ -47,3 +47,14 @@ test('her aracın motor sesi vardır ve ses dosyasında bulunur',async()=>{
   const b=fs.readFileSync(new URL('../public/v/ses.bin',import.meta.url)),n=b.readUInt32LE(0),k=new Set(JSON.parse(b.subarray(8,8+n)).map(h=>h.k));
   for(const m of new Set(MOTOR))for(const r of[1100,2000,3200,4700,6400,8200])assert.ok(k.has(`e${m}_${r}`),`e${m}_${r}`);
 });
+test('mayın hangi düğmeyle atılırsa atılsın aracın arkasına düşer',()=>{for(const back of[false,true]){const s=mk(1),c=s.cars[0];put(s,c,300,0,40);c.slots.push({t:'mayin',n:1});assert.ok(s.use(c,back));const m=s.mines[0],q=(m.x-c.x)*Math.sin(c.h)+(m.z-c.z)*Math.cos(c.h);assert.ok(q<-4&&q>-8,back+' '+q);const hp=c.hp;run(s,2,()=>{c.in.g=1});assert.equal(c.hp,hp)}});
+test('çiftlik zemini: su, taş ve bozuk yol yol aracını arazi aracından çok etkiler, kimseyi durdurmaz ya da savurmaz',()=>{
+  const gec=(i,s0,d,sn)=>{const s=mk(1,{track:5},i),c=s.cars[0];s.solids.forEach(o=>o.k==='saman'&&(o.off=1e9));put(s,c,s0,d,48);let sars=0,hava=0;const E=run(s,sn,()=>{c.in.g=1;sars=Math.max(sars,Math.abs(c.pitch)+Math.abs(c.roll));if(c.air)hava+=H});return{v:c.v,E,sars,hava,kay:Math.abs(c.d-d),hp:c.spec.hp-c.hp}};
+  const T5=(mk(1,{track:5}),X.T),su=T5.hazards.find(o=>o.k==='su'),tas=T5.solids.find(o=>o.k==='tas');
+  for(const[ad,s0,d,sn,olay]of[['dere',1890,0,.9,'su'],['birikinti',su.s-10,su.d,.6,'su'],['taş',tas.s-10,tas.d,.5,'burst'],['bozuk yol',2000,2,1.2,'sars']]){
+    const a=gec(0,s0,d,sn),b=gec(12,s0,d,sn);
+    assert.ok(a.E.some(e=>e.t===olay)&&b.E.some(e=>e.t===olay),ad+' hissedilmedi');
+    assert.ok(a.v>25&&a.v<b.v-.8,`${ad}: yol ${a.v.toFixed(1)} arazi ${b.v.toFixed(1)}`);{const E=T5.engebe,Z=T5.hazards,K=T5.solids;T5.engebe=[];T5.hazards=[];T5.solids=[];const duz=gec(0,s0,d,sn);T5.engebe=E;T5.hazards=Z;T5.solids=K;a.kay=Math.abs(a.kay-duz.kay)}// yolun kendi kıvrımı sayılmaz
+    assert.ok(a.kay<1.5&&a.sars<.4,`${ad}: kayma ${a.kay.toFixed(2)} sarsıntı ${a.sars.toFixed(2)}`);assert.ok(a.hp<12,ad+' hasar '+a.hp)}
+  const y=gec(0,2000,2,1.2);assert.equal(y.hava,0,'bozuk yol aracı havalandırmamalı');assert.ok(y.sars>.03,'bozuk yol hissedilmiyor '+y.sars);
+});

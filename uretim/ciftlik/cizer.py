@@ -54,7 +54,7 @@ def kure(T,s,tex,c,r,renk,n=8,m=6,**k):
 def jpg(im,q=82):f=io.BytesIO();im.convert('RGB').save(f,'JPEG',quality=q);return f.getvalue(),im.size
 def eski(yol):# hazır bir pist dosyasından doku almak için
     b=open(yol,'rb').read();n=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+n]);o=4+n+(4-(4+n)%4)%4;return H,lambda x:b[o+x[0]:o+x[0]+x[1]]
-def paketle(yol,DOKU,ek,gok,vr=None):
+def paketle(yol,DOKU,ek,gok,vr=None,vt=None):
     """DOKU: ad → ((jpeg,(w,h)), alfa jpeg ya da None, yatayda tekrar). vr: (köşeler, sıra, jpeg)"""
     Bf=[];of=[0]
     def add(b):o=of[0];Bf.append(b+b'\0'*(-len(b)%4));of[0]+=len(b)+(-len(b)%4);return[o,len(b)]
@@ -74,7 +74,8 @@ def paketle(yol,DOKU,ek,gok,vr=None):
     BL.append((n,np.concatenate(bv),np.concatenate(bt)));bl=[dict(n=a,v=add(b.tobytes()),i=add(c.tobytes())) for a,b,c in BL]
     T.append(dict(ad='gok',w=gok[1][0],h=gok[1][1],d=add(gok[0]),a=None))
     H=dict(v=2,lo=[0,0,0],hi=[1,1,1],bolge=[[((h+l)/2).round(4).tolist(),((h-l)/2).round(5).tolist()] for l,h in bs.values()],uvK=1024,parc=parc,tri=ntri,bl=bl,tex=T,sun=GN.round(4).tolist(),**ek)
-    if vr:H['vr']=dict(v=add(np.asarray(vr[0],'<f4').tobytes()),i=add(np.asarray(vr[1],'<u2').tobytes()),d=add(vr[2]))
+    for ad,q in(('vr',vr),('vt',vt)):
+        if q:H[ad]=dict(v=add(np.asarray(q[0],'<f4').tobytes()),i=add(np.asarray(q[1],'<u2').tobytes()),d=add(q[2]))
     j=json.dumps(H,ensure_ascii=False,separators=(',',':')).encode();o=struct.pack('<I',len(j))+j;o+=b'\0'*(-len(o)%4);open(yol,'wb').write(o+b''.join(Bf))
     top=defaultdict(int)
     for p in parc:top[T[p['t']]['ad']]+=p['n']//3
