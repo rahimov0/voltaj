@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#0e1012;color:#f1f2f3;font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:500;-webkit-user-select:none;user-select:none}
-i{font-style:normal}#c{position:fixed;top:0;left:0;width:100%;height:100%;display:block}#huds{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+i{font-style:normal}#c{position:fixed;top:0;left:0;width:100%;height:100%;display:block}#perde{position:fixed;top:0;left:0;width:100%;height:100%;background:#111 center/cover no-repeat;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}#perde.on{opacity:1;visibility:visible;transition:opacity .12s}#huds{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
 button{font:700 1em "Barlow Condensed","Arial Narrow",sans-serif;color:#f1f2f3;background:rgba(255,255,255,.1);border:0;padding:.55em 1em;cursor:pointer}button:hover{background:rgba(255,255,255,.2)}button:focus{outline:.14em solid #fff;outline-offset:.1em}button:disabled{opacity:.35;cursor:default}
 .ana{background:#c8371f;color:#fff;font-style:normal;font-weight:900}.ana:hover{background:#dd4a30}
 #vin{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 56%,rgba(8,9,12,.42) 100%)}
@@ -37,7 +37,7 @@ button{font:700 1em "Barlow Condensed","Arial Narrow",sans-serif;color:#f1f2f3;b
 @media(prefers-reduced-motion:reduce){.msg.on,.warn.on,.flash.on{animation:none}}
 .hafif #vin,.kor #vin{display:none}.hafif .hud{text-shadow:none}.hafif .hud .place,.hafif .laps,.hafif .kmh{text-shadow:0 2px 0 rgba(0,0,0,.6)}.hafif .flash{display:none}.hafif .hpb i{transition:none}.hafif .slot{clip-path:none;-webkit-clip-path:none}.hafif .msg.on,.hafif .feed div{animation:none}
 .kor #c{display:none}#korm{display:none;position:fixed;left:50vw;right:4vw;bottom:4vh;text-align:center;font-size:2.4vw;color:#e3bb4f}.kor .yaris #korm{display:block}.kor .yaris .tabl{left:8vw;top:5vh;font-size:1.05em}.kor .yaris .mapw{right:8vw;top:20vh;bottom:auto}.kor .yaris .tv .map{width:34em}
-</style></head><body class="lobi"><canvas id="c"></canvas><div id="vin"></div><div id="huds"></div>
+</style></head><body class="lobi"><canvas id="c"></canvas><div id="perde"></div><div id="vin"></div><div id="huds"></div>
 <div id="lobi"><div class="sol"><h1>VOLTAJ</h1><p class="alt">Gücü topla, rakibi vur, çizgiyi ilk sen geç.</p>
 <div class="qrb"><canvas id="qr"></canvas><p>Telefonun kamerasıyla okut<span id="kod"></span><small id="adres"></small><br><small id="ag">Bağlantı kuruluyor…</small></p></div>
 <div class="tuslar"><div><b>↑</b> gaz &nbsp; <b>← →</b> direksiyon &nbsp; <b>↓ + ← →</b> drift (nitro doldurur) &nbsp; <b>Shift</b> nitro</div><div><b>Boşluk</b> öne ateş &nbsp; <b>X</b> arkaya ateş &nbsp; <b>C</b> gücü değiştir &nbsp; <b>V</b> kamera &nbsp; <b>R</b> arkaya bak &nbsp; <b>Esc</b> durdur</div></div>
