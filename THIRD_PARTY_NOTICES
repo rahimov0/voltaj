@@ -15,6 +15,7 @@ VOLTAJ - THIRD PARTY NOTICES
      https://vinish.dev/free-3d-models/realistic-cars/
      https://creativecommons.org/licenses/by/4.0/
      Changes: simplified, repainted, split into parts, adapted for damage.
+     Off-road vehicles (uretim/arazi.mjs) add new wheels, suspension and body parts to these bodies.
      Files: public/v/araclar.bin, public/v/araclar0.bin, public/v/h/uzak.bin, public/v/h/yakin.bin
 
 4. Map data (Istanbul tracks)

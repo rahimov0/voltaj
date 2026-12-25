@@ -204,7 +204,7 @@ export class Sim{
    const ox=o.w+1.02-Math.abs(e),oz=o.l/2+2.15-Math.abs(g);if(ox>-1.5&&ox<=0&&oz>0&&c.v>46&&this.t-(c.nmS||0)>2){c.nmS=this.t;this.gain(c,8,40);this.emit('near',{c:c.n,n:40})}
    if(ox<=0||oz<=0)continue;const q=Math.sign(e)||1;if(ox<oz*.75||ox<.7)this.wall(c,-q,ox,c.d+q*ox,road,fx,fz);
    else{const w=Math.sign(g)||-1;c.x+=c.tx*w*oz;c.z+=c.tz*w*oz;const v=Math.abs(c.v);if(v>5){this.emit('scrape',{c:c.n,x:c.x-c.tx*w*2,y:c.y+.7,z:c.z-c.tz*w*2,p:v});this.hurt(c,v*.62,null,1.8,'engel')}c.v*=-.2;c.x+=-c.tz*q*.25;c.z+=c.tx*q*.25;if(v>9)c.geri=.5}}
-  for(const o of this.hz){const l=Math.hypot(c.x-o.x,c.z-o.z);if(l>o.r+.6||c.y>o.y+(o.k==='alev'?3:.5))continue;if(o.k==='camur'){if(c.cam<=0)this.emit('camur',{c:c.n,x:c.x,y:c.y,z:c.z,v:Math.abs(c.v)});c.cam=.2;if(c.v>20)c.v-=(c.v-20)*(c.spec.arazi?.12:.95)*dt}else if(o.k==='yag'){if(c.oil<=0)this.emit('slip',{c:c.n,x:c.x,y:c.y,z:c.z});c.oil=.35}else if(o.on&&c.hz<=0){c.hz=.22;this.hurt(c,8,null,.4,'alev')}}}
+  for(const o of this.hz){const l=Math.hypot(c.x-o.x,c.z-o.z);if(l>o.r+.6||c.y>o.y+(o.k==='alev'?3:.5))continue;if(o.k==='camur'){if(c.cam<=0)this.emit('camur',{c:c.n,x:c.x,y:c.y,z:c.z,v:Math.abs(c.v)});c.cam=.2;if(c.v>20)c.v-=(c.v-20)*(c.spec.arazi?.12:1.5)*dt}else if(o.k==='yag'){if(c.oil<=0)this.emit('slip',{c:c.n,x:c.x,y:c.y,z:c.z});c.oil=.35}else if(o.on&&c.hz<=0){c.hz=.22;this.hurt(c,8,null,.4,'alev')}}}
  step(dt){const was=this.t;this.t+=dt;
   if(was<0){const a=Math.ceil(was),b=Math.ceil(this.t);if(a!==b&&b>-3&&b<=0||this.t>=0)this.emit(this.t>=0?'go':'beep',{n:-b+0})}
   const live=this.t>=0;

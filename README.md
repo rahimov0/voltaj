@@ -57,7 +57,7 @@ Ayrıntılar ve bilinen sınırlar: [SECURITY_REPORT.md](SECURITY_REPORT.md).
 
 Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
-- Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Bu satır ve oyundaki isim bilgisi kalmalı.
+- Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Dev Adım, Dağcı, Yayla ve Çekirge bu gövdelerden türetildi: `uretim/arazi.mjs` koca tekerlek, süspansiyon ve gövde parçaları ekler. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
 - İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
@@ -72,6 +72,18 @@ Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu
 `test/istanbul.test.mjs` haritadaki üçgenleri tarar; yola bina, köprü ayağı ya da duvar girerse düşer.
 
 Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Yol, apartman, dükkân ve korkuluk dokularını `yenidoku.py` çizer. Karşı şeritteki trafik ve park etmiş arabalar yalnız görüntüdür: ağları `5_kur.py` üretir, `src/hafif.js` çizer. Lobideki resimler: `uretim/onizleme.mjs`.
+
+## Çiftlik Yolu ve arazi araçları
+
+`ciftlik` 3,7 km'lik toprak bir tur: yokuş, iniş, viraj, beş rampa, içinden geçilen ahır. Yol toprak olduğu için kurallar biraz değişir:
+
+- Saman balyası çarpınca dağılır, can yakmaz ama hız keser; 12 saniye sonra yerine gelir.
+- Çamur yol araçlarını yavaşlatır ve kaydırır. Arazi araçları neredeyse etkilenmez, toprakta da daha iyi tutunur.
+- Botlar bu pistte çoğunlukla arazi aracı seçer.
+
+Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.
+
+Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/hafif.mjs uzak yakin`.
 
 ## Kod
 
@@ -92,7 +104,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4` pisti açar. `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5` pisti açar (5: Çiftlik Yolu). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 
