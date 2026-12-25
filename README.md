@@ -67,6 +67,10 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 
 `istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla, Düşük, Orta ya da Yüksek seviyede çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
 
+Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu Mezarlığı duvarı ve kapısı, Çiftçi Towers, metrobüs durakları (Zincirlikuyu, Altunizade, Acıbadem, Uzunçayır, Göztepe Köprüsü), Beylerbeyi Sarayı, 15 Temmuz Şehitler Makamı, Marmaray treni, Medeniyet Üniversitesi, M4 Göztepe Metro, Caddebostan Plajı, Bostancı İskelesi ve vapurlar. Biçimleri sadeleştirilmiştir, plajın sınırı yaklaşıktır. Yol gerçektekinden geniş, virajları yumuşaktır.
+
+`test/istanbul.test.mjs` haritadaki üçgenleri tarar; yola bina, köprü ayağı ya da duvar girerse düşer.
+
 Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|land_use`, `2_yukseklik.py`, `3_guzergah.py`, `4_eksen.py`, `5_kur.py` (hepsi `uretim/istanbul/`; numpy, scipy, shapely, pillow, pyarrow, requests gerekir). Yol, apartman, dükkân ve korkuluk dokularını `yenidoku.py` çizer. Karşı şeritteki trafik ve park etmiş arabalar yalnız görüntüdür: ağları `5_kur.py` üretir, `src/hafif.js` çizer. Lobideki resimler: `uretim/onizleme.mjs`.
 
 ## Kod
