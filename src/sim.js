@@ -12,7 +12,13 @@ export const CARS=[
  {id:'vol',name:'Volta E',tag:'Anında tork',top:62,acc:33,grip:49,mass:1.25,hp:180,turn:9,dr:.9,xp:4000},
  {id:'vez',name:'Vezir',tag:'Ağır ve dengeli',top:63,acc:25,grip:50,mass:1.35,hp:216,turn:7.8,dr:1.05,xp:0},
  {id:'fin',name:'Fındık',tag:'Minik ve çevik',top:59.5,acc:31,grip:58,mass:.6,hp:133,turn:13,dr:1.1,xp:1200},
- {id:'sal',name:'Saltanat',tag:'Uzun ve heybetli',top:62,acc:24,grip:46,mass:1.8,hp:288,turn:6.8,dr:1.35,xp:9000}];
+ {id:'sal',name:'Saltanat',tag:'Uzun ve heybetli',top:62,acc:24,grip:46,mass:1.8,hp:288,turn:6.8,dr:1.35,xp:9000},
+ // arazi: toprakta daha iyi tutunur, çamura ve balyaya az takılır
+ {id:'dag',name:'Dağcı',tag:'Arazi: her yere çıkar',top:60.5,acc:27,grip:53,mass:1.5,hp:240,turn:8,dr:.95,xp:0,arazi:1},
+ {id:'har',name:'Harman 90',tag:'Traktör: çekişi bol',top:58.8,acc:33,grip:56,mass:2.1,hp:306,turn:8.6,dr:.8,xp:0,arazi:1},
+ {id:'cek',name:'Çekirge',tag:'Arazi: hafif ve oynak',top:60,acc:31,grip:51,mass:.7,hp:146,turn:12,dr:1.45,xp:1800,arazi:1},
+ {id:'yay',name:'Yayla',tag:'Arazi: saman yüklü',top:61.5,acc:26.5,grip:49,mass:1.5,hp:232,turn:7.9,dr:1.05,xp:3200,arazi:1},
+ {id:'dev',name:'Dev Adım',tag:'Canavar kamyonet',top:61.5,acc:28.5,grip:46,mass:2,hp:320,turn:7.3,dr:1.25,xp:8000,arazi:1}];
 // fren ve havada çeviklik aracın tutuşundan, ağırlığından ve direksiyonundan gelir. Kor GT 1 sayılır
 for(const c of CARS){const s=(v,a,b)=>Math.max(a,Math.min(b,v));c.fren=s(1+(c.grip-49)*.012-(c.mass-1)*.12,.82,1.18);c.hava=s(Math.pow(c.turn/9,.6)/Math.pow(c.mass,.25),.7,1.35)}
 export const POW={
@@ -43,7 +49,7 @@ export class Sim{
  constructor(entrants,{bots=8,diff='orta',laps=3,track=0}={}){setTrack(track);this.track=track;const vit=T.bitis&&laps>50?T.vitrin:0;this.vit=vit;// vit: lobideki gösteri sürüşü, yolun güzel yerinden başlar
   this.laps=T.bitis&&!vit?1:laps;this.diff=DIFF[diff]||DIFF.orta;this.t=-4.2;this.over=false;this.ev=[];this.shots=[];this.mines=[];this.domes=[];this.waves=[];this.nid=1;this.cars=[];this.firstDone=0;this.stat={};
   const used=new Set(entrants.map(e=>e.col)),free=COLS.map((_,i)=>i).filter(i=>!used.has(i)),names=[...BOT].sort(()=>zar()-.5),R=n=>zar()*n|0;
-  const grid=[];for(let i=0;i<bots;i++)grid.push({id:'b'+i,name:names[i%12],car:R(12),col:free.length?free.splice(R(free.length),1)[0]:i%12,rim:R(4),neon:0,kap:zar()<.55?0:R(6),nit:R(4),bot:true});
+  const grid=[];for(let i=0;i<bots;i++)grid.push({id:'b'+i,name:names[i%12],car:T.toprak&&zar()<.6?12+R(CARS.length-12):R(12),col:free.length?free.splice(R(free.length),1)[0]:i%12,rim:R(4),neon:0,kap:zar()<.55?0:R(6),nit:R(4),bot:true});
   [...grid,...entrants].forEach((e,i)=>{const spec=CARS[e.car]||CARS[0],s=vit?vit-i*7:L-10-i*7,d=i%2?4.2:-4.2,p=at(s,d);
    this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,bot:!!e.bot,human:!e.bot,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:vit?0:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},
     nitro:0,shield:0,shHp:0,shock:0,spin:0,dead:0,ghost:0,air:false,airT:0,vy:0,sus:0,susV:0,pitch:0,roll:0,stuck:0,done:0,pos:i+1,wrecks:0,kills:0,lapT:0,best:0,axl:0,warn:0,warnD:0,lastHit:null,

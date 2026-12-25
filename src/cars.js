@@ -5,7 +5,9 @@ const cache=[];
 const geo=(o,k,l)=>{if(!o)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(o.p,3));g.setAttribute('normal',new T.BufferAttribute(o.n,3));g.setIndex(new T.BufferAttribute(o.i,1));
  if(k==='glass'){const c=l?o.c.slice():o.c;if(l)for(let i=3;i<c.length;i+=4)c[i]=Math.max(c[i],c[i-3]>.1&&c[i-2]<.05?.6:.9);g.setAttribute('color',new T.BufferAttribute(c,4))}
  else if(k!=='paint'){const n=o.p.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++)c.set(o.c.subarray(i*4,i*4+3),i*3);g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('rm',new T.BufferAttribute(o.r,4,true))}return g};
-export const RIMW=[-1,5,1,8];// jant seçeneği → hangi aracın tekeri (-1: kendi)
+const RIMW=[-1,5,1,8];// jant seçeneği → hangi aracın tekeri (-1: kendi)
+// arazi araçları kendi dişli lastiğinde kalır
+export const jant=(car,rim)=>CARS[car].arazi?-1:RIMW[rim|0];
 export function buildCar(i){if(typeof i==='string')i=CARS.findIndex(c=>c.id===i);const has0=!!A.car.m[i].paint[0],has1=!!A.car.m[i].paint[1];if(cache[i]&&cache[i].has0===has0&&cache[i].has1===has1)return cache[i];const M=A.car.m[i],m=A.car.meta[i],old=cache[i]&&cache[i].has1===has1?cache[i]:null,G={i,has0,has1,lod:[],wh:[]};
  for(const l of[0,1,2]){if(old&&old.lod[l]&&!(l===0&&has0)){G.lod[l]=old.lod[l];G.wh[l]=old.wh[l];continue}const q=l===0&&!has0?1:l,o={};for(const k of['paint','det','int','hl','tl','glass','sw']){const g=geo(M[k]&&M[k][q],k,q);if(g)o[k]=g}G.lod[l]=o;const w=M.w0[q];G.wh[l]=geo(w,'det',q)}
  const W=n=>m.w.find(q=>q[0]===n),f=W('Wheel_FL'),r=W('Wheel_RL'),b0=m.bb[0],b1=m.bb[1];G.wb=[f[3],r[3]];G.tr=[f[1],r[1]];G.wr=f[2];G.wrr=r[2];G.top=b1[1];G.len=b1[2]-b0[2];G.zf=b1[2];G.zb=b0[2];G.wd=Math.min(1.02,b1[0]-.06);

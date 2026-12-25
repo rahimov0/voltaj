@@ -8,11 +8,14 @@ const SUR=typeof VOLTAJ_SURUM==='undefined'?{}:VOLTAJ_SURUM;
 export const adres=n=>base+n+(SUR[n]?'?s='+SUR[n][0]:'');
 const bin=n=>once[n]=once[n]||al(n,()=>{}).catch(e=>{delete once[n];throw e});
 export const A={tex:{},car:null};
-// Araç dosyası: 12 modelin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
+// Araç dosyası: 17 modelin 5 çizim grubu × 3 detay seviyesi, meshopt ile sıkıştırılmış. hi: en ayrıntılı seviye de yüklensin
+const ekli=(a,b)=>{const o={},n=a.p.length/3;for(const k of['p','n','c','r']){o[k]=new a[k].constructor(a[k].length+b[k].length);o[k].set(a[k]);o[k].set(b[k],a[k].length)}o.i=new(n+b.p.length/3>65535?Uint32Array:Uint16Array)(a.i.length+b.i.length);o.i.set(a.i);b.i.forEach((x,k)=>{o.i[a.i.length+k]=x+n});return o};
 const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n+(4-(8+n)%4)%4,D=MeshoptDecoder,src=x=>new Uint8Array(b,o+x[0],x[1]);A.car=A.car||{meta:H.meta,m:H.meta.map(()=>({}))};
  for(const h of H.L){const P=new Int16Array(h.v*4),N=new Int8Array(h.v*4),C=new Uint8Array(h.v*4),I=h.v>65535?new Uint32Array(h.i):new Uint16Array(h.i),U=x=>new Uint8Array(x.buffer);D.decodeVertexBuffer(U(P),h.v,8,src(h.p));D.decodeVertexBuffer(U(N),h.v,4,src(h.n));D.decodeVertexBuffer(C,h.v,4,src(h.c));D.decodeIndexBuffer(U(I),h.i,h.v>65535?4:2,src(h.x));
   const p=new Float32Array(h.v*3),q=new Float32Array(h.v*3),c=new Float32Array(h.v*4),r=new Uint8Array(h.v*4);for(let i=0;i<h.v;i++){for(let k=0;k<3;k++){p[i*3+k]=P[i*4+k]/10000;q[i*3+k]=N[i*4+k]/127;c[i*4+k]=(C[i*4+k]/255)**2}c[i*4+3]=C[i*4+3]/255;r[i*4]=N[i*4+3]*2;r[i*4+1]=C[i*4+3]}
-  const M=A.car.m[h.m];(M[h.g]=M[h.g]||[])[h.l]={p,n:q,c,r,i:I}}return A.car});
+  if(h.d)for(let i=1;i<p.length;i+=3)p[i]+=h.d;
+  // d: gövde bu kadar yükseltilir, e: eldekinin üstüne parça eklenir (arazi araçları, uretim/arazi.mjs)
+  const M=A.car.m[h.m],K=M[h.g]=M[h.g]||[],y={p,n:q,c,r,i:I};K[h.l]=h.e?ekli(K[h.l],y):y}return A.car});
 export const loadCar=(hi=true)=>{const a=once.car_=once.car_||bin('araclar.bin').then(parse);return hi?once.car0=once.car0||a.then(()=>bin('araclar0.bin')).then(parse):a};
 export const loadSound=()=>bin('ses.bin');
 const COL=['asfalt','beton','c0','c1','c2','c3','c4','c5','dukkan','cim','kaya'],DET=['asfalt_n','c0_n','c1_n','c2_n','c3_n','c4_n','c5_n','c0_o','c1_o','c2_o','c3_o','c4_o','c5_o','dukkan_o','dukkan_n','kaya_n'];
