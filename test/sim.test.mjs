@@ -30,3 +30,9 @@ test('telefon odası: kuran telefon tek başına yarışır, pist hazır olmadan
  o.tel.send({t:'durdur',on:1});const t=o.sim.t;o.adim(.05);assert.equal(o.sim.t,t);o.tel.send({t:'durdur',on:0});
  let a=0;for(let i=0;i<40000&&o.mode==='yaris';i++){const c=o.ben.sc;c.away=true;o.adim(1/30);a++}assert.equal(o.mode,'sonuc');assert.equal(son('res').res.length,4);assert.ok(son('h').v>=0);
  o.tel.send({t:'lob'});assert.equal(son('lob').mode,'lobi');o.tel.send({t:'ayril'});assert.equal(o.pl.length,0)});
+test('rampadan inen araba yokuş aşağı sekmez, eller serbestken yana çekmez',()=>{
+  for(const tr of [0,1,2,3,4])for(const r of (mk(1,{track:tr}),X.T.ramps.filter(r=>!r.alt))){
+    const s=mk(1,{track:tr}),c=s.cars[0];s.solids.length=0;put(s,c,X.wrap(r.s-30),r.d,55);let ucus=0,once=false,indi=-1,d0=0;
+    for(let i=0;i<60*4;i++){c.in.g=1;c.in.st=0;s.step(H);if(c.air&&!once)ucus++;if(!c.air&&once&&indi<0){indi=i;d0=c.d}once=c.air;if(indi>0&&i===indi+45&&Math.abs(X.K[X.idx(c.s)])<.004)assert.ok(Math.abs(c.d-d0)<2.5,`${tr} pist, ${r.s}. metre: ${(c.d-d0).toFixed(1)} m yana kaydı`)}
+    assert.ok(ucus===1,`${tr} pist, ${r.s}. metre: ${ucus} kez havalandı`)}
+});
