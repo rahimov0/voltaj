@@ -103,6 +103,8 @@ Lobide **Hız sınıfı** seçilir: D (yavaş), C (orta), B (hızlı), A (en hı
 
 Araçlar pistle ve hız sınıfıyla birlikte değişir (`src/sim.js` içinde `FILO`, `filo`, `uygun`). Bakü'de D sınıfında yalnız eski Sovyet araçları (Altılı, Yeddi, Barja 24, Kozlik 469, Marşrut 65) vardır, C'de çoğu onlardandır; B'de hızlı spor araçlar, A'da süper araçlar gelir. İstanbul'da düşük sınıfta Kanat 131 ve minibüs, çiftlikte arazi araçları vardır. Garaj yalnız o yarışın filosunu gösterir ve telefon her harita için son seçimi hatırlar. Lobideki **Araçlar** ayarı **Serbest** yapılırsa bütün garaj açılır. Oyun gerçek marka adı ve logosu kullanmaz.
 
+Eski Sovyet araçlarının oranları ve yüz ayrıntıları (`uretim/yeni.mjs`) Wikimedia Commons'taki fotoğraflara bakılarak çizildi; fotoğraflar yalnız başvuru içindi, oyunda kullanılmadı. Marka ve logo yoktur.
+
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
 ## Yol fiziği ve çarpışma

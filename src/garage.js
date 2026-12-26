@@ -8,7 +8,7 @@ export class Garage{
   const btn=(t,f,l,c)=>{const b=h('button',c||'',t);b.type='button';b.setAttribute('aria-label',l);b.onclick=f;return b};this.cm=h('div','gst');this.list=h('div','gl');
   const sw=(k,a,l)=>h('div','gr',h('small','',l),h('div','gsw',...a.map((c,i)=>{const b=h('button');b.type='button';b._k=k;b._i=i;b.style.background=c==='oto'?'linear-gradient(135deg,#a3161c,#12427e)':c||'#3a4046';b.setAttribute('aria-label',l+' '+(i+1));b.onclick=()=>{this.o[k]=i;this.draw(1)};return b})));
   const op=(k,a,l)=>{const v=h('b');const b=h('div','gr gop',h('small','',l),h('div','',btn('‹',()=>st(-1),'Önceki '+l),v,btn('›',()=>st(1),'Sonraki '+l))),st=d=>{this.o[k]=(this.o[k]+d+a.length)%a.length;this.draw(1)};b._u=()=>{v.textContent=a[this.o[k]]};return b};
-  this.ops=[op('kap',KAPS,'Kaplama'),op('rim',RIMS,'Jant')];this.sws=[sw('col',COLS.slice(0,10),'Renk'),sw('neon',NEONS.map(n=>n[1]),'Neon'),sw('nit',NITS.map(n=>n[1]),'Nitro')];
+  this.ops=[op('kap',KAPS,'Kaplama'),op('rim',RIMS,'Jant')];this.sws=[sw('col',COLS.slice(0,11),'Renk'),sw('neon',NEONS.map(n=>n[1]),'Neon'),sw('nit',NITS.map(n=>n[1]),'Nitro')];
   this.v.append(h('div','gh',h('div','ga',this.sn,this.nm),this.tg),btn('‹',()=>this.nav(-1),'Önceki araç','gp'),btn('›',()=>this.nav(1),'Sonraki araç','gp r'));
   root.replaceChildren(this.v,this.kl,this.bas,this.list,this.cm,h('div','gs',...this.sws,...this.ops));this.see=o.car;this.draw()}
  open(i){return this.xp()>=CARS[i].xp}
@@ -24,4 +24,4 @@ export class Garage{
   for(const s of this.sws)for(const b of s.lastChild.children)b.classList.toggle('on',this.o[b._k]===b._i);for(const p of this.ops)p._u();this.ops[1].style.display=c.arazi?'none':'';if(tell===1)this.on(this.o)}
  async start(){if(this.raf||this.go)return;this.go=1;try{await loadCar(false);if(!this.go)return;if(!this.sr)this.sr=new Showroom(this.cv);setTimeout(()=>this.raf&&loadCar(true).catch(()=>{}),2500)}catch(e){this.cv.style.display='none';this.go=0;return}this.go=0;if(this.raf)return;let l=performance.now();const f=t=>{this.raf=requestAnimationFrame(f);this.sr.set({...this.o,car:this.see});this.sr.draw(Math.min(.1,(t-l)/1000));l=t;if(!this.cizdi&&this.cv.clientWidth){this.cizdi=1;this.v.style.backgroundImage='none'}};this.raf=requestAnimationFrame(f)}
  stop(){this.go=0;cancelAnimationFrame(this.raf);this.raf=0}}
-export const clean=o=>({car:Math.max(0,Math.min(CARS.length-1,o.car|0)),col:Math.max(0,Math.min(9,o.col|0)),rim:Math.max(0,Math.min(3,o.rim|0)),neon:Math.max(0,Math.min(6,o.neon|0)),kap:Math.max(0,Math.min(5,o.kap|0)),nit:Math.max(0,Math.min(3,o.nit|0))});
+export const clean=o=>({car:Math.max(0,Math.min(CARS.length-1,o.car|0)),col:Math.max(0,Math.min(10,o.col|0)),rim:Math.max(0,Math.min(3,o.rim|0)),neon:Math.max(0,Math.min(6,o.neon|0)),kap:Math.max(0,Math.min(5,o.kap|0)),nit:Math.max(0,Math.min(3,o.nit|0))});

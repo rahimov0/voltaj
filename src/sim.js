@@ -55,7 +55,7 @@ export const POW={
  gudum:{name:'Güdüm',col:'#f2503f'},dalga:{name:'Dalga',col:'#a878e8'},atis:{name:'Atış',col:'#f0a83c'},simsek:{name:'Şimşek',col:'#4f9be8'},
  mayin:{name:'Mayın',col:'#e85fae'},nitro:{name:'Nitro',col:'#5fd487'},kalkan:{name:'Kalkan',col:'#6fd3e6'},tamir:{name:'Tamir',col:'#f3f6ff'}};
 export const PK=Object.keys(POW);
-export const COLS=['#a3161c','#12427e','#c98a12','#1f5b3a','#d5d8da','#b8450f','#3f2c66','#15606b','#7d7f83','#6d7a1f','#16181c','#7a5230'];
+export const COLS=['#a3161c','#12427e','#c98a12','#1f5b3a','#d5d8da','#b8450f','#3f2c66','#15606b','#7d7f83','#6d7a1f','#060708','#7a5230'];
 export const RIMS=['Orijinal','Spor','Beş kol','Aero'];
 export const NEONS=[['Kapalı',null],['Araç rengi','oto'],['Buz','#5fe6ff'],['Kırmızı','#ff3a2a'],['Yeşil','#7fe04a'],['Turuncu','#ff8a2a'],['Mor','#8f6bff']];
 export const KAPS=['Düz','Yarış şeridi','İki renk','Çapraz','Petek','Yırtık'];
