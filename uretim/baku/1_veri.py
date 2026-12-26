@@ -1,10 +1,10 @@
-import sys,io,json,requests,time,xml.etree.ElementTree as ET
+import os,sys,io,json,requests,time,xml.etree.ElementTree as ET
 import pyarrow.parquet as pq, pyarrow as pa
 from concurrent.futures import ThreadPoolExecutor
 from shapely import wkb
 from shapely.geometry import mapping
 H='https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/';REL='release/2026-12-16.0/'
-B=(49.795,40.335,49.885,40.395)
+B=tuple(map(float,os.environ['KUTU'].split(','))) if 'KUTU' in os.environ else (49.795,40.335,49.885,40.395) # batı,güney,doğu,kuzey
 S=requests.Session();S.mount('https://',requests.adapters.HTTPAdapter(pool_maxsize=40,max_retries=4))
 def ls(p):
     r=S.get(H,params={'list-type':'2','prefix':REL+p,'max-keys':'1000'}).text;n={'a':'http://s3.amazonaws.com/doc/2006-03-01/'}

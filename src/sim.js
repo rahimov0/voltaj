@@ -1,4 +1,4 @@
-import {TRACKS,at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,T,L,DS,N,K,W} from './track.js';
+import {TRACKS,at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,buzlu,T,L,DS,N,K,W,slope} from './track.js';
 // Araçlar: özgün tasarımlar. turn: direksiyon tepkisi, dr: drift kabiliyeti, xp: kilit puanı
 export const CARS=[
  {id:'kor',sn:'B',name:'Kor GT',tag:'Dengeli',top:63,acc:25,grip:49,mass:1.0,hp:180,turn:9,dr:1,xp:0},
@@ -44,7 +44,8 @@ const FILO={
  sanayi:['koz mar kale yay har','bal dag vez mar','boz kor dev tul','alv sim vol met qar'],
  istanbul:['knt mar yed fin','vez knt sal bal dag','kor boz tul vol','sim xez alv cita vol met'],
  ciftlik:['har koz yay kale','dag cek yay koz','dag cek dev boz','dag dev cek boz'],
- baku:['alt yed bar koz mar','bar yed vez koz sal','kor boz qar tul vez','xez alv qar sim met cita vol']};
+ baku:['alt yed bar koz mar','bar yed vez koz sal','kor boz qar tul vez','xez alv qar sim met cita vol'],
+ erzurum:['koz kale mar alt har','dag cek koz bar yay','dev boz kor dag tul','vol cita alv sim dag']};
 FILO.kadikoy=FILO.istanbul;
 export const filo=(pist,sinif)=>{const t=TRACKS[pist]||TRACKS[0],f=(FILO[t.id]||FILO.neon)[SINIF[sinif]?sinif:3];return f.split(' ').map(k=>CARS.findIndex(c=>c.id===k))};
 // serbest değilse araç haritanınkilerden olur: seçilen oradaysa o, değilse o haritada son sürülen, o da yoksa açık olan ilki
@@ -68,6 +69,9 @@ export const tohum=n=>{if(n===undefined){zar=Math.random;return}let a=n>>>0;zar=
 const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+zar()*(b-a),dw=(a,b)=>{let d=wrap(a-b);return d>L/2?d-L:d},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const pickType=()=>BAG[zar()*BAG.length|0];
 export const G=27;
+// Karlı pistin zemini, kuru asfalta göre tutunma payı: sıkışmış kar, çıplak buz, yol kenarındaki yumuşak kar. Dişli koca lastik karda daha iyi tutunur
+export const KAR={kar:.37,buz:.14,kenar:.32,arazi:1.2,cekis:.62};
+const karda=(s,d,a)=>{const b=buzlu(s,d),e=Math.max(0,Math.min(1,(Math.abs(d)-W[idx(s)]+1.9)/.9)),k=KAR.kar+(KAR.kenar-KAR.kar)*e;return(k+(KAR.buz-k)*b*(1-e))*(a?1+(KAR.arazi-1)*(1-b*.7):1)};
 export function makePads(){const o=[],add=(s,d,h)=>{const p=at(s,d);o.push({s,d,x:p.x,y:p.y+(h||0),z:p.z,type:pickType(),cd:0})};
  for(const s of T.rows){const w=W[idx(s)]-3.6,a=altOff(s);for(let j=0;j<4;j++)add(s,-w+j*w*2/3);if(a===a&&Math.abs(a)>16)add(s,a)}
  // rampaların uçuş yolunda havada güç
@@ -147,14 +151,17 @@ export class Sim{
    // gelen füzeden kaç
    const ms=this.shots.find(s=>s.tgt===c&&Math.abs(dw(s.s,c.s))<30);if(ms&&!c.seen['s'+ms.id]){c.seen['s'+ms.id]=1;if(zar()<D.dodge&&!this.useKind(c,['kalkan','dalga'])){c.jink=.62;c.jd=c.d>0?-1:1}}}
   const E=span(ls,c.alt?altOff(ls)||c.tg:c.tg),tg=cl(c.alt&&altOff(ls)===altOff(ls)?altOff(ls)+cl(c.tg-altOff(ls),-2,2):c.tg,E.lo+1.9,E.hi-1.9),p=at(ls,tg);const sa=c.dd?0:Math.atan2(c.vl,Math.max(8,c.v)),a=ang(Math.atan2(p.x-c.x,p.z-c.z)-c.h+sa),kf=c.alt&&altOff(c.s)===altOff(c.s)?this.KA[idx(c.s+c.v*.12)]:K[idx(c.s+c.v*.12)];
-  I.st=cl(-a*(c.dd?3.3:Math.max(2.4,2.3/la*c.v*c.v/sp.grip*1.25))-(c.dd?0:(c.yaw-kf*c.v)*.12),-1,1);if(c.jink>0)I.st=c.jd;
+  I.st=cl(-a*(c.dd?3.3:Math.max(2.4,2.3/la*c.v*c.v/(sp.grip*(T.kar?.62:1))*1.25))-(c.dd?0:(c.yaw-kf*c.v)*.12),-1,1);if(c.jink>0)I.st=c.jd;
   let vmax=sp.top*D.cap*c.skill+(c.bo||c.nitro>0?30*sp.h:0);const gr=sp.grip*D.corner;for(let q=0;q<110;q+=8){const s=wrap(c.s+q),i=idx(s),k=Math.abs(c.alt&&altOff(s)===altOff(s)?this.KA[i]:K[i]);if(k>.002)vmax=Math.min(vmax,Math.sqrt(gr/k+2*24*sp.fren/CARS[c.car].fren*q))}
+  if(T.kar)vmax=Math.min(vmax,this.karHizi(c,D));
   if(c.alt&&A&&A.gap&&dw(A.gap[0],c.s)>0&&dw(A.gap[0],c.s)<75)vmax=99;
   const kh=Math.abs(K[idx(c.s+12)]);I.g=c.v<vmax?1:0;I.b=c.v>vmax+4?1:0;
   c.bdr=false;if(kh>.0135&&c.v>36*sp.h&&D.drift&&!c.alt){if(c.wd!==idx(c.s/60)){c.wd=idx(c.s/60);c.wdr=zar()<D.drift}if(c.wdr&&Math.abs(I.st)>.45&&I.st*K[idx(c.s+12)]>0){I.b=1;I.g=1;c.bdr=true}}
   let str=true;for(let q=0;q<100;q+=14)if(Math.abs(K[idx(c.s+q)])>.0065)str=false;
   I.n=c.boost>(c.bo?2:40)&&(str||c.alt&&A.gap&&c.s<A.gap[0]&&c.s>A.gap[0]-90&&c.v<50*sp.h)&&!c.air&&Math.sin(this.t*.2+c.n*2.1)<D.boost*2-1?1:0;
   c.fireT-=dt;if(c.fireT<=0&&c.slots.length&&this.t>3.5){c.fireT=rnd(.7,1.3)*D.fire;this.botFire(c)}}
+ // karda güvenli hız: ileride virajın kaldırdığı hız ve oraya kadar kaygan zeminin izin verdiği fren
+ karHizi(c,D){const sp=c.spec;let v=999;for(let q=0;q<210;q+=10){const s=wrap(c.s+q),i=idx(s),k=Math.abs(K[i]);if(k<.003)continue;const m=karda(s,cl(c.tg,-W[i],W[i]),sp.arazi),a=Math.max(2,sp.grip*Math.min(m,KAR.kar)*.62+slope[idx(c.s+q*.5)]*G);v=Math.min(v,Math.sqrt(sp.grip*m*D.corner*.9/k+2*a*q))}return v}
  see(c,o){const k='o'+o.id;if(c.seen[k]===undefined)c.seen[k]=zar()<.25+.75*this.diff.dodge;return c.seen[k]}
  useKind(c,ks){for(let i=0;i<c.slots.length;i++)if(ks.includes(c.slots[i].t)){while(!ks.includes(c.slots[0].t))c.slots.push(c.slots.shift());return this.use(c)}return false}
  botFire(c){const D=this.diff;let ahead=999,behind=999,near=0,aimed=false,ab=false;for(const o of this.cars){if(o===c||o.dead||o.done||o.ghost>0)continue;const g=dw(o.s,c.s),l=Math.hypot(o.x-c.x,o.z-c.z);if(g>0)ahead=Math.min(ahead,g);else{behind=Math.min(behind,-g);if(-g<40&&Math.abs(o.d-c.d)<2.6)ab=true}if(l<13)near++;if(g>4&&g<62&&Math.abs(ang(Math.atan2(o.x-c.x,o.z-c.z)-c.h))*l<(D.smart>.6?1.7:3))aimed=true}
@@ -170,7 +177,7 @@ export class Sim{
    if(ok){this.use(c,b);return}if(n>1)c.slots.push(c.slots.shift())}
   if(n===3&&zar()<.18*(1.4-D.smart))this.use(c,c.slots[0].t==='mayin')}
  // zeminin tutunmaya etkisi: suda hız arttıkça lastik suyun üstünde kayar, sudan çıkınca bir süre ıslak kalır, bozuk yolda teker yerden kesilip durur
- zemin(c){const a=c.spec.arazi,v=Math.abs(c.v);let k=1;if(c.su>0)k=1-(a?.16:.5)*cl((v-14)/32,0,1);else if(c.isl>0)k=1-(a?.03:.1)*Math.min(1,c.isl);if(c.boz>0)k*=1-(a?.05:.17)*c.boz*Math.min(1,v/42);return k}
+ zemin(c){const a=c.spec.arazi,v=Math.abs(c.v);let k=1;if(c.su>0)k=1-(a?.16:.5)*cl((v-14)/32,0,1);else if(c.isl>0)k=1-(a?.03:.1)*Math.min(1,c.isl);if(T.kar){const m=karda(c.s,c.d,a);c.kr=c.kr===undefined?m:c.kr+(m-c.kr)*.25;k*=c.kr}if(c.boz>0)k*=1-(a?.05:.17)*c.boz*Math.min(1,v/42);return k}
  move(c,dt,live){const S=c.spec,I=c.in,oil=c.oil>0;
   // direksiyon süzgeci: kırarken yumuşak, bırakınca ve ters yönde çabuk
   {const w=I.st,d=w-c.sti,hm=c.human&&!c.away&&!c.done,rt=w*c.sti<0?(hm?13:15):Math.abs(w)<Math.abs(c.sti)?11:hm?Math.max(2.6,4.4-Math.max(0,c.v)*.034):7.5-Math.max(0,c.v)*.035;if(hm){c.sti+=cl(d*40,-rt,rt)*dt;if(!w&&Math.abs(c.sti)<.004)c.sti=0}else c.sti+=cl(d,-rt*dt,rt*dt)}const ST=c.sti;
@@ -183,19 +190,22 @@ export class Sim{
   if(c.dd&&(!I.b||c.v<13||c.spin>0||c.air&&c.airT>.25)){if(c.dT>.5){const p=Math.round(c.dP*4);this.gain(c,0,p);c.st.drift+=c.dT;c.v+=Math.min(5,Math.abs(c.vl)*.35);this.emit('drift',{c:c.n,n:p})}c.dd=0}
   c.drift+=((c.dd?1:0)-c.drift)*Math.min(1,dt*8);const beta=Math.atan2(c.vl,Math.max(6,av));
   if(c.dd&&!c.air){c.dT+=dt;const e=Math.min(1,Math.abs(beta)/.34)*Math.min(1.1,c.v/(50*S.h))*S.dr;c.dP+=e*25*dt;c.boost=Math.min(100,c.boost+e*25*dt);const tier=c.dT>2?2:c.dT>.9?1:0;if(tier>(c.dK||0))this.emit('dtier',{c:c.n,n:tier});c.dK=tier}else c.dK=0;
-  if(!c.air){if(g>0&&c.v<top)c.v+=S.acc*(c.nitro>0?1.7:c.bo?1.45:1)*g*(c.dd?.75:1)*Math.max(.05,1-Math.pow(Math.max(0,c.v)/top,2.2))*dt;
-   if(I.b&&!c.dd)c.v-=(c.v>0?44*S.fren:17)*(oil?.35:1)*dt;else if(c.dd)c.v-=5.5*dt;else if(!I.g&&!c.bo)c.v-=7*dt;c.v-=Math.sign(c.v)*Math.abs(c.vl)*.22*dt}
+  // karda ve buzda motor da fren de lastiğin tuttuğu kadar iş görür: fazlası tekeri boşa döndürür ya da kilitler. Yokuş aşağı araç kızak gibi hızlanır
+  const kar=T.kar&&!c.air?S.grip*this.zemin(c)*(oil?.42:1):0;c.pat=0;
+  if(!c.air){if(g>0&&c.v<top){let a=S.acc*(c.nitro>0?1.7:c.bo?1.45:1)*g*(c.dd?.75:1)*Math.max(.05,1-Math.pow(Math.max(0,c.v)/top,2.2));if(kar){const m=kar*KAR.cekis*(S.arazi?1.2:1)*(c.nitro>0?1.7:c.bo?1.45:1);c.pat=Math.min(1,a/m);a=Math.min(a,m)}c.v+=a*dt}
+   if(kar&&c.sl)c.v-=c.sl*G*Math.cos(Math.atan2(c.tx,c.tz)-c.h)*dt;
+   if(I.b&&!c.dd)c.v-=Math.min((c.v>0?44*S.fren:17)*(oil?.35:1),kar?kar*.92:99)*dt;else if(c.dd)c.v-=5.5*dt;else if(!I.g&&!c.bo)c.v-=(kar?Math.min(7,kar*.28):7)*dt;c.v-=Math.sign(c.v)*Math.abs(c.vl)*.22*dt}
   else if(c.nitro>0||c.bo)c.v+=4*dt;
   if(c.v>top)c.v-=(c.v-top)*1.5*dt;c.v=Math.max(I.b&&!I.g?-13:c.v<0?Math.min(0,c.v+22*dt):0,c.v);
   // lastik modeli: ön ve arka aks ayrı kayma açısıyla tutunur (bisiklet modeli); direksiyon lastiğin tutunma sınırını aşmaz
-  c.axl+=((c.v-v0)/dt-c.axl)*Math.min(1,dt*9);const Gp=S.grip*(T.toprak?S.arazi?1.07:.95:1)*(c.cam>0&&!S.arazi?.72:1)*this.zemin(c)*(oil?.42:1)*(c.spin>0?.55:1)*(I.b&&!c.dd?.86:1);
+  c.axl+=((c.v-v0)/dt-c.axl)*Math.min(1,dt*9);const Gp=S.grip*(T.toprak?S.arazi?1.07:.95:1)*(c.cam>0&&!S.arazi?.72:1)*this.zemin(c)*(oil?.42:1)*(c.spin>0?.55:1)*(I.b&&!c.dd?T.kar?.6:.86:1);
   if(c.air){c.dr=c.dd?1:0;c.dq=0;c.da=c.yaw*c.v;const ty=ST*.42*S.hava;c.yaw+=(ty-c.yaw)*Math.min(1,dt*2.5);c.vl+=ST*7*dt;const dh=-c.yaw*dt-(c._e&&c._e.alt?this.KA[c.i]:c.k/Math.max(.4,1-c.k*c.d))*c.v*.92*dt;c.h+=dh;c.vl-=c.v*c.yaw*dt}
   else if(c.dr){// drift: araç hız yönüne göre bir açıya yay gibi yumuşakça oturur; fren bırakılınca aynı yumuşaklıkla düzelir
    const U=Math.hypot(c.v,c.vl),e=ST*c.dd,kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0,W=(c.dd?4.2:5.1)+S.turn*.17;let b=Math.atan2(-c.vl,Math.max(3,c.v));const bt=c.dd?c.dd*(.27+.15*e):cl(ST,-1,1)*.05,aT=c.dd?c.dd*Gp*Math.max(.1,.54+.42*e):cl(Gp*(ST*.72+kk*U*U/S.grip*.3),-Gp*.92,Gp*.92);
    c.da+=(aT-c.da)*Math.min(1,dt*7);c.dq+=(W*W*(bt-b)-2*W*c.dq)*dt;b+=c.dq*dt;c.yaw=c.da/Math.max(9,U)+c.dq;c.h-=c.yaw*dt;c.v=U*Math.cos(b);c.vl=-U*Math.sin(b);if(!c.dd&&(Math.abs(b-bt)<.03&&Math.abs(c.dq)<.12||U<9||c.spin>0))c.dr=0}
   else{let st=ST;if(c.human&&!c.away&&c.v>12&&c.spin<=0){const kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0;// hızlandıkça direksiyon yumuşar; virajda yolun kıvrımı aradaki farkı kapatır
-    const ag=1-.46*cl((c.v-14)/38,0,1),nd=kk*c.v*c.v/S.grip;st=cl(ST*ag+nd*(ST*nd>0?.55:.55*(1-Math.min(1,Math.abs(ST)*.62))),-1,1)}
-   const LA=1.32,LB=1.38,IZ=1.15+.42*S.mass,pk=.152-.0056*Math.min(13,S.turn),V=Math.max(3,av),q=c.v<0?-1:1,lt=cl(-c.axl*.004,-.09,.13),Df=Gp*.5*(1+lt),Dr=Gp*.5*(1.3-lt)*(c.spin>0?.42:1),dm=.6/(1+V*.05)+.045,n=dt>.02?5:4,H=dt/n,cur=x=>{const m=Math.abs(x);return m<1?x*(1.5-.5*x*x):Math.sign(x)*Math.max(.8,1-.14*(m-1))},w=cl((av-4)/7,0,1);
+    const ag=1-.46*cl((c.v-14)/38,0,1),nd=kk*c.v*c.v/(T.kar?Math.max(4,Gp):S.grip);st=cl(ST*ag+nd*(ST*nd>0?.55:.55*(1-Math.min(1,Math.abs(ST)*.62))),-1,1)}
+   const LA=1.32,LB=1.38,IZ=1.15+.42*S.mass,pk=(.152-.0056*Math.min(13,S.turn))*(T.kar?1.55:1),V=Math.max(3,av),q=c.v<0?-1:1,lt=cl(-c.axl*.004,-.09,.13),Df=Gp*.5*(1+lt),Dr=Gp*.5*(1.3-lt)*(c.spin>0?.42:1)*(1-.24*c.pat),dm=.6/(1+V*.05)+.045,n=dt>.02?5:4,H=dt/n,cur=x=>{const m=Math.abs(x);return m<1?x*(1.5-.5*x*x):Math.sign(x)*Math.max(.8,1-.14*(m-1))},w=cl((av-4)/7,0,1);
    for(let k=0;k<n;k++){const af=Math.atan2(c.vl+LA*c.yaw,V),dl=cl(af+st*pk*(1-w*.02),-dm,dm),F=Df*cur((dl-af)/pk),B=-Dr*cur(Math.atan2(c.vl-LB*c.yaw,V)/(pk*.8));let vl=c.vl+(F+B-c.v*c.yaw)*H,r=c.yaw+((LA*F*1.16-LB*B)/IZ-c.yaw*(c.spin>0?.5:5))*H;
     // çok yavaşken geometrik dönüş
     const rk=c.v*Math.tan(st*dm)/(LA+LB);c.yaw=rk+(r-rk)*w;c.vl=LB*rk+(vl-LB*rk)*w;c.h-=c.yaw*H}}

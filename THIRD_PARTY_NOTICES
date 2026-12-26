@@ -18,13 +18,13 @@ VOLTAJ - THIRD PARTY NOTICES
      Off-road vehicles (uretim/arazi.mjs) add new wheels, suspension and body parts to these bodies.
      Files: public/v/araclar.bin, public/v/araclar0.bin, public/v/h/uzak.bin, public/v/h/yakin.bin
 
-4. Map data (Istanbul tracks)
+4. Map data (Istanbul, Baku and Erzurum tracks)
    - (c) OpenStreetMap contributors, ODbL 1.0
      https://www.openstreetmap.org/copyright   https://opendatacommons.org/licenses/odbl/1-0/
    - Overture Maps Foundation, release 2026-12-16.0   https://docs.overturemaps.org/attribution/
    - Elevation: Mapzen Terrain Tiles on AWS Open Data (SRTM, GMTED2010, ETOPO1)
      https://registry.opendata.aws/terrain-tiles/
-     Files: public/v/h/p3.bin, p5.bin, src/istanbul.js, src/baku.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/)
+     Files: public/v/h/p3.bin, p5.bin, p6.bin, src/istanbul.js, src/baku.js, src/erzurum.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/, uretim/baku/, uretim/erzurum/)
 
 5. Textures and sounds
    - ambientCG grass and rock textures, CC0   https://ambientcg.com

@@ -1,4 +1,4 @@
-import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';import {BAKU} from './baku.js';
+import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';import {BAKU} from './baku.js';import {ERZ} from './erzurum.js';
 // Pist verisi. Her şey (s: yol boyunca metre, d: merkezden sağa metre) koordinatında tanımlı.
 // w: [s,yarıGenişlik] düğümleri · alt: ana yoldan ayrılıp dönen ikinci yol · ramps · solids · hazards · pads
 // engebe: bozuk yol [baş, son, dalga yüksekliği, sol, sağ] · kasis: [metre, yükseklik, 1 ise köprü derzi]
@@ -48,14 +48,16 @@ export const TRACKS=[
  hazards:[[520,4.4,3.2],[1905,-3.6,3.2],[3460,3.4,3.2],[5180,-4.4,3.6],[5560,4.6,3.6]].map(SU).concat([[1010,-4.6,3.4],[3985,3.8,3.4],[4420,5,3.6]].map(KU)),
  // İçerişehir'in dar yokuşu ve yamalı sokaklar
  engebe:[[1272,1312,.045,.5,9],[2590,2632,.028],[3358,3398,.045,-9,-.5]],
- rows:[190,440,760,1080,1400,1660,1960,2300,2470,2960,3200,3560,3860,4260,4560,4860,5060,5330,5640]}];
+ rows:[190,440,760,1080,1400,1660,1960,2300,2470,2960,3200,3560,3860,4260,4560,4860,5060,5330,5640]},
+// Erzurum: gerçek Doğu Anadolu Gözlemevi Yolu, tepeden Konaklı'ya iniş (uretim/erzurum). kar: zemin kaygandır, bütün araçlar kendiliğinden kayar
+{id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Lastikler kızak gibi kayar, erken fren yap.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows}];
 // İstanbul yolunun zemini: köprü derzleri, E-5'te bozuk asfalt ve su, Kadıköy sokaklarında kasis, sahilde kum. Rampalara ve engellere değmeyecek yere konur
 const ISTZ=(()=>{const z={engebe:[],kasis:[[3040,.045,1],[4690,.045,1]],hazards:[],solids:[]},bos=(s,b)=>!IST.ramps.some(r=>s>r.s-b-25&&s<r.s+130)&&![...IST.hazards,...IST.solids].some(o=>o.s>s-16&&o.s<s+b+12)&&!IST.rows.some(r=>r>s-6&&r<s+4)&&!(s>2960&&s<4760);
  for(let s=420,n=0;s<IST.bitis-260;s+=230){let q=s;while(!bos(q,46)&&q<s+150)q+=6;if(q>=s+150)continue;const y=n&1?1:-1,k=s>16300?['kum','su','kum','bozuk']:s>12700?['kasis','su','bozuk','su']:['bozuk','su','su','bozuk'],t=k[n++%4];
   if(t==='bozuk'){z.engebe.push([q,q+42,.06,y>0?.5:-12,y>0?12:-.5]);for(let i=0;i<3;i++)z.solids.push(KN([q-5+i*2,y*(2+i*2.7)]))}else if(t==='kasis')z.kasis.push([q,.1]);else z.hazards.push((t==='su'?SU:KU)([q+6,y*(t==='su'?3.6:4.6),3.5]))}return z})();
 // Gerçek yol pistleri: veri uretim/istanbul.py'den gelir. bas: yolun kaçıncı metresinden başlanır. bitis: yarışın bittiği yer (tek yön).
 // Bitişten başlangıca dönen kapalı hat yalnız hesap içindir, çizilmez ve üzerinde yarışılmaz.
-for(const t of TRACKS)if(t.vitrin){const o=t.bas||0,k=a=>a.filter(x=>x.s>=o+40).map(x=>({...x,s:x.s-o}));Object.assign(t,{theme:'sahil',dosya:'p3',nokta:IST.N,bas:o,bitis:IST.bitis-o,w:IST.w.map(([s,w])=>[Math.max(0,s-o),w]),ramps:k(IST.ramps),hazards:k(IST.hazards.concat(ISTZ.hazards)),solids:k(IST.solids.map((x,n)=>({...x,n})).concat(ISTZ.solids)),engebe:ISTZ.engebe.filter(x=>x[0]>=o+40).map(([a,b,...r])=>[a-o,b-o,...r]),kasis:ISTZ.kasis.filter(x=>x[0]>=o+40).map(([a,...r])=>[a-o,...r]),rows:IST.rows.filter(s=>s>o+90).map(s=>s-o)})}
+for(const t of TRACKS)if(t.vitrin&&!t.nokta){const o=t.bas||0,k=a=>a.filter(x=>x.s>=o+40).map(x=>({...x,s:x.s-o}));Object.assign(t,{theme:'sahil',dosya:'p3',nokta:IST.N,bas:o,bitis:IST.bitis-o,w:IST.w.map(([s,w])=>[Math.max(0,s-o),w]),ramps:k(IST.ramps),hazards:k(IST.hazards.concat(ISTZ.hazards)),solids:k(IST.solids.map((x,n)=>({...x,n})).concat(ISTZ.solids)),engebe:ISTZ.engebe.filter(x=>x[0]>=o+40).map(([a,b,...r])=>[a-o,b-o,...r]),kasis:ISTZ.kasis.filter(x=>x[0]>=o+40).map(([a,...r])=>[a-o,...r]),rows:IST.rows.filter(s=>s>o+90).map(s=>s-o)})}
 export const uzunluk=i=>TRACKS[i].bitis?Math.round(TRACKS[i].bitis/1000)+' km':'';
 export let T=null,L=0,N=0,DS=2,px,py,pz,tx,tz,K,slope,W,AO; // AO: ikinci yolun merkez kayması (yoksa NaN)
 const noktalar=s=>{const a=s.split(/[ ,]/),o=new Float64Array(a.length);for(let i=0;i<a.length;i++)o[i]=(i>2?o[i-3]:0)+a[i]/100;return o};
@@ -87,6 +89,8 @@ export function ground(s,d,y){for(const r of T.ramps){const u=onRamp(r,s,d);if(u
 // bozuk yolda zeminin ince dalgası (metre). bozuk(): yolun o yerde ne kadar bozuk olduğu, 0-1
 const bz=(s,d)=>{for(const z of T.engebe)if(s>z[0]&&s<z[1]){let k=Math.min(1,(s-z[0])/8,(z[1]-s)/8);if(z[3]!==undefined&&d!==undefined)k=Math.min(k,Math.max(0,d-z[3]+.6),Math.max(0,z[4]+.6-d));if(k>0){bz.z=z;return k}}return 0};
 export function bozuk(s,d){return T.engebe?bz(s,d):0}
+// karlı pistte buz: 0 sıkışmış kar, 1 çıplak buz. buz: [baş, son, sol, sağ], uçları ve yanları yumuşak geçer
+export function buzlu(s,d){if(T.buz)for(const z of T.buz)if(s>z[0]&&s<z[1]){const k=Math.min(1,(s-z[0])/5,(z[1]-s)/5,(d-z[2])/.8+.5,(z[3]-d)/.8+.5);if(k>0)return k}return 0}
 export function engebe(s,d){if(!T.engebe)return 0;const k=bz(s,d);if(!k)return 0;const a=bz.z[0];return k*bz.z[2]*(.34*Math.sin(s*1.21+d*.22)+.2*Math.sin(s*1.83-d*.9+1)+.68*Math.sin(s*.58+d*.45+a))}
 export function at(s,d,o){o=o||{};s=wrap(s);const f=s/DS,i=Math.floor(f)%N,j=(i+1)%N,u=f-Math.floor(f);
  const x=px[i]+(px[j]-px[i])*u,z=pz[i]+(pz[j]-pz[i])*u;let a=tx[i]+(tx[j]-tx[i])*u,c=tz[i]+(tz[j]-tz[i])*u;const l=Math.hypot(a,c);a/=l;c/=l;

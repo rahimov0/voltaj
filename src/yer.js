@@ -25,7 +25,7 @@ export function yerAtlas(){if(atlas)return atlas;const c=document.createElement(
 export function yerKur(){const P=[],I=[],su=[],K=P=>P.length/7;
  const ag=(s0,s1,ns,d0,d1,nd,h,uv,k,isl,L)=>{const b=K(P);for(let i=0;i<=ns;i++)for(let j=0;j<=nd;j++){const s=s0+(s1-s0)*i/ns,d=d0+(d1-d0)*j/nd,p=at(s,d),q=uv(i/ns,j/nd,s,d);P.push(p.x,p.y+h(i/ns,d),p.z,q[0],1-q[1],k,isl)}for(let i=0;i<ns;i++)for(let j=0;j<nd;j++){const o=b+i*(nd+1)+j;L.push(o,o+1,o+nd+1,o+1,o+nd+2,o+nd+1)}};
  const pc=(u,v,x,y,w,h)=>[(x+3+u*(w-6))/B,(y+3+v*(h-6))/B],n0=(s,a,b)=>{const w=W[idx(s)];return[Math.max(a===undefined?-w:a,-w),Math.min(b===undefined?w:b,w)]};
- if(!TR.toprak){for(const[a,b,,x,y]of TR.engebe||[]){const[l,r]=n0(a,x,y),m=Math.ceil((b-a)/2);ag(a-1,b+1,m,l,r,4,()=>.03,(u,v,s,d)=>[(s-a)/22+a*.13,((v*.98+.01)*H2)/B],1,0,I)}
+ if(!TR.toprak&&!TR.kar){for(const[a,b,,x,y]of TR.engebe||[]){const[l,r]=n0(a,x,y),m=Math.ceil((b-a)/2);ag(a-1,b+1,m,l,r,4,()=>.03,(u,v,s,d)=>[(s-a)/22+a*.13,((v*.98+.01)*H2)/B],1,0,I)}
   for(const o of TR.hazards)if(o.k==='su'||o.k==='kum'){const r=o.r*1.12,x=o.k==='su'?0:256;ag(o.s-r,o.s+r,4,o.d-r,o.d+r,4,()=>.045,(u,v)=>pc(u,v,x,H2,256,256),1,o.k==='su'?1:0,o.k==='su'?su:I)}
   for(const[s,h,z]of TR.kasis||[]){const[l,r]=n0(s),e=z?.45:.55;ag(s-e,s+e,6,l,r,6,u=>.02+h*Math.sin(u*Math.PI),(u,v,q,d)=>[((z?768:512)+4+v*248)/B,(H2+4+u*120)/B],1,0,I)}}
  return{P:new Float32Array(P),I:new Uint16Array(I),S:new Uint16Array(su)}}

@@ -12,9 +12,10 @@ export const THEMES={
  sahil:{fog:'#b4c9d8',fd:.0009,sun:[[-.62,.72,-.42],'#fff0dc',4.6],hemi:['#a9c6e8','#8a7c62',.7],sky:{z:[.055,.17,.43],h:[.60,.74,.86],g:[.22,.2,.16],cl:.42,cs:1.15,cc:[1.,.98,.95]},env:.95,wet:0,lamp:0,exp:.7,bloom:.1,road:'#fbf6ee',night:0,sat:.97},
  sanayi:{fog:'#a3a9aa',fd:.0024,sun:[[.55,.55,.36],'#fff1df',1.9],hemi:['#b9c2c8','#6f6a62',.95],sky:{z:[.30,.34,.38],h:[.66,.67,.66],g:[.2,.19,.175],cl:.66,cs:.8,cc:[.95,.95,.96]},env:.95,wet:.85,lamp:.6,exp:.78,bloom:.13,road:'#f2f1ee',night:.35,sat:.86},
  baku:{fog:'#b8cad6',fd:.0006,sun:[[-.52,.56,.62],'#fff0d2',4.5],hemi:['#a9c6e8','#94866a',.75],sky:{z:[.055,.17,.43],h:[.62,.75,.86],g:[.24,.21,.16],cl:.36,cs:1.15,cc:[1.,.98,.94]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1},
- ciftlik:{fog:'#b8c9d1',fd:.0008,sun:[[-.52,.56,.62],'#fff0d2',4.4],hemi:['#a9c6e8','#8f8258',.75],sky:{z:[.06,.18,.43],h:[.63,.75,.84],g:[.24,.22,.14],cl:.42,cs:1.15,cc:[1.,.98,.94]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1}};
+ ciftlik:{fog:'#b8c9d1',fd:.0008,sun:[[-.52,.56,.62],'#fff0d2',4.4],hemi:['#a9c6e8','#8f8258',.75],sky:{z:[.06,.18,.43],h:[.63,.75,.84],g:[.24,.22,.14],cl:.42,cs:1.15,cc:[1.,.98,.94]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1},
+ kar:{fog:'#ccdbeb',fd:.0006,sun:[[-.52,.56,.62],'#fff1dc',4.4],hemi:['#b9d0ef','#c9d6e6',1.],sky:{z:[.07,.19,.44],h:[.72,.80,.88],g:[.6,.66,.72],cl:.42,cs:1.15,cc:[1.,.99,.97]},env:1.,wet:0,lamp:0,exp:.72,bloom:.1,road:'#f4f8ff',night:0,sat:1}};
 // açık havada far ve neon ışığı görünmez
-export const gunduz=()=>['sahil','ciftlik','baku'].includes(TR.theme);
+export const gunduz=()=>['sahil','ciftlik','baku','kar'].includes(TR.theme);
 const edge=(i,q)=>{const a=AO[i],w=W[i];return a===a&&Math.sign(a)===q?Math.max(w,Math.abs(a)+TR.alt.w):w};
 const isSplit=i=>{const a=AO[i];return a===a&&Math.abs(a)-TR.alt.w>W[i]};
 function ribbon(prof,a=0,b=N,vs=20,ok,hw){const P=[],U=[],I=[],H=[],f=typeof prof==='function'?prof:()=>prof,n=f(a%N).length;for(let i=a;i<=b;i++){const j=i%N,s=i*DS;for(const[d,y,u]of f(j)){P.push(px[j]-tz[j]*d,py[j]+y,pz[j]+tx[j]*d);U.push(u||0,s/vs);if(hw)H.push(hw(j))}}

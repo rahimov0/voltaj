@@ -61,6 +61,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
 - İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
+- Erzurum pisti: yol, binalar, teleferikler ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p6.bin` ve `src/erzurum.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -81,6 +82,14 @@ Yeniden üretmek için boş bir klasörde: `1_veri.py segment|building|water|lan
 Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir. Kız Kulesi, surlar, Hükümet Evi, Alev Kuleleri, Hilal Otel, Halı Müzesi ve televizyon kulesi `kur.py` içinde elle kurulur. İsmailiyyə sarayı (Bilimler Akademisi), kırmızı tuğlalı Şehir Duması, Filarmoni, Nizami Edebiyat Müzesi, Müze Merkezi, Kukla Tiyatrosu ve adı bilinen öteki binalar gerçek yerlerinde kendi cepheleriyle durur (`OZEL`, `susle`); biçimleri sadeleştirilmiştir, yükseklikleri kat sayısından hesaplanır. Adı bilinmeyen binalar dönem cephelerinden birini alır. Surların batı kısmının yeri yaklaşıktır. Tribünler, pit binasının cephesi ve reklam panoları uydurmadır.
 
 Yeniden üretmek için boş bir klasörde sırayla: `1_veri.py segment|building|water|land_use|infrastructure`, `2_yukseklik.py`, `hat.py` (yol çizgisi ve `src/baku.js`), `kur.py` (`public/v/h/p5.bin`). Hepsi `uretim/baku/` içindedir, dokuları `doku.py` çizer. `test/istanbul.test.mjs` bu pisti de tarar.
+
+## Erzurum kar pisti
+
+`erzurum` gerçek Doğu Anadolu Gözlemevi Yolu'nu izler: Karakaya tepesindeki gözlemevinden (yaklaşık 3100 m) Konaklı Kayak Merkezi'ne 9,6 km iniş, 54 viraj. Yarış tek yöndür. Yolun yeri, dağın yüksekliği, binaların, teleferiklerin ve elektrik hattının yeri gerçektir. Yol gerçeğinden geniştir, en keskin virajın yarıçapı 25 m'ye açılmıştır; bina yükseklikleri tahminidir. Rampalar, buzlu yerler, tümsekler ve ağaçların yeri oyun için eklendi.
+
+Kar kuralı `src/sim.js` içinde `KAR` ve `karda`: lastiğin tutuşu karda kuru yolun 0,37'si, buzda 0,14'ü, yol kenarındaki yumuşak karda 0,32'sidir. Hızlanma, fren ve dönüş aynı tutuşu paylaşır; fazla gaz arka tekeri boşa döndürür ve arkayı savurur, yokuş aşağı yer çekimi aracı iter. Arazi araçları karda biraz daha iyi tutunur. Botlar da aynı kurala uyar (`karHizi`). Kar yağışı ve kar savrulması yalnız görüntüdür.
+
+Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuzey` ile `uretim/baku/1_veri.py segment|building|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/erzurum/hat.py` (`src/erzurum.js`), `node uretim/erzurum/veri.mjs > /tmp/erzurum.json`, `kur.py` (`public/v/h/p6.bin`). Dokuları `doku.py` çizer.
 
 ## Çiftlik Yolu ve arazi araçları
 
@@ -132,7 +141,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6` pisti açar (5: Çiftlik Yolu, 6: Bakü). `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 
