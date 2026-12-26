@@ -43,10 +43,13 @@ test('çiftlik: saman balyası can yakmadan dağılır ve geri gelir; çamur yol
   const hiz=i=>{const s=mk(1,{track:5},i),c=s.cars[0],h=s.hz.find(o=>o.k==='camur');s.solids.length=0;put(s,c,h.s-8,h.d,45);let cikis=0;run(s,1,()=>{c.in.g=1;if(c.cam>0)cikis=c.v});return cikis};
   const yol=hiz(0);assert.ok(yol>30);CARS.forEach((k,i)=>{if(k.arazi)assert.ok(hiz(i)>yol+3,k.name+' '+hiz(i)+' '+yol)});
 });
-test('her aracın motor sesi vardır ve ses dosyasında bulunur',async()=>{
-  const{MOTOR}=await import('../src/audio.js');assert.equal(MOTOR.length,CARS.length);
-  const b=fs.readFileSync(new URL('../public/v/ses.bin',import.meta.url)),n=b.readUInt32LE(0),k=new Set(JSON.parse(b.subarray(8,8+n)).map(h=>h.k));
-  for(const m of new Set(MOTOR))for(const r of[1100,2000,3200,4700,6400,8200])assert.ok(k.has(`e${m}_${r}`),`e${m}_${r}`);
+test('her aracın kendi motoru ve ses dosyası vardır: örnekler rölantiden devir sınırına uzanır, hiçbiri sessiz ya da başkasının aynısı değildir',async()=>{
+  const{MOTOR,vitesler}=await import('../src/motor.js'),gorulen=new Set();assert.deepEqual(Object.keys(MOTOR).sort(),CARS.map(c=>c.id).sort());
+  for(const c of CARS){const m=MOTOR[c.id],V=vitesler(m.v);assert.ok(V.length===m.v+1&&V.every((x,i)=>!i||x>V[i-1]&&isFinite(x)),c.id+' vites');assert.ok(m.n&&m.red>m.bos,c.id);
+    const b=fs.readFileSync(new URL('../public/v/m/'+c.id+'.bin',import.meta.url)),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n)),G=H.filter(h=>h.k[0]==='G').map(h=>+h.k.slice(1)),K=H.filter(h=>h.k[0]==='K');assert.ok(G.length>3&&K.length>1,c.id);
+    if(!m.ev)assert.ok(Math.min(...G)<m.bos*1.6&&Math.max(...G)>m.red*.55,c.id+' '+G);
+    for(const h of H){let e=0,u=0;for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;e+=x*x;u=Math.max(u,Math.abs(x))}e=Math.sqrt(e/h.n);assert.ok(e>.04&&e<.4&&u<1,`${c.id} ${h.k} düzey ${e}`)}
+    const k=b.subarray(8+n).toString('base64',0,4000);assert.ok(!gorulen.has(k),c.id+' başka aracın sesi');gorulen.add(k)}
 });
 test('mayın hangi düğmeyle atılırsa atılsın aracın arkasına düşer',()=>{for(const back of[false,true]){const s=mk(1),c=s.cars[0];put(s,c,300,0,40);c.slots.push({t:'mayin',n:1});assert.ok(s.use(c,back));const m=s.mines[0],q=(m.x-c.x)*Math.sin(c.h)+(m.z-c.z)*Math.cos(c.h);assert.ok(q<-4&&q>-8,back+' '+q);const hp=c.hp;run(s,2,()=>{c.in.g=1});assert.equal(c.hp,hp)}});
 test('çiftlik zemini: su, taş ve bozuk yol yol aracını arazi aracından çok etkiler, kimseyi durdurmaz ya da savurmaz',()=>{

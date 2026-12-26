@@ -1,4 +1,4 @@
-import {CARS,SINIF,COLS,RIMS,NEONS,KAPS,NITS,filo} from './sim.js';import {Showroom} from './render.js';import {h,set} from './hud.js';import {TRACKS} from './track.js';import {loadCar,adres} from './assets.js';
+import {MOTOR} from './motor.js';import {CARS,SINIF,COLS,RIMS,NEONS,KAPS,NITS,filo} from './sim.js';import {Showroom} from './render.js';import {h,set} from './hud.js';import {TRACKS} from './track.js';import {loadCar,adres} from './assets.js';
 // Garaj: TV'de klavye oyuncusu, telefonda herkes için aynı bileşen
 const ST=[['Hız',c=>(c.top-58)/10],['İvme',c=>(c.acc-19)/15],['Yol tutuş',c=>(c.grip-36)/23],['Zırh',c=>c.hp/330],['Fren',c=>(c.fren-.72)/.52],['Drift',c=>c.dr/1.65]];
 export const kucuk=i=>adres('o/a/'+CARS[i].id+'.webp');// aracın küçük resmi (uretim/kucuk.mjs)
@@ -15,10 +15,10 @@ export class Garage{
  // gösterilen araçlar: haritanınkiler ya da sınıf sınıf hepsi
  hangi(){const y=this.yaris();return y&&!y.serbest?filo(y.pist,y.sinif):SINIF.flatMap(s=>CARS.map((c,i)=>i).filter(i=>CARS[i].sn===s.k))}
  nav(d){const a=this.hangi(),i=a.indexOf(this.see);this.pick(a[((i<0?0:i+d)+a.length)%a.length])}
- pick(i){this.see=i;if(this.open(i)){this.o.car=i;this.draw(1)}else this.draw()}
+ pick(i){this.see=i;this.dinlet&&this.dinlet(i);if(this.open(i)){this.o.car=i;this.draw(1)}else this.draw()}
  liste(){const y=this.yaris(),a=this.hangi(),k=a.join();if(k===this.lk)return;this.lk=k;set(this.bas,y&&!y.serbest?TRACKS[y.pist].name+', '+SINIF[y.sinif].k+' sınıfı araçları':'Bütün araçlar');
   this.list.replaceChildren(...a.map(i=>{const c=CARS[i],m=h('img');m.src=kucuk(i);m.alt='';m.decoding='async';const b=h('button','gc',m,h('i','snf '+c.sn,c.sn),h('b','',c.name),h('span','',c.tag));b.type='button';b._i=i;b.onclick=()=>this.pick(i);return b}))}
- draw(tell){this.liste();const c=CARS[this.see],me=CARS[this.o.car],ok=this.open(this.see);this.nm.textContent=c.name;this.sn.textContent=c.sn;this.sn.className='snf '+c.sn;this.tg.textContent=c.tag;this.v.style.backgroundImage=this.cizdi?'none':'url("'+kucuk(this.see)+'")';this.kl.textContent=ok?'':`Kilitli: ${c.xp.toLocaleString('tr')} puanda açılır. Şu an ${this.xp().toLocaleString('tr')} puanın var.`;
+ draw(tell){this.liste();const c=CARS[this.see],me=CARS[this.o.car],ok=this.open(this.see);this.nm.textContent=c.name;this.sn.textContent=c.sn;this.sn.className='snf '+c.sn;this.tg.replaceChildren(c.tag,h('span','mot',MOTOR[c.id].n));this.v.style.backgroundImage=this.cizdi?'none':'url("'+kucuk(this.see)+'")';this.kl.textContent=ok?'':`Kilitli: ${c.xp.toLocaleString('tr')} puanda açılır. Şu an ${this.xp().toLocaleString('tr')} puanın var.`;
   this.cm.replaceChildren(...ST.map(([n,f])=>{const a=Math.max(.04,Math.min(1,f(c))),b=Math.max(.04,Math.min(1,f(me))),u=h('u'),m=h('i');u.style.width=a*100+'%';m.style.left=b*100+'%';return h('div','',h('small','',n),h('p','',u,this.see!==this.o.car?m:null))}));
   for(const b of this.list.children){b.className='gc'+(b._i===this.see?' on':'')+(this.open(b._i)?'':' kl');b.setAttribute('aria-pressed',b._i===this.see)}
   for(const s of this.sws)for(const b of s.lastChild.children)b.classList.toggle('on',this.o[b._k]===b._i);for(const p of this.ops)p._u();this.ops[1].style.display=c.arazi?'none':'';if(tell===1)this.on(this.o)}

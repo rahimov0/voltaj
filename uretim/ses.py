@@ -55,6 +55,4 @@ def add(k,x,tp):
     global blob;b=(np.clip(x,-1,1)*32000).astype('<i2').tobytes();out.append({'k':k,'t':tp,'o':len(blob)//2,'n':len(b)//2});blob+=b
 for k in S: add(k,S[k],'s')
 for k in L: add(k,L[k],'l')
-import glob
-for f in sorted(glob.glob('snd/e*.raw')): add(f[4:-4],np.fromfile(f,'<i2')/32768.,'l')
 h=json.dumps(out).encode();h+=b' '*((4-(8+len(h))%4)%4);open('/home/claude/neon/public/v/ses.bin','wb').write(struct.pack('<II',len(h),SR)+h+blob);print(len(blob),{o['k']:round(o['n']/SR,2) for o in out})

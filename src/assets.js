@@ -18,6 +18,7 @@ const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(
   const M=A.car.m[h.m],K=M[h.g]=M[h.g]||[],y={p,n:q,c,r,i:I};K[h.l]=h.e?ekli(K[h.l],y):y}return A.car});
 export const loadCar=(hi=true)=>{const a=once.car_=once.car_||bin('araclar.bin').then(parse);return hi?once.car0=once.car0||a.then(()=>bin('araclar0.bin')).then(parse):a};
 export const loadSound=()=>bin('ses.bin');
+export const loadMotor=id=>bin('m/'+id+'.bin');
 const COL=['asfalt','beton','c0','c1','c2','c3','c4','c5','dukkan','cim','kaya'],DET=['asfalt_n','c0_n','c1_n','c2_n','c3_n','c4_n','c5_n','c0_o','c1_o','c2_o','c3_o','c4_o','c5_o','dukkan_o','dukkan_n','kaya_n'];
 export function loadWorld(q,onp){const L=[...COL.map(n=>[n,'jpg',1]),['yaprak','png',1],['palmiye','png',1],['patlama','jpg',0],...(q==='dusuk'?[]:DET.filter(n=>q==='yuksek'||!/_n$/.test(n)).map(n=>[n,'jpg',0]))].filter(x=>!A.tex[x[0]]);let k=0;const ld=new T.TextureLoader();
  return Promise.all([loadCar(q!=='dusuk'),...L.map(([n,e,c])=>new Promise((ok,no)=>ld.load(adres(n+'.'+e),t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=q==='dusuk'?2:q==='orta'?4:8;A.tex[n]=t;onp&&onp(++k/L.length);ok()},undefined,()=>no(Error(n)))))])}

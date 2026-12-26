@@ -116,6 +116,16 @@ Eski Sovyet araçlarının oranları ve yüz ayrıntıları (`uretim/yeni.mjs`) 
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
+## Motor sesleri
+
+26 aracın her birinin kendi motor sesi vardır. Ses, aracın gerçek hayattaki karşılığının motor düzeninden hesaplanır: silindir sayısı, ateşleme sırası, silindirlerin egzoz kollarına dağılımı, boru uzunlukları, rölanti ve devir sınırı. Bunlar kayıt değil, fizik modeliyle üretilmiş seslerdir.
+
+- `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, vitesi, turbo ıslığı ve egzoz patırtısı.
+- `public/v/m/<araç>.bin`: gazda 6, gaz kesikken 4 devir örneği. Yalnız dinlenen araçlarınki indirilir (araç başına yaklaşık 390 KB). Oyun sırasında komşu iki devir arasında geçiş yapılır.
+- Yarışta en yakın rakibin motoru da duyulur; sağdan mı soldan mı geçtiği ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
+- Üretim: `cd uretim/motor && gcc -O2 -o /tmp/motor motor.c -lm && python3 yap.py [araç…]` (numpy ister, 26 araç yaklaşık yarım dakika sürer). Yeni araç eklerken `src/motor.js` ve `yap.py` içindeki `MOTOR` ile `TON` listelerine de ekleyin; test eksik dosyayı yakalar.
+- `coz.py` lisansı uygun gerçek bir motor kaydından devir izini çıkarıp sabit devirli döngü keser. Şu an oyunda kayıt kullanılmıyor.
+
 ## Yol fiziği ve çarpışma
 
 - Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistlerinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.

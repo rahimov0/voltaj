@@ -1,7 +1,6 @@
-import {loadSound} from './assets.js';
-// Ses: motorlar egzoz benzetimiyle üretilmiş devir örneklerinden, efektler kayıt/tasarım örneklerinden çalar. Sürekli tını üreten sentez yok.
-const cl=(v,a,b)=>v<a?a:v>b?b:v,RP=[1100,2000,3200,4700,6400,8200],MOTOR=[0,1,2,3,0,0,2,3,3,2,0,1,2,2,0,1,1,2,2,0,0,0,2,3,3,1],TYPE=c=>MOTOR[c.car]||0,GEAR=[0,15,25,35.5,47,59,96];
-export {MOTOR};
+import {loadSound,loadMotor} from './assets.js';import {MOTOR,vitesler} from './motor.js';import {CARS} from './sim.js';
+// Ses: her aracın motoru kendi dosyasındaki devir örneklerinden çalar (src/motor.js, uretim/motor), efektler kayıt/tasarım örneklerinden.
+const cl=(v,a,b)=>v<a?a:v>b?b:v,VIT={},ID=c=>CARS[c.car]?CARS[c.car].id:'kor';for(const k in MOTOR)VIT[k]=vitesler(MOTOR[k].v);
 export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir kez bildirilir, oyun sürer
   for(const k of['engines','events','ambient']){const f=this[k];this[k]=(...a)=>{try{return f.apply(this,a)}catch(e){if(!this.hata){this.hata=e;setTimeout(()=>{throw e})}}}}
   this.on=true;this.h=1;this.eng=[];this.v={motor:.6,efekt:.8};this.B=null;this.last={}}
@@ -9,23 +8,48 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  get kapali(){return!this.x||this.x.state!=='running'}
  uyan(){if(this.x&&this.x.state!=='running'&&this.x.state!=='closed')try{const p=this.x.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}
  start(){if(this.x){this.uyan();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;const x=this.x=new K();this.out=x.createDynamicsCompressor();this.out.threshold.value=-16;this.out.ratio.value=5;this.g=x.createGain();this.g.gain.value=this.on?.85:0;this.out.connect(this.g);this.g.connect(x.destination);this.mo=x.createGain();this.fx=x.createGain();this.mo.connect(this.out);this.fx.connect(this.out);this.vol();x.resume&&x.resume();
-  loadSound().then(b=>{const d=new DataView(b),n=d.getUint32(0,true),sr=d.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n;this.B={};for(const h of H){const q=new Int16Array(b,o+h.o*2,h.n),a=x.createBuffer(1,h.n,sr),f=a.getChannelData(0);for(let i=0;i<h.n;i++)f[i]=q[i]/32768;this.B[h.k]=a}}).catch(()=>{})}
+  loadSound().then(b=>{this.B=this.ac(b);this.uret()}).catch(()=>{})}
+ ac(b){const d=new DataView(b),n=d.getUint32(0,true),sr=d.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n,B={};for(const h of H){const q=new Int16Array(b,o+h.o*2,h.n),a=this.x.createBuffer(1,h.n,sr),f=a.getChannelData(0);for(let i=0;i<h.n;i++)f[i]=q[i]/32768;B[h.k]=a}return B}
+ // kısa mekanik sesler: egzoz patırtısı, turbo ıslığı, turbo boşalması, dişli uğultusu
+ uret(){const R=22050,S=(k,t,f)=>{const a=this.x.createBuffer(1,Math.round(R*t),R),d=a.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const n=Math.random()*2-1;l+=.22*(n-l);d[i]=f(i/R,n,l)}this.B[k]=a},w=(f,t)=>Math.sin(6.2831853*f*t);
+  S('pat',.16,(t,n,l)=>Math.tanh(3.2*(l*2.2*Math.exp(-t*46)+n*.5*Math.exp(-t*120)+w(118,t)*.55*Math.exp(-t*34)))*.8);
+  S('islik',1,(t,n)=>.34*w(5200,t)+.2*w(5230,t)+.1*w(7810,t)+n*.05);
+  S('bosal',.42,(t,n,l)=>(n-l)*.8*Math.min(1,t*60)*Math.exp(-t*9)*(.75+.25*w(34,t)));
+  S('disli',1,t=>(.5*w(620,t)+.22*w(1240,t)+.1*w(1860,t))*(1+.35*w(31,t)))}
+ // aracın devir örnekleri: G gazda, K gaz kesik. Yalnız dinlenen araçlarınki indirilir
+ motor(id){const M=this.M=this.M||{};return M[id]=M[id]||(M[id]={},loadMotor(id).then(b=>{const B=this.ac(b),o={G:[],K:[]};for(const k in B)o[k[0]].push([+k.slice(1),B[k]]);for(const k in o)o[k].sort((a,b)=>a[0]-b[0]);if(!o.K.length)o.K=o.G;M[id].o=o}).catch(()=>{setTimeout(()=>delete M[id],4000)}),M[id])}
  vol(m,e){if(m!==undefined)this.v.motor=m;if(e!==undefined)this.v.efekt=e;if(this.x){this.mo.gain.value=this.v.motor*this.v.motor*1.5;this.fx.gain.value=this.v.efekt*this.v.efekt*1.35}}
  mute(m){this.on=!m;if(this.x)this.g.gain.value=m?0:.85}
  loop(k,to){const x=this.x,s=x.createBufferSource(),g=x.createGain();s.buffer=this.B[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(to);s.start(0,Math.random()*s.buffer.duration*.9);return{s,g}}
  play(k,v=1,r=1,pan=0,lp=0){if(!this.B||!this.B[k]||v<.02)return;const x=this.x,n=x.currentTime;if(this.last[k]&&n-this.last[k]<.045)return;this.last[k]=n;const s=x.createBufferSource(),g=x.createGain();s.buffer=this.B[k];s.playbackRate.value=r*(.96+Math.random()*.08);g.gain.value=Math.min(1,v);let e=s;if(lp){const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;e.connect(f);e=f}if(pan&&x.createStereoPanner){const p=x.createStereoPanner();p.pan.value=cl(pan,-.8,.8);e.connect(p);e=p}e.connect(g);g.connect(this.fx);s.start()}
- mk(c){const x=this.x,t=TYPE(c),f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=900;f.Q.value=.3;g.gain.value=0;f.connect(g);g.connect(this.mo);const e={t,f,g,L:RP.map(r=>this.loop('e'+t+'_'+r,f)),sk:this.loop('lastik',this.fx),wi:this.loop('ruzgar',this.fx),ro:this.loop('yol',this.fx),rpm:1100,gear:1,cut:0,ld:0};return e}
- kill(e){for(const l of[...e.L,e.sk,e.wi,e.ro]){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect()}
+ dg(b,to){const s=this.x.createBufferSource(),g=this.x.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(to);s.start(0,Math.random()*b.duration*.9);return{s,g}}
+ mk(id,uzak){const x=this.x,m=MOTOR[id],f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=900;f.Q.value=.3;g.gain.value=0;f.connect(g);const e={id,m,f,g,G:[],K:[],rpm:m.bos,gear:1,cut:0,ld:0,sp:0,on:0,uzak};let c=g;if(uzak&&x.createStereoPanner){e.pn=x.createStereoPanner();g.connect(e.pn);c=e.pn}c.connect(this.mo);
+  if(!uzak){e.sk=this.loop('lastik',this.fx);e.wi=this.loop('ruzgar',this.fx);e.ro=this.loop('yol',this.fx);if(m.tur)e.tu=this.loop('islik',g);if(m.uv)e.uv=this.loop('disli',g)}return e}
+ bagla(e){const o=this.motor(e.id).o;if(!o)return;for(const k of['G','K'])e[k]=o[k].map(([r,b])=>({r,...this.dg(b,e.f)}))}
+ kill(e){for(const l of[...e.G,...e.K,e.sk,e.wi,e.ro,e.tu,e.uv])if(l){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect();e.pn&&e.pn.disconnect()}
+ // komşu iki devir örneği arasında geçiş; ağırlık w
+ cal(L,r,w,t,dp){let j=0;while(j<L.length-2&&r>L[j+1].r)j++;const a=L[j],b=L[j+1],m=b?cl(Math.log(r/a.r)/Math.log(b.r/a.r),0,1):0;L.forEach((l,n)=>{l.s.playbackRate.setTargetAtTime(cl(r/l.r,.4,2.6)*dp,t,.02);l.g.gain.setTargetAtTime(n===j?Math.cos(m*1.5708)*w:n===j+1?Math.sin(m*1.5708)*w:0,t,.03)})}
+ // egzoz patırtısı: gaz kesilince yanmamış yakıt egzozda patlar
+ patir(e,n,k){const x=this.x;let t=x.currentTime+.03;for(let i=0;i<n;i++){const s=x.createBufferSource(),g=x.createGain();s.buffer=this.B.pat;s.playbackRate.value=.75+Math.random()*.7;g.gain.value=k*(.35+Math.random()*.65);s.connect(g);g.connect(e.g);s.start(t);t+=.035+Math.random()*.12}}
+ // garajda araç seçilince motorunu iki kez gazlar
+ dene(car){if(!this.x||!this.B)return;const c={car,v:0,in:{g:0},bosta:0},id=ID(c),n=this.dn=(this.dn||0)+1,b=performance.now();let t0=0,son=0;this.motor(id);const d=()=>{const t=this.x.currentTime,z=t-t0;if(n!==this.dn||z>2.7&&t0||performance.now()-b>9000){if(n===this.dn&&this.pr){this.kill(this.pr);this.pr=null}return}if(!this.M[id].o){setTimeout(d,60);return}if(!t0){t0=son=t;setTimeout(d,30);return}c.bosta=z<.35?0:z<.8?.7:z<1.2?.08:z<1.85?1:0;c.in.g=c.bosta>.5?1:0;try{this.pr=this.sur(this.pr,c,z>2.3?.9*Math.max(0,1-(z-2.3)/.35):.9,t,cl(t-son,0,.1),{w:1,p:0,d:0,o:1})}catch(e){return}son=t;setTimeout(d,30)};d()}
+ // yandan geçen en yakın rakip: S yarış, c dinleyen araç, h kameranın yönü
+ rakip(S,c,h=c.h){let en=null,u=62;for(const q of S.cars){if(q===c||q.dead>0)continue;const d=Math.hypot(q.x-c.x,q.z-c.z)*(this.rk===q.car+'/'+q.n?.8:1);if(d<u){u=d;en=q}}if(!en){this.rk=null;return null}this.rk=en.car+'/'+en.n;const x=en.x-c.x,z=en.z-c.z,d=Math.hypot(x,z)||1,vx=Math.sin(en.h)*en.v-Math.sin(c.h)*c.v,vz=Math.cos(en.h)*en.v-Math.cos(c.h)*c.v;return{c:en,w:Math.pow(Math.max(0,1-d/62),1.6),p:(-x*Math.cos(h)+z*Math.sin(h))/Math.max(6,d)*.9,d:-(x*vx+z*vz)/d}}
  // h: hız sınıfının hız oranı. Vitesler sınıfın hızına bölünür, yavaş sınıfta da son vitese çıkılır
- // list: dinlenen araçlar (TV'de oyuncular, telefonda kendi aracı)
- engines(list,kis=1){if(!this.x||!this.B)return;const t=this.x.currentTime,dt=cl(t-(this.te||t),0,.1);this.te=t;while(this.eng.length>list.length)this.kill(this.eng.pop());list.forEach((c,i)=>{let e=this.eng[i];if(!e||e.t!==TYPE(c)){if(e)this.kill(e);e=this.eng[i]=this.mk(c)}
-   if(!isFinite(e.rpm))e.rpm=1100;const k=kis/Math.sqrt(list.length),v=Math.max(0,Math.abs(c.v)||0)/Math.pow(this.h||1,.8),dead=c.dead>0||c.dead===8||!isFinite(c.v),red=e.t===3?8300:e.t===0?7400:6300;if(!dead&&!c.air){if(v>GEAR[e.gear]*1.0&&e.gear<6){e.gear++;e.cut=.13;this.play('vites',.16*k)}else if(e.gear>1&&v<GEAR[e.gear-1]*.86)e.gear--}
-   const lo=GEAR[e.gear-1]*.52,u=cl((v-lo)/(GEAR[e.gear]-lo),0,1),on=(c.in&&c.in.g||c.bo||c.nitro>0)&&!(c.in&&c.in.b&&!(c.drift>.3))?1:0;let want=1050+(red-1050)*(.24+.76*u)*(e.gear===1?cl(v/7+.3,.3,1):1);if(c.air&&on)want=red*.97;if(c.drift>.3)want=Math.min(red,want*1.08);if(v<1.5)want=on?2600:1050;
-   e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?22:10)));e.ld+=((e.cut>0?.15:on?1:.28)-e.ld)*(1-Math.exp(-dt*14));const r=cl(e.rpm,900,9000);
-   let j=0;while(j<4&&r>RP[j+1])j++;const m=cl((r-RP[j])/(RP[j+1]-RP[j]),0,1);e.L.forEach((l,n)=>{l.s.playbackRate.setTargetAtTime(cl(r/RP[n],.45,2.2),t,.02);l.g.gain.setTargetAtTime(n===j?Math.cos(m*1.5708):n===j+1?Math.sin(m*1.5708):0,t,.03)});
-   e.f.frequency.setTargetAtTime((520+r*.36)*(.55+.75*e.ld),t,.04);e.g.gain.setTargetAtTime(dead?0:(.13+.27*e.ld+.06*r/8000)*k*(c.car===8?.3:1),t,.05);
-   const sl=c.drift>.3&&!c.air?cl(Math.abs(c.vl||0)/17,0,1):c.in&&c.in.b&&v>18&&!c.air?.35:!c.air&&Math.abs(c.vl||0)>3.4?.16:0;e.sk.g.gain.setTargetAtTime(dead?0:sl*(this.kar?.05:.17)*k,t,.07);e.sk.s.playbackRate.setTargetAtTime((.82+sl*.16+v/600)*(this.kar?.45:1),t,.08);
-   e.wi.g.gain.setTargetAtTime(dead?0:Math.pow(v/65,2)*.13*k*(c.bo||c.nitro>0?1.5:1),t,.1);e.wi.s.playbackRate.setTargetAtTime(.7+v/110,t,.1);e.ro.g.gain.setTargetAtTime(dead||c.air?0:cl(v/60,0,1)*(this.kar?.2+sl*.25:.13)*k,t,.05);e.ro.s.playbackRate.setTargetAtTime((.6+v/90)*(this.kar?.62:1),t,.1)})}
+ // list: dinlenen araçlar (TV'de oyuncular, telefonda kendi aracı); komsu: yakından geçen rakip {c,w,p,d} (yakınlık, sağ-sol, yaklaşma hızı)
+ engines(list,kis=1,komsu=null){if(!this.x||!this.B)return;const t=this.x.currentTime,dt=cl(t-(this.te||t),0,.1);this.te=t;while(this.eng.length>list.length)this.kill(this.eng.pop());list.forEach((c,i)=>{this.eng[i]=this.sur(this.eng[i],c,kis/Math.sqrt(list.length),t,dt)});
+  if(komsu&&list.length)this.ra=this.sur(this.ra,komsu.c,kis*.62*komsu.w,t,dt,komsu);else if(this.ra){this.kill(this.ra);this.ra=null}}
+ sur(e,c,k,t,dt,u=null){const id=ID(c);if(!e||e.id!==id){if(e)this.kill(e);e=this.mk(id,!!u)}if(!e.G.length)this.bagla(e);const m=e.m,V=VIT[id];
+   if(!isFinite(e.rpm))e.rpm=m.bos;const v=Math.max(0,Math.abs(c.v)||0)/Math.pow(this.h||1,.8),dead=c.dead>0||c.dead===8||!isFinite(c.v);if(!dead&&!c.air){if(v>V[e.gear]&&e.gear<m.v){e.gear++;e.cut=m.dg;if(!u&&m.dg>.13)this.play('vites',.16*k);if(m.pat>.65&&e.on)this.patir(e,1,.5*m.pat)}else if(e.gear>1&&v<V[e.gear-1]*.84)e.gear--}
+   // bot ve uzak araçta gaz bilgisi yoksa hızlanmasına bakılır
+   const on=(c.in&&c.in.g||c.bo||c.nitro>0)&&!(c.in&&c.in.b&&!(c.drift>.3))?1:0,sag=m.red-m.bos;let want=c.bosta!==undefined?(m.ev?m.red*.6*c.bosta:m.bos+sag*c.bosta):m.ev?v/74*m.red:Math.max(m.bos*(on?1.25:1.02),m.red*.97*v/V[e.gear]);if(!m.ev&&e.gear===1&&on&&c.bosta===undefined)want=Math.max(want,m.bos+sag*(v<1.5?.38:.45));if(on&&!m.ev)want*=1+.4*cl(c.pat||0,0,1)*(1-want/m.red);if(c.drift>.3)want*=1.08;if(c.air&&on)want=m.red;want=Math.min(want,m.red*(m.ev?1.2:1));
+   e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?20:m.red<3200?6:10)));const kes=!m.ev&&on&&e.rpm>m.red*.985&&(t*17%1)<.45;e.ld+=((e.cut>0?.1:kes?.35:on?1:0)-e.ld)*(1-Math.exp(-dt*(on?16:11)));const r=Math.max(m.ev?150:m.bos*.9,e.rpm),dev=r/m.red,dp=u?cl(1+u.d/340,.75,1.35):1;
+   this.cal(e.G,r,e.G===e.K?1:Math.sin(e.ld*1.5708),t,dp);if(e.K!==e.G)this.cal(e.K,r,Math.cos(e.ld*1.5708),t,dp);
+   if(!on&&e.on&&!dead){if(m.pat&&dev>.55&&(!u||u.o))this.patir(e,Math.round((1+Math.random()*4)*m.pat*dev*1.6),.6*m.pat);if(m.tur>.25&&e.sp>.55&&(!u||u.o))this.play('bosal',m.tur*.16*k,.8+.4*Math.random())}e.on=on;e.sp+=((on?cl(dev*1.5-.25,0,1):0)-e.sp)*(1-Math.exp(-dt*(on?2.4:5)));
+   e.f.frequency.setTargetAtTime((u&&!u.o?900+3600*u.w:(2600+9000*dev)*(.45+.55*e.ld)),t,.04);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.2+.2*e.ld):.17+.12*(1-dev)*(1-e.ld)+.23*e.ld+.09*dev)*m.g*k,t,.05);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
+   if(e.tu){e.tu.g.gain.setTargetAtTime(m.tur*.16*e.sp*e.sp,t,.05);e.tu.s.playbackRate.setTargetAtTime(.55+.85*e.sp*(.6+.4*dev),t,.05)}if(e.uv){e.uv.g.gain.setTargetAtTime(m.uv*.12*cl(v/14,0,1)*(.5+.5*e.ld),t,.06);e.uv.s.playbackRate.setTargetAtTime(cl(.25+dev*1.1,.25,2),t,.05)}
+   if(u)return e;const sl=c.drift>.3&&!c.air?cl(Math.abs(c.vl||0)/17,0,1):c.in&&c.in.b&&v>18&&!c.air?.35:!c.air&&Math.abs(c.vl||0)>3.4?.16:0;e.sk.g.gain.setTargetAtTime(dead?0:sl*(this.kar?.05:.17)*k,t,.07);e.sk.s.playbackRate.setTargetAtTime((.82+sl*.16+v/600)*(this.kar?.45:1),t,.08);
+   e.wi.g.gain.setTargetAtTime(dead?0:Math.pow(v/65,2)*.13*k*(c.bo||c.nitro>0?1.5:1),t,.1);e.wi.s.playbackRate.setTargetAtTime(.7+v/110,t,.1);e.ro.g.gain.setTargetAtTime(dead||c.air?0:cl(v/60,0,1)*(this.kar?.2+sl*.25:.13)*k,t,.05);e.ro.s.playbackRate.setTargetAtTime((.6+v/90)*(this.kar?.62:1),t,.1);return e}
  // near(e): olayın dinleyiciye yakınlığı 0..1
  events(ev,near){if(!this.x||!this.B)return;let sc=0;for(const e of ev){const w=near(e),P=(k,v,r,lp)=>this.play(k,v*w*w,r,0,lp||(w<.55?1400+w*5000:0)),me=w>.9;
   if(e.t==='beep')this.play('say',.5);else if(e.t==='go')this.play('basla',.6);if(e.t==='kill'&&me)this.play('al',.5,.7);if(w<.12)continue;
