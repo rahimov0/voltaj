@@ -33,6 +33,7 @@
 - **Puan ve araç kilitleri telefonda saklanır**, isteyen değiştirebilir. Yarışı hesaplayan cihazın sahibi de sonucu değiştirebilir.
 - **Herkese açık aracılar** kapanabilir ya da yavaşlayabilir. İki tanesi aynı anda kullanıldığı için biri giderse oyun sürer.
 - **Doğrudan bağlantı**, oyuncuların IP adreslerini birbirine gösterir. WebRTC böyle çalışır.
+- **Oda kodu ve odayı kuran cihazın anahtarı 12 saat saklanır** (7.5.0), sayfa kapanıp açılınca aynı oda sürsün diye. Bu sürede eski kodu bilen biri odaya yeniden girebilir.
 - Cihaz kimliği tarayıcı deposunda durur. Aynı `github.io` adresindeki başka sayfalar bu depoyu okuyabilir. Kendi alan adın bunu önler.
 - Yazı tipi Google Fonts'tan, bağlantı adresi bilgisi Google'ın STUN sunucusundan alınır.
 

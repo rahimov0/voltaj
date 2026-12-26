@@ -41,7 +41,8 @@ export class Oda{
  surdur(p){if(this.mode==='yaris'&&this.yarista(p)){this.ver(p,this.basMsg(p));if(this.dur)this.ver(p,{t:'dur',on:1,ad:this.durAd})}}
  durdur(v,ad){v=v&&this.mode==='yaris';if(v===this.dur)return;this.dur=v;this.durAd=v?ad:'';for(const p of this.canli())this.ver(p,{t:'dur',on:v?1:0,ad:this.durAd})}
  lobi(){this.durdur(false);this.mode='lobi';this.sim=null;this.pl=this.pl.filter(p=>p.on);this.it()}
- kapat(){clearInterval(this.bT);for(const p of this.canli())if(!p.yerel)this.ver(p,{t:'kapandi'});this.mode='lobi';this.sim=null;this.pl=[];const n=this.net;this.net=null;if(n)setTimeout(()=>n.stop(),500)}
+ // nereye {room,ev}: kuran telefon başka bir oyuna geçti, arkadaşları da oraya çağrılır
+ kapat(nereye){clearInterval(this.bT);this.bT=0;for(const p of this.canli())if(!p.yerel)this.ver(p,nereye?{t:'tasi',room:nereye.room,tv:0,ev:nereye.ev}:{t:'kapandi',ad:this.ben.name});this.mode='lobi';this.sim=null;this.pl=[];const n=this.net;this.net=null;if(n)setTimeout(()=>n.stop(),500)}
  yalniz(){return this.canli().length<2}
  // kuran telefon her karede çağırır; çizilecek sahneyi döndürür
  adim(dt){const S=this.sim;if(!S||this.mode!=='yaris'||this.dur)return S;const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n;i++)S.step(dt/n);const ev=S.ev;S.ev=[];if(ev.length)this.h.msg({t:'e',e:ev});this.yay(dt,ev);if(S.over&&(this.son+=dt)>2.6)this.bitir();return S}

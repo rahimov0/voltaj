@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {agAraci} from './agaraci.mjs';
 
 const yukle=()=>{try{return createRequire(import.meta.url)('playwright')}catch{return createRequire(execSync('npm root -g').toString().trim()+'/')('playwright')}};
 const {chromium}=yukle(),DIST=fileURLToPath(new URL('../dist/',import.meta.url));
@@ -22,8 +23,8 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 // Ağa çıkılmaz: aracı adresi bilerek kapalı bir kapıdır, tek kişilik oyun yine çalışmalıdır
 const ARACI='mq=ws://localhost:9';
 
-async function sayfa(yol,o,once){
-  const c=await b.newContext(o),p=await c.newPage(),hata=[];
+async function sayfa(yol,o,once,ag){
+  const c=await b.newContext(o);if(ag)await ag.bagla(c);const p=await c.newPage(),hata=[];
   await c.addInitScript(()=>{Element.prototype.requestFullscreen=undefined;Element.prototype.webkitRequestFullscreen=undefined});
   if(once)await c.addInitScript(once);
   p.on('pageerror',e=>hata.push(e.message));
@@ -67,11 +68,46 @@ await dene('telefonda her boyda, dik ve yatay: hiçbir şey taşmaz, tuşlar bir
     if(w===390||w===667){
       await p.waitForFunction(()=>K.oda.ben.hz!==undefined,0,{timeout:90000});await p.tap('#go');
       await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});
-      const ortulu=await p.evaluate(()=>['ates','arka','fren','nitro','kam','geri','ayar','durd'].filter(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!(e===q||e.contains(q))||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.width<44}));
+      const ortulu=await p.evaluate(()=>['ates','arka','fren','nitro','kam','geri','durd'].filter(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!(e===q||e.contains(q))||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.width<44}));
       assert.deepEqual(ortulu,[],boy+' örtülü ya da küçük tuş');
     }
     assert.deepEqual(hata,[]);await c.close();
   }
+});
+
+await dene('lobide ayar değişince ve garajda araç seçince sayfa yerinde kalır, ayarlar yalnız oyun durunca açılır',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,{...TEL,viewport:{width:375,height:553}});
+  await p.fill('#ad','A');await p.tap('#kur');await p.waitForSelector('#go',{state:'visible'});await p.tap('[data-sek=garaj]');
+  const n=await p.evaluate(()=>document.querySelectorAll('.gc').length),son=await p.evaluate(()=>{scrollTo(0,220);return scrollY});assert.ok(son>100,'liste kaymıyor');
+  for(let i=0;i<n;i++){await p.evaluate(i=>document.querySelectorAll('.gc')[i].click(),i);await p.waitForTimeout(40);assert.equal(await p.evaluate(()=>scrollY),son,i+'. araçta sayfa kaydı')}
+  await p.waitForFunction(()=>K.oda.ben.hz!==undefined,0,{timeout:90000});await p.tap('#go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>0,0,{timeout:90000});
+  assert.equal(await p.isVisible('#kart'),false);await p.tap('#durd');await p.waitForSelector('#kart',{state:'visible'});
+  const t=()=>p.evaluate(()=>K.oda.sim.t),t0=await t();await p.tap('#m-hassas');await p.waitForTimeout(300);assert.equal(await t(),t0,'ayar yapılırken yarış sürdü');
+  await p.tap('#durp [data-durdur]');await p.waitForFunction(x=>K.oda.sim.t>x,t0);assert.equal(await p.isVisible('#kart'),false);
+  assert.deepEqual(hata,[]);await c.close();
+});
+
+await dene('modlar arasında link açmadan geçilir: telefon, TV, arkadaş; yenilenen ve kapanıp açılan ekran aynı odada sürer',async()=>{
+  const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad=i=>`localStorage['voltaj.ad']='${i}'`,W={timeout:40000};
+  const mod=(q,m)=>q.p.waitForFunction(m=>document.body.classList.contains('lobi')&&document.getElementById('s-davet').dataset.suren===m,m,W);
+  const git=async(q,m,kod)=>{await q.p.evaluate(m=>{document.querySelector('[data-sek=davet]').click();document.querySelector(`[data-m=${m}]`).click()},m);if(kod){await q.p.fill('#b-kod',kod);await q.p.tap('#b-bag')}else await q.p.tap('#b-kendi')};
+  const tvAc=async p=>{await p.waitForFunction(()=>window.V&&document.getElementById('kod').textContent.length===6,0,{timeout:90000});return p.textContent('#kod')},tvSayi=(p,n)=>p.waitForFunction(n=>V.players.filter(q=>q.on).length===n,n,W);
+  const tv=await sayfa('index.html?tv&gfx=hafif&'+M,{viewport:{width:640,height:360}},null,ag),kod=await tvAc(tv.p);
+  const a=await sayfa('kol.html?'+M,TEL,ad('Ali'),ag);await a.p.tap('#kur');await mod(a,'kendi');await a.p.waitForFunction(()=>K.oda.net.fp,0,W);const oda=await a.p.evaluate(()=>K.oda.room+'.0.'+K.oda.net.fp);
+  // linki açan arkadaş doğrudan odaya girer; iki taraf da yenilense oda sürer
+  const c=await sayfa('kol.html?'+M+'#'+oda,TEL,ad('Can'),ag);await mod(c,'ark');await c.p.reload();await mod(c,'ark');
+  await a.p.reload();await mod(a,'kendi');assert.equal(await a.p.evaluate(()=>K.oda.room),oda.slice(0,6));await a.p.waitForFunction(()=>K.oda.canli().length===2,0,W);
+  // yanlış kod içinde bulunulan oyunu bozmaz; kuran TV'ye geçince arkadaşı da gelir
+  await git(a,'tv','ZZZZZZ');assert.ok(await a.p.evaluate(()=>!!K.oda&&K.oda.canli().length===2));await a.p.tap('#b-bag');
+  await git(a,'tv',kod);await mod(a,'tv');await mod(c,'tv');await tvSayi(tv.p,2);
+  await git(c,'kendi');await mod(c,'kendi');await tvSayi(tv.p,1);
+  // TV kapanıp açılır: kod aynıdır, telefon kendiliğinden döner
+  await tv.p.close();const t2=await tv.c.newPage();await t2.goto(U+'index.html?tv&gfx=hafif&'+M);assert.equal(await tvAc(t2),kod);await tvSayi(t2,1);
+  // telefona dönüş, arkadaşa kodla geçiş, kuran çıkınca açıkta kalmama
+  await git(a,'kendi');await mod(a,'kendi');await git(c,'ark',await a.p.evaluate(()=>K.oda.room));await mod(c,'ark');
+  await a.p.evaluate(()=>{const e=document.querySelector('#s-davet [data-ayril]');e.click();e.click()});await a.p.waitForSelector('#sonb',{state:'visible'});await mod(c,'kendi');
+  await a.p.tap('#sonb');await mod(a,'tv');
+  assert.deepEqual([...a.hata,...c.hata,...tv.hata],[]);for(const q of [a,c,tv])await q.c.close();
 });
 
 await dene('eğim: dinleyici açılır, kapanınca kalkar, düz ayarı çalışır',async()=>{

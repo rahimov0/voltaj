@@ -18,15 +18,24 @@ Telefonu eğerek sürmek için adres HTTPS olmalı.
 
 1 oyuncu tam ekran, 2 oyuncu iki bölme, 3-4 oyuncu dört bölme. 5-10 oyuncuda herkes arabasını kendi telefonunda görür, TV yarışı yayın gibi gösterir.
 
+### Telefon, TV ve arkadaş arasında geçiş
+
+Telefonda **Bağlan** sayfası nerede oynandığını gösterir ve değiştirir: **Telefonda** (kendi oyunun), **Televizyonda** (TV'nin kodu), **Arkadaşımda** (arkadaşının kodu). Linki yeniden açmak gerekmez.
+
+- Yeni oda yanıt verene kadar eldeki oyun sürer. Kod yanlışsa hiçbir şey bozulmaz.
+- Oyunu kuran telefon TV'ye geçerse arkadaşları da onunla geçer. Kuran çıkarsa arkadaşları kendi oyunlarına döner.
+- Sayfa yenilenir, telefon uyur ya da TV kapanıp açılırsa aynı oda sürer ve telefonlar kendiliğinden döner. Oda kodu 12 saat saklanır (`src/evoda.js`), aynı anda açılan ikinci sekme yeni kod alır.
+- Telefon TV ekranı olarak açıldıysa üstteki **Telefon moduna dön** geri götürür.
+
 ### Telefonda izleme
 
-Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış sürerken ⚙ menüsündeki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
+Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış ❚❚ ile durdurulunca açılan ayarlardaki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
 
 Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lobi iki tutuşa göre ayrı düzenlenir (`public/kol.html` sonundaki "telefon düzeni" bölümü). Tarayıcı denemesi altı ekran boyunda taşma ve örtülen tuş arar.
 
 ### Durdurma ve ayrılma
 
-Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. ⚙ menüsünde **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Yarışı bitir** vardır. TV'de Esc ya da geri tuşu aynı işi görür.
+Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. Ayarlar yarış sürerken açılmaz, yalnız durdurulunca ya da lobideki ayar düğmesiyle açılır. Aynı ekranda **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Lobiye dön** vardır. TV'de Esc ya da geri tuşu aynı işi görür.
 
 TV'de ses için bir kez herhangi bir tuşa basmak gerekir; tarayıcılar sesi ancak o zaman açar.
 
@@ -40,7 +49,7 @@ Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına böl
 
 O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; bir TV kapanırsa oradaki oyuncular telefondan izleyerek sürer, ana TV kapanırsa yarış durur.
 
-Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV oturumunun oda kodu kendine özgüdür.
+Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
 
 ## Bağlantı ve güvenlik
 
@@ -157,7 +166,7 @@ npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 
 ### TV olmadan, telefonda
 
-Siteye telefondan girince `kol.html` açılır. "TELEFONDA OYNA" bir oda kurar: tek başına yarışılır ya da linkle, QR ile veya kodla en çok 6 kişi kendi telefonundan katılır. Yarışı odayı kuran telefon hesaplar (`src/oda.js`), o çıkınca oda kapanır. Telefonda grafik ⚙ menüsünden seçilir: otomatik, yüksek, orta, düşük. Telefonda TV ekranını açmak için adrese `?tv` ekle.
+Siteye telefondan girince `kol.html` açılır. "OYNA" bir oda kurar: tek başına yarışılır ya da linkle, QR ile veya kodla en çok 6 kişi kendi telefonundan katılır. Yarışı odayı kuran telefon hesaplar (`src/oda.js`), o çıkınca oda kapanır ve arkadaşları kendi oyunlarına döner. Telefonda grafik ayarlardan seçilir: otomatik, yüksek, orta, düşük. Telefonda TV ekranını açmak için giriş sayfasındaki **Bu ekranı TV olarak kullan** bağlantısına dokun ya da adrese `?tv` ekle.
 
 ### Zayıf TV'ler
 
