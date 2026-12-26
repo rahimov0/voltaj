@@ -22,6 +22,8 @@ Telefonu eğerek sürmek için adres HTTPS olmalı.
 
 Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış sürerken ⚙ menüsündeki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
 
+Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lobi iki tutuşa göre ayrı düzenlenir (`public/kol.html` sonundaki "telefon düzeni" bölümü). Tarayıcı denemesi altı ekran boyunda taşma ve örtülen tuş arar.
+
 ### Durdurma ve ayrılma
 
 Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. ⚙ menüsünde **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Yarışı bitir** vardır. TV'de Esc ya da geri tuşu aynı işi görür.

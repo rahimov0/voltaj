@@ -10,7 +10,9 @@ export class Garage{
   const op=(k,a,l)=>{const v=h('b');const b=h('div','gr gop',h('small','',l),h('div','',btn('‹',()=>st(-1),'Önceki '+l),v,btn('›',()=>st(1),'Sonraki '+l))),st=d=>{this.o[k]=(this.o[k]+d+a.length)%a.length;this.draw(1)};b._u=()=>{v.textContent=a[this.o[k]]};return b};
   this.ops=[op('kap',KAPS,'Kaplama'),op('rim',RIMS,'Jant')];this.sws=[sw('col',COLS.slice(0,11),'Renk'),sw('neon',NEONS.map(n=>n[1]),'Neon'),sw('nit',NITS.map(n=>n[1]),'Nitro')];
   this.v.append(h('div','gh',h('div','ga',this.sn,this.nm),this.tg),btn('‹',()=>this.nav(-1),'Önceki araç','gp'),btn('›',()=>this.nav(1),'Sonraki araç','gp r'));
-  root.replaceChildren(this.v,this.kl,this.bas,this.list,this.cm,h('div','gs',...this.sws,...this.ops));this.see=o.car;this.draw()}
+  // telefonda iki sayfa: araç seçimi ve görünüm. TV'de ikisi birden görünür
+  const sy=(k,t)=>{const b=btn(t,()=>say(k),t);b._k=k;return b},gsg=h('div','gsg',sy('arac','Araçlar'),sy('boya','Boya ve jant')),say=k=>{root.dataset.g=k;for(const b of gsg.children){b.classList.toggle('on',b._k===k);b.setAttribute('aria-pressed',b._k===k)}};say('arac');
+  root.replaceChildren(this.v,this.kl,gsg,this.bas,this.list,this.cm,h('div','gs',...this.sws,...this.ops));this.see=o.car;this.draw()}
  open(i){return this.xp()>=CARS[i].xp}
  // gösterilen araçlar: haritanınkiler ya da sınıf sınıf hepsi
  hangi(){const y=this.yaris();return y&&!y.serbest?filo(y.pist,y.sinif):SINIF.flatMap(s=>CARS.map((c,i)=>i).filter(i=>CARS[i].sn===s.k))}

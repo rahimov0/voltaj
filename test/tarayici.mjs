@@ -56,6 +56,24 @@ await dene('telefonda tek başına yarış başlar ve ilerler, eksik dosya ve ha
   assert.deepEqual(hata,[]);await c.close();
 });
 
+await dene('telefonda her boyda, dik ve yatay: hiçbir şey taşmaz, tuşlar birbirini kapatmaz, yarış dik de oynanır',async()=>{
+  for(const [w,h] of [[320,568],[390,664],[430,932],[640,300],[667,331],[844,340]]){
+    const {c,p,hata}=await sayfa('kol.html?'+ARACI,{...TEL,viewport:{width:w,height:h}}),boy=w+'x'+h;
+    const tasma=async n=>assert.deepEqual(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('#pistler,#oyun')).slice(-3).map(e=>e.id||e.className||e.textContent.slice(0,20))),[],boy+' '+n+' yana taşıyor');
+    await tasma('giriş');await p.fill('#ad','Uzun İsimli');await p.tap('#kur');await p.waitForSelector('#go',{state:'visible'});
+    for(const n of ['garaj','davet','yaris']){await p.tap(`[data-sek=${n}]`);await tasma(n)}
+    // başlat düğmesi hiçbir ayarın üstünü örtmez: en alttaki ayara kaydırınca dokunulabilir
+    assert.ok(await p.evaluate(()=>{const e=document.querySelector('[data-k="tur,1"]');e.scrollIntoView({block:'end'});scrollBy(0,200);const r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e===q}),boy+' tur ayarına dokunulamıyor');
+    if(w===390||w===667){
+      await p.waitForFunction(()=>K.oda.ben.hz!==undefined,0,{timeout:90000});await p.tap('#go');
+      await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});
+      const ortulu=await p.evaluate(()=>['ates','arka','fren','nitro','kam','geri','ayar','durd'].filter(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!(e===q||e.contains(q))||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.width<44}));
+      assert.deepEqual(ortulu,[],boy+' örtülü ya da küçük tuş');
+    }
+    assert.deepEqual(hata,[]);await c.close();
+  }
+});
+
 await dene('eğim: dinleyici açılır, kapanınca kalkar, düz ayarı çalışır',async()=>{
   const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,egimHazir);
   for(let i=0;i<3;i++){await bas(p,'m-egim');await p.evaluate(()=>salla(1,1));assert.equal(await p.evaluate(()=>DN),1);await bas(p,'m-egim');assert.equal(await p.evaluate(()=>DN),0)}
