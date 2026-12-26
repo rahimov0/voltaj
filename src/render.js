@@ -6,7 +6,7 @@ import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {yerAtlas,yerKur,koni} from './yer.js';import {gunduz,buildWorld,bakeSky,makeEnv,THEMES,smoke} from './world.js';
 import {buildCar,bodyMats,bodyGroup,paintMat,detMat,glassMat,jant} from './cars.js';import {Flip,Sparks,Debris,Scorch,Flames,shieldMat,shockMat,padMeshes} from './fx.js';import {A} from './assets.js';
 import {yaylan,CARS,COLS,POW,PK,NEONS,NITS} from './sim.js';
-import {at,setTrack,trackIndex,T as TR,project,bozuk,buzlu} from './track.js';
+import {at,setTrack,trackIndex,T as TR,project,bozuk,buzlu,idx,slope,tx,tz} from './track.js';
 import {icon} from './icons.js';
 const C=h=>new T.Color(h),lerp=(a,b,u)=>a+(b-a)*u,rnd=(a,b)=>a+Math.random()*(b-a);
 const C0=C('#000');const PC={};for(const k of PK)PC[k]=C(POW[k].col);
@@ -154,7 +154,7 @@ export class World3D{
    else{v.g.position.set(c.x,c.y+(c.sus||0)*.55,c.z);v.g.rotation.set(c.pitch+sq,c.h,-c.roll*.35-ys.r.x);const hf=1-c.hp/CARS[c.car].hp;v.dm.uD.value+=(Math.max(0,hf*1.05-.1)-v.dm.uD.value)*Math.min(1,dt*4+.001);v.dm.uB.value=Math.max(0,hf-.72)*.9}
    v.heal=Math.max(0,v.heal-dt*1.4);v.paint.u.uH.value=v.heal>0?1:0;v.paint.u.uT.value=1-v.heal;v.blk=Math.max(0,(v.blk||0)-dt*3.5);v.sh.uniforms.a.value=this.std?.85:.5;v.sh.uniforms.h.value=v.blk;v.sh.uniforms.t.value=t%100;v.spin+=c.v*dt/G.wr;{const w=v.lv[0].userData.sw;if(w)w.rotation.z+=(c.in.st*1.7-w.rotation.z)*Math.min(1,dt*12)}
    v.tl.color.setRGB(1,.03,.025).multiplyScalar(W?.05:c.in.b?5.5:.9);v.S.visible=c.shield>0;if(v.S.visible){const k=1+v.blk*.14;v.S.scale.set(1.6*k,G.top*.95*k,G.len*.58*k)}
-   const sx=vis&&!W?1:0;const sg=c.air?0:c.pitch,sf=sx/(1+ah*.16);o.position.set(c.x,ay+.035,c.z);o.rotation.set(sg,c.h,0);o.scale.set(3.5*sf,1,G.len*1.36*sf);o.updateMatrix();this.dSh.setMatrixAt(i,o.matrix);
+   const sx=vis&&!W?1:0;const yi=c.air?idx(c.s):0,sg=c.air?-Math.atan((slope[yi]||0)*(Math.sin(c.h)*tx[yi]+Math.cos(c.h)*tz[yi])):c.pitch,/* havadayken gölge yolun eğimine yatar */sf=sx/(1+ah*.16);o.position.set(c.x,ay+.035,c.z);o.rotation.set(sg,c.h,0);o.scale.set(3.5*sf,1,G.len*1.36*sf);o.updateMatrix();this.dSh.setMatrixAt(i,o.matrix);
    const pw=c.nitro>0||c.bo?v.nit:c.shock>0?PC.simsek:c.shield>0?PC.kalkan:null,u=pw||v.neon||C0;o.scale.set(4.6*sx,1,7*sx);o.updateMatrix();this.dUG.setMatrixAt(i,o.matrix);this.dUG.setColorAt(i,this.tc.copy(u).multiplyScalar((pw?.17:.2)*(gunduz()?.6:1)/(1+ah*.35)));
    const hl=near[i]?1:0;o.scale.set(12*sx*hl,1,20*sx*hl*(c.air?.6:1));o.position.x+=fx*11.8;o.position.z+=fz*11.8;o.position.y-=Math.sin(sg)*11.8-.02;o.rotation.y=c.h+Math.PI;o.rotation.x=-sg;o.updateMatrix();this.dHL.setMatrixAt(i,gunduz()?this.ze:o.matrix);
    // teker: yakındaki araçta ayrıntılı, uzakta sade
