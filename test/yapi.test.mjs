@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
+import {paketle} from '../uretim/paket.mjs';
 import {execFileSync} from 'node:child_process';
 
 const KOK=new URL('../',import.meta.url),oku=(f,k)=>fs.readFileSync(new URL(f,KOK),k),var_=f=>fs.existsSync(new URL(f,KOK));
@@ -26,7 +27,7 @@ test('oyun dosyalarının özeti koda gömülü, sıkıştırılmış kopyalar a
   const tv=oku('dist/tv.js','utf8'),kol=oku('dist/kol.js','utf8');let z=0;
   for(const f of fs.readdirSync(new URL('dist/v/',KOK),{recursive:true}).map(x=>x.replaceAll('\\','/'))){
     const y='dist/v/'+f;if(fs.statSync(new URL(y,KOK)).isDirectory())continue;
-    if(f.endsWith('.binz')){z++;assert.ok(gunzipSync(oku(y)).equals(oku(y.slice(0,-1))),f);continue}
+    if(f.endsWith('.binz')){z++;const a=oku(y.slice(0,-1));assert.ok(gunzipSync(oku(y)).equals(/\/h\/p\d/.test(y)?paketle(a):a),f);continue}
     const h=ozet(oku(y));assert.ok(tv.includes(h)&&kol.includes(h),f+' özeti kodda yok');
   }
   assert.ok(z>0);
