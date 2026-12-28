@@ -35,7 +35,8 @@ async function sayfa(yol,o,once,ag){
 }
 const TEL={viewport:{width:844,height:390},isMobile:true,hasTouch:true};
 let kotu=0;
-const dene=async(ad,f)=>{try{await f();console.log('✓ '+ad)}catch(e){kotu++;console.log('✗ '+ad+'\n  '+(e.stack||e))}};
+// SADECE=lobide node test/tarayici.mjs: yalnız adında bu geçen denemeler
+const dene=async(ad,f)=>{if(process.env.SADECE&&!ad.includes(process.env.SADECE))return;try{await f();console.log('✓ '+ad)}catch(e){kotu++;console.log('✗ '+ad+'\n  '+(e.stack||e))}};
 const egimHazir=()=>{
   DeviceMotionEvent.requestPermission=async()=>'granted';
   window.DN=0;const a=window.addEventListener,k=window.removeEventListener,L=new Set();
@@ -60,11 +61,12 @@ await dene('telefonda tek başına yarış başlar ve ilerler, eksik dosya ve ha
 await dene('telefonda her boyda, dik ve yatay: hiçbir şey taşmaz, tuşlar birbirini kapatmaz, yarış dik de oynanır',async()=>{
   for(const [w,h] of [[320,568],[390,664],[430,932],[640,300],[667,331],[844,340]]){
     const {c,p,hata}=await sayfa('kol.html?'+ARACI,{...TEL,viewport:{width:w,height:h}}),boy=w+'x'+h;
-    const tasma=async n=>assert.deepEqual(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('#pistler,#oyun')).slice(-3).map(e=>e.id||e.className||e.textContent.slice(0,20))),[],boy+' '+n+' yana taşıyor');
+    const tasma=async n=>assert.deepEqual(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('#oyun')).slice(-3).map(e=>e.id||e.className||e.textContent.slice(0,20))),[],boy+' '+n+' yana taşıyor');
     await tasma('giriş');await p.fill('#ad','Uzun İsimli');await p.tap('#kur');await p.waitForSelector('#go',{state:'visible'});
     for(const n of ['garaj','davet','yaris']){await p.tap(`[data-sek=${n}]`);await tasma(n)}
-    // başlat düğmesi hiçbir ayarın üstünü örtmez: en alttaki ayara kaydırınca dokunulabilir
-    assert.ok(await p.evaluate(()=>{const e=document.querySelector('[data-k="tur,1"]');e.scrollIntoView({block:'end'});scrollBy(0,200);const r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e===q}),boy+' tur ayarına dokunulamıyor');
+    // yarış ayarları kapalı gelir, tek dokunuşla açılır. Başlat düğmesi hiçbir ayarın ve haritanın üstünü örtmez
+    assert.equal(await p.isVisible('#ayr'),false);await p.tap('#oz');await tasma('ayarlar');
+    for(const s of ['[data-k="tur,1"]','#pistler button:last-child'])assert.ok(await p.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'end'});scrollBy(0,200);const r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e===q||e.contains(q)},s),boy+' '+s+' dokunulamıyor');
     if(w===390||w===667){
       await p.waitForFunction(()=>K.oda.ben.hz!==undefined,0,{timeout:90000});await p.tap('#go');
       await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});

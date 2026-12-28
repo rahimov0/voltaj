@@ -221,21 +221,23 @@ def kavak():
             y=.9-i/74*.87;w=(.12+.035*math.sin(i*1.9))*math.sin(min(1,(1-i/74)*1.5+.06)*1.57)**.8
             for k in range(95):u=rn.uniform(-1,1);px=.5+u*w;py=y+rn.uniform(-.025,.025);b=rn.uniform(.006,.012);t=rn.uniform(.66,1.2)*(1.14-.24*u)*(.8+.35*i/74);c=tuple(int(min(255,q*t)) for q in(92,122,54));g.ellipse(((px-b)*N,(py-b*1.3)*N,(px+b)*N,(py+b*1.3)*N),fill=c+(255,))
     return yaprakli(512,ciz)
-# levha atlası: 2 sütun, 4 satır; her göz 512 x 256
+# levha atlası: 2 sütun, 8 satır; her göz 512 x 256
 def levhalar():
-    im=Image.new('RGB',(1024,1024),(16,88,58));g=ImageDraw.Draw(im);b=(245,248,252)
+    im=Image.new('RGB',(1024,2048),(16,88,58));g=ImageDraw.Draw(im);b=(245,248,252)
     def kutu(i,z,c=b):x,y=i%2*512,i//2*256;g.rectangle((x,y,x+511,y+255),fill=z);g.rectangle((x+9,y+9,x+502,y+246),outline=c,width=6);return x,y
     def yaz(x,y,q,s,f,m=460):
         while g.textlength(q,font=F(s))>m:s-=2
         g.text((x,y),q,font=F(s),fill=f,anchor='mm')
-    ma=(16,74,150);x,y=kutu(0,ma);yaz(x+256,y+90,'DAŞALTI',88,b);yaz(x+256,y+176,'ŞUŞA  7 km',58,b)
+    ma=(16,74,150);x,y=kutu(0,ma);yaz(x+256,y+90,'DAŞALTI',88,b);yaz(x+256,y+176,'KƏNDİ',58,b)
     x,y=kutu(1,(112,70,36));yaz(x+256,y+88,'CIDIR DÜZÜ',84,b);yaz(x+256,y+174,'1300 m',62,(255,214,110))
     x,y=kutu(2,(238,190,30),(22,22,24));yaz(x+256,y+88,'KƏSKİN',78,(22,22,24));yaz(x+256,y+172,'DÖNGƏLƏR',74,(22,22,24))
     x,y=kutu(3,(238,190,30),(22,22,24));yaz(x+256,y+88,'DİQQƏT',78,(22,22,24));yaz(x+256,y+172,'UÇURUM',84,(22,22,24))
     x,y=kutu(4,ma);yaz(x+256,y+128,'ŞUŞA',150,b)
     x,y=kutu(5,(112,70,36));yaz(x+256,y+88,'GÖVHƏR AĞA',70,b);yaz(x+256,y+172,'MƏSCİDİ',70,b)
     x,y=kutu(6,(150,24,30));yaz(x+256,y+90,'DAŞ',84,b);yaz(x+256,y+176,'DÜŞƏ BİLƏR',66,b)
-    x,y=kutu(7,(14,16,20));yaz(x+256,y+128,'VOLTAJ',128,(120,222,255));return im
+    x,y=kutu(7,(112,70,36));yaz(x+256,y+88,'GƏNCƏ QAPISI',84,b);yaz(x+256,y+174,'ŞUŞA QALASI 1751',56,(255,214,110))
+    for i,(p,q) in enumerate((('SAATLI','MƏSCİDİ'),('VAQİF','TÜRBƏSİ'),('KARVANSARAY','XVIII ƏSR'),('XARIBÜLBÜL','CIDIR DÜZÜ'),('TOPXANA','MEŞƏSİ'),('BÜLBÜLÜN','EV-MUZEYİ'),('AŞAĞI GÖVHƏR AĞA','MƏSCİDİ'),('XAN SARAYI','PƏNAHƏLİ XAN')),8):x,y=kutu(i,(112,70,36));yaz(x+256,y+88,p,78,b);yaz(x+256,y+172,q,62,(255,214,110))
+    return im
 if __name__=='__main__':
     import importlib.util as iu;CD=iu.module_from_spec(sp:=iu.spec_from_file_location('ciftdoku',os.path.join(os.path.dirname(os.path.realpath(__file__)),'..','ciftlik','doku.py')));sp.loader.exec_module(CD)
     L=[kayalik(),yamac(),orman(),cayir(),yol(),sokak(),iz(CD),sur(),cephe(0),cephe(1),cephe(2),cephe(3),minare().crop((0,0,512,512)),camitas(),kiremit(),levhalar()]

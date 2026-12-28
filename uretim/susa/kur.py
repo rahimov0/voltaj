@@ -16,7 +16,8 @@ D=yukle('susadoku','doku.py');CD=yukle('ciftdoku','..','ciftlik','doku.py')
 from cizer import ekle,dort,kutu,cubuk,donel,kure,Yer,GN,QI,isik
 KOK=os.path.join(BU,'..','..','');H0=json.load(open('/tmp/susa.json'));random.seed(28);rng=np.random.default_rng(28);rr=random.uniform
 sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
-KENT=(5860,8400);DOSEME=(6990,8060)# yolun metresi: şehrin içi, taş döşeli eski mahalle
+# yolun metresi: Gəncə qapısından Cıdır düzüne kadar şehir, düzlükten sonra şehrin batısı; taş döşeli eski mahalle. OTLAK düzlükteki toprak iz
+KENTLER=((104,1860),(3420,5000));DOSEME=(104,1500);OTLAK=KIR;kentmi=lambda s,p=0:any(a-p<s<b+p for a,b in KENTLER);otmu=lambda s,p=0:OTLAK[0]-p<s<OTLAK[1]+p
 
 # ——— yol: açık bir çizgi. s=-ON başlangıcın gerisi, BITIS yarışın bittiği yer. Oyunun kapalı hattındaki dönüş parçası burada yok
 DS=H0['DS'];NT=H0['N'];BITIS=H0['bitis'];ON=264;SON=BITIS+300;sec=np.arange(-ON//2,SON//2+1)%NT;al=lambda k:np.array(H0[k])[sec]
@@ -57,7 +58,7 @@ XX,ZZ=np.meshgrid(x0+np.arange(nx+1)*GZ,z0+np.arange(nz+1)*GZ);YG=yukseklik(XX,Z
 def yer(x,z):
     fx=(np.asarray(x,float)-x0)/GZ;fz=(np.asarray(z,float)-z0)/GZ;i=np.clip(fx.astype(int),0,nx-1);j=np.clip(fz.astype(int),0,nz-1);u=np.clip(fx-i,0,1);w=np.clip(fz-j,0,1);return(YG[j,i]*(1-u)+YG[j,i+1]*u)*(1-w)+(YG[j+1,i]*(1-u)+YG[j+1,i+1]*u)*w
 
-kentte=lambda i:(SS[i]>KENT[0])&(SS[i]<KENT[1])
+kentte=lambda i:np.any([(SS[i]>a)&(SS[i]<b) for a,b in KENTLER],0)
 def zem(x,z):
     e,i=kenar(x,z);q=yan(x,z,i);w=ucw(i,q);k=sm(0,9.5,e);k=k*(1-w)+sm(1,8,e)*w;return (Y[i]-ucd(i,q)*np.maximum(0,e-1)*w)*(1-k)+yer(x,z)*k-.04+np.where(kentte(i),.16,0)*sm(.02,.12,e)*(1-w)
 print('ızgara',nx,nz,'boy',SON+ON)
@@ -186,18 +187,19 @@ for b in Bn:
 EVA=cKDTree(EVLER);evden=lambda x,z:EVA.query(np.c_[np.ravel(x),np.ravel(z)])[0].reshape(np.shape(x));print('yapı',say)
 
 # ——— kale duvarları ve Gəncə qapısı: yerleri haritadan
-def surduvar(q,h=6.2,k=1.5):
+GENCE=(-144.,-877.);ACIK=[(-128.,-893.,26.),(-112.,-912.,24.),(-160.,-962.,20.)]# kapının ve ŞUŞA yazısının önünü ağaç kapatmaz
+def surduvar(q,h=6.6,k=1.5):
     son=None
     for a,b in zip(q,q[1:]):
         l=float(np.hypot(*(b-a)));n=max(1,int(l/9));t=(b-a)/max(l,.1);nn=np.array([-t[1],t[0]])
         for i in range(n):
             u,v=a+(b-a)*i/n,a+(b-a)*(i+1)/n;m=(u+v)/2
-            if float(kenar(*m)[0])<4:continue
+            if float(kenar(*m)[0])<4 or math.dist(m,GENCE)<8:continue
             y0,y1=[float(yer(*w)) if float(kenar(*w)[0])<300 else float(engin(*w)) for w in(u,v)];s=sy(*m);L=l/n
             for o in(-k/2,k/2):A,B_=u+nn*o,v+nn*o;N_=np.array([nn[0],0,nn[1]])*np.sign(o);dort('sur',s,(A[0],y0-2,A[1]),(B_[0],y1-2,B_[1]),(B_[0],y1+h,B_[1]),(A[0],y0+h,A[1]),[(0,0),(L/6,0),(L/6,(h+2)/6),(0,(h+2)/6)],(1.,1.,1.),N_)
             A,B_=u-nn*k/2,v-nn*k/2;E,F_=u+nn*k/2,v+nn*k/2;dort('sur',s,(A[0],y0+h,A[1]),(B_[0],y1+h,B_[1]),(F_[0],y1+h,F_[1]),(E[0],y0+h,E[1]),[(0,0),(L/6,0),(L/6,.2),(0,.2)],(1.04,1.03,1.),(0,1,0))
             for j in range(int(L/2.2)):w=(j+.5)/max(1,int(L/2.2));p=u+(v-u)*w+nn*k*.32;kutu(Yer(p[0],y0+(y1-y0)*w+h,p[1],math.atan2(t[0],t[1])),s,'sur',-.35,.35,0,.95,-.6,.6,(1.,1.,1.),6)
-            if son is None or math.dist(son,u)>34:burc(u[0],u[1],h+1.4);son=u
+            if (son is None or math.dist(son,u)>34) and math.dist(u,GENCE)>17 and float(kenar(*u)[0])>5.8:burc(u[0],u[1],h+1.4);son=u
 def burc(x,z,h,r=3.4):
     y=float(yer(x,z)) if float(kenar(x,z)[0])<300 else float(engin(x,z));T=Yer(x,y,z,0);s=sy(x,z);donel(T,s,'sur',[-3,h-.3,h,h+.9,h+.9],[r*1.12,r,r*1.07,r*1.07,.1],[(1.,1.,1.)]*4,n=16,uk=4,m=6);DOLU.append((x,z,r+1))
 INF=json.load(open('infrastructure.json'))
@@ -206,16 +208,48 @@ for a in INF:
         q=noktalar(a['g']);e,_=kenar(q[:,0],q[:,1])
         if e.min()<900:surduvar(q)
 def gence(x,z,ac):
-    """Gəncə qapısı: siyah beyaz satranç taşlı kemer, iki yanında yuvarlak burç"""
-    y=float(engin(x,z));T=Yer(x,y,z,ac);s=sy(x,z);n=10
-    for q in(-1,1):donel(Yer(*T(q*7.5,0,0)),s,'sur',[-3,9,9.4,10.4,10.4],[4.2,3.8,4.1,4.1,.1],[(1.02,1.,.97)]*4,n=18,uk=4,m=6)
-    for zz,nn in((1.6,1),(-1.6,-1)):
-        for i in range(12):
-            for j in range(12):
-                X,H=-3.9+i*.65,j*.75;ic=abs(X+.33)<2 and H+.37<3.2+math.sqrt(max(0,4-(X+.33)**2))
-                if not ic:c=(.98,.95,.88) if (i+j)%2 else(.26,.25,.26);dort('duz',s,T(X,H,zz),T(X+.65,H,zz),T(X+.65,H+.75,zz),T(X,H+.75,zz),u4,c,T.yon(0,0,nn))
-    kutu(T,s,'sur',-4,4,9,9.9,-1.7,1.7,(1.,1.,1.),6)
-gence(-144.,-877.,math.pi)
+    """Gəncə qapısı: kemerin çevresi satranç ve köknar düzeninde ak ve kara taş, üstünde kör pencereler, yanında üç kademeli burç (tarif: Shusha fortress maddesi)"""
+    y=min(float(engin(x+a,z+b)) for a,b in((0,0),(3,-3),(-3,3)));T=Yer(x,y,z,ac);s=sy(x,z);c1=(1.02,1.,.97);AK=(1.0,.97,.90);KARA=(.24,.23,.24);EN=6.6;H=11.6;r0=2.1;d0=3.1;D0=2.4;TAS=(.98,.94,.86)
+    def ic(X,Y,p=0.):return abs(X)<r0+p and Y<d0+math.sqrt(max(0,(r0+p)**2-X*X))
+    kutu(T,s,'sur',-EN,-r0,-4,d0,-D0,D0,c1,6);kutu(T,s,'sur',r0,EN,-4,d0,-D0,D0,c1,6);n=12;K_=[(math.cos(math.pi*i/n)*r0,d0+math.sin(math.pi*i/n)*r0) for i in range(n+1)]
+    for q in(-1,1):# kemerin üstü: önde ve arkada yüz, içeride tonoz
+        N_=T.yon(0,0,q)
+        for (a,b),(c,d) in zip(K_,K_[1:]):dort('sur',s,T(a,b,q*D0),T(c,d,q*D0),T(c,H,q*D0),T(a,H,q*D0),[(a/6,b/6),(c/6,d/6),(c/6,H/6),(a/6,H/6)],c1,N_)
+        for w in(-1,1):dort('sur',s,T(w*r0,d0,q*D0),T(w*EN,d0,q*D0),T(w*EN,H,q*D0),T(w*r0,H,q*D0),[(w*r0/6,d0/6),(w*EN/6,d0/6),(w*EN/6,H/6),(w*r0/6,H/6)],c1,N_);dort('sur',s,T(w*EN,d0,-D0),T(w*EN,d0,D0),T(w*EN,H,D0),T(w*EN,H,-D0),[(0,0),(.8,0),(.8,1.4),(0,1.4)],c1,T.yon(w,0,0))
+        u=q*(D0+.05)
+        # satranç: kemerin iki yanı ve üstü
+        b=.575
+        for i in range(16):
+            for j in range(15):
+                X,Y=-4.6+i*b,j*b
+                if ic(X+b/2,Y+b/2,.72):continue
+                dort('duz',s,T(X,Y,u),T(X+b,Y,u),T(X+b,Y+b,u),T(X,Y+b,u),u4,np.array(AK if (i+j)%2 else KARA)*rr(.93,1.06),N_)
+        # kemer taşları: bir ak bir kara
+        m=17;R1=r0+.78;u2=q*(D0+.10)
+        for i in range(m):
+            a,b_=math.pi*i/m,math.pi*(i+1)/m;f=lambda t,R:T(math.cos(t)*R,d0+math.sin(t)*R,u2);dort('duz',s,f(a,r0),f(a,R1),f(b_,R1),f(b_,r0),u4,AK if i%2 else KARA,N_)
+        for w in(-1,1):
+            for k in range(5):dort('duz',s,T(w*r0,k*.62,u2),T(w*R1,k*.62,u2),T(w*R1,k*.62+.62,u2),T(w*r0,k*.62+.62,u2),u4,AK if k%2 else KARA,N_)
+        # köknar kuşağı: ters V dizisi
+        for i in range(16):
+            X=-4.6+i*.575
+            for k in range(3):
+                Y=8.72+k*.32;e=.2875;dort('duz',s,T(X,Y,u),T(X+e,Y+.28,u),T(X+e,Y+.60,u),T(X,Y+.32,u),u4,AK if k%2 else KARA,N_);dort('duz',s,T(X+e,Y+.28,u),T(X+2*e,Y,u),T(X+2*e,Y+.32,u),T(X+e,Y+.60,u),u4,AK if k%2 else KARA,N_)
+        kutu(T,s,'camitas',-4.9,4.9,8.55,8.75,min(q*D0,q*(D0+.2)),max(q*D0,q*(D0+.2)),TAS,7);[kutu(T,s,'camitas',w*4.75-.16,w*4.75+.16,-.5,10.2,min(q*D0,q*(D0+.18)),max(q*D0,q*(D0+.18)),TAS,7) for w in(-1,1)]
+        for X in(-3.1,0,3.1):# kör pencereler
+            dort('duz',s,T(X-.42,9.95,u2),T(X+.42,9.95,u2),T(X+.42,10.75,u2),T(X-.42,10.75,u2),u4,(.20,.19,.19),N_)
+            for i in range(5):
+                a,b_=math.pi*i/5,math.pi*(i+1)/5;dort('duz',s,T(X,10.75,u2),T(X+math.cos(a)*.42,10.75+math.sin(a)*.42,u2),T(X+math.cos(b_)*.42,10.75+math.sin(b_)*.42,u2),T(X,10.75,u2),u4,(.20,.19,.19),N_)
+    for (a,b),(c,d) in zip(K_,K_[1:]):dort('sur',s,T(a,b,-D0),T(a,b,D0),T(c,d,D0),T(c,d,-D0),[(0,0),(.8,0),(.8,.1),(0,.1)],(.60,.58,.55),T.yon(-(a+c)/2,-((b+d)/2-d0),0))
+    dort('sur',s,T(-EN,H,-D0),T(EN,H,-D0),T(EN,H,D0),T(-EN,H,D0),[(0,0),(2,0),(2,.8),(0,.8)],c1,(0,1,0))
+    for i in range(6):kutu(T,s,'sur',-6.3+i*2.3,-5.2+i*2.3,H,H+1.,D0-.75,D0,c1,6)
+    dort('sokak',s,T(-r0,.12,-D0-3),T(r0,.12,-D0-3),T(r0,.12,D0+3),T(-r0,.12,D0+3),[(0,0),(.4,0),(.4,.8),(0,.8)],(1.,1.,1.),(0,1,0))
+    # üç kademeli burç ve sade burç
+    M=Yer(*T(-11.,0,.6),ac);donel(M,s,'sur',[-5,5.2,5.5,5.9,5.9,10.4,10.7,11.1,11.1,14.6,15.,15.8,15.8],[5.3,4.9,5.1,5.1,4.6,4.4,4.6,4.6,4.1,3.9,4.2,4.2,.1],[c1]*12,n=20,uk=5,m=6)
+    for h_,R in((3.2,4.96),(8.,4.53),(12.6,4.03)):
+        for a in np.arange(.2,2.95,.55):n_=T.yon(math.cos(a),0,math.sin(a));o=M(math.cos(a)*(R+.03),h_,math.sin(a)*(R+.03));t=T.yon(-math.sin(a),0,math.cos(a))*.16;dort('duz',s,o-t,o+t,o+t+[0,1.1,0],o-t+[0,1.1,0],u4,(.15,.14,.14),n_,cift=1)
+    M=Yer(*T(10.4,0,.4),ac);donel(M,s,'sur',[-5,7.6,8.,8.8,8.8],[4.6,4.1,4.4,4.4,.1],[c1]*4,n=18,uk=5,m=6);DOLU.extend([(x,z,8.),(*T(-11,0,0)[[0,2]],6.),(*T(10.4,0,0)[[0,2]],5.5)])
+gence(*GENCE,2.38)
 # ——— Vaqif türbesi, bayrak direği, çan kulesi yüksekliğindeki yapılar, telefon kulesi
 def vaqif(x,z):
     y=float(zem(x,z));T=Yer(x,y,z,.5);s=sy(x,z);w=(1.12,1.10,1.05);kutu(T,s,'camitas',-7,7,-2,.8,-7,7,w,7);kutu(T,s,'camitas',-4.4,4.4,.8,17,-4.4,4.4,w,7)
@@ -358,15 +392,17 @@ def fener(s,q,e=1.15):# eski şehir feneri
     if not bos(x,z,.1):return
     y=float(zem(x,z));T=Yer(x,y,z,a);k=s+ON;d=(.10,.11,.12);donel(T,k,'duz',[-.2,.35,.5,3.7],[.17,.15,.07,.05],[d]*3,n=8);cubuk('duz',k,T(0,3.6,0),T(-q*.75,3.8,0),.035,d);L_=T(-q*.75,0,0);M=Yer(L_[0],y,L_[2],a);donel(M,k,'duz',[3.15,3.2,3.65,3.7,3.95],[.10,.13,.2,.26,.02],[d,(1.25,1.18,.92),d,d],n=8);DOLU.append((x,z,.3))
 # ——— şehir: kaldırımda fener, park etmiş araç, insan, bahçe duvarı
-for i,s in enumerate(np.arange(KENT[0]+10,KENT[1]-20,27.)):fener(float(s),1 if i%2 else -1)
-for q in(-1,1):
-    s=KENT[0]+30.
-    while s<KENT[1]-40:
-        x,z,a=yanda(s,q,2.2)
-        if rr(0,1)<.34 and bos(x,z,2.4) and abs(kv(s))<1/50:araba(x,z,a+(0 if q>0 else math.pi)+rr(-.03,.03));s+=rr(6,9)
-        s+=rr(5,12)
+for a_,b_ in KENTLER:
+    for i,s in enumerate(np.arange(a_+10,b_-20,27.)):fener(float(s),1 if i%2 else -1)
+for a_,b_ in KENTLER:
+    for q in(-1,1):
+        s=a_+30.
+        while s<b_-40:
+            x,z,a=yanda(s,q,2.2)
+            if rr(0,1)<.34 and bos(x,z,2.4) and abs(kv(s))<1/50:araba(x,z,a+(0 if q>0 else math.pi)+rr(-.03,.03));s+=rr(6,9)
+            s+=rr(5,12)
 n=0
-for s in np.arange(KENT[0],KENT[1],2.6):
+for s in np.concatenate([np.arange(a,b,2.6) for a,b in KENTLER]):
     for q in(-1,1):
         if rr(0,1)<(.34 if DOSEME[0]<s<DOSEME[1] else .16):
             x,z,h=yanda(float(s),q,rr(1.,2.6))
@@ -379,23 +415,24 @@ def duvarcik(s0,s1,q,e,h,tex='sur',c=(1.,1.,1.)):
         for X,Q,nn in((x,z,n_),(xb,zb,-n_)):dort(tex,k,p(X,Q,i,-.6),p(X,Q,i+1,-.6),p(X,Q,i+1,h),p(X,Q,i,h),[(u[i],0),(u[i+1],0),(u[i+1],(h+.6)/6),(u[i],(h+.6)/6)],np.array(c),nn)
         dort('camitas',k,p(x,z,i,h),p(x,z,i+1,h),p(xb,zb,i+1,h),p(xb,zb,i,h),[(u[i],0),(u[i+1],0),(u[i+1],.1),(u[i],.1)],np.array(c)*1.05,(0,1,0))
 YANYOLN=np.concatenate([noktalar(s_['g']) for s_ in json.load(open('segment.json')) if s_['subtype']=='road' and s_['class'] in YANGEN]);YA=cKDTree(YANYOLN)
-for q in(-1,1):# evlerin arasını kapatan taş bahçe duvarı; yan sokak ağızları açık kalır
-    S=np.arange(KENT[0]+4,KENT[1]-120,4.);dl=[]
-    for s in S:
-        x,z,_=yanda(float(s)+2,q,3.4);dl.append(bos(x,z,.4) and abs(kv(s))<1/16)
-    i=0
-    while i<len(S):
-        if not dl[i]:i+=1;continue
-        j=i
-        while j+1<len(S) and dl[j+1] and j-i<7:j+=1
-        x,z,_=yanda(float(S[i]+S[j])/2+2,q,6.)
-        if YA.query((x,z))[0]>5.5 or rr(0,1)<.3:duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.2,2.1),c=np.array((1.,1.,1.))*rr(.9,1.05))
-        i=j+1
+for a_,b_ in KENTLER:
+    for q in(-1,1):# evlerin arasını kapatan taş bahçe duvarı; yan sokak ağızları açık kalır
+        S=np.arange(a_+(4 if a_>999 else 40),b_-40,4.);dl=[]
+        for s in S:
+            x,z,_=yanda(float(s)+2,q,3.4);dl.append(bos(x,z,.4) and abs(kv(s))<1/16)
+        i=0
+        while i<len(S):
+            if not dl[i]:i+=1;continue
+            j=i
+            while j+1<len(S) and dl[j+1] and j-i<7:j+=1
+            x,z,_=yanda(float(S[i]+S[j])/2+2,q,6.)
+            if YA.query((x,z))[0]>5.5 or rr(0,1)<.3:duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.2,2.1),c=np.array((1.,1.,1.))*rr(.9,1.05))
+            i=j+1
 # ——— köy çiti, yol kenarı taş duvar: Daşaltı
-for s0,s1,q in((1780,1850,-1),(1870,1960,1),(2010,2050,-1),(2230,2320,1),(2260,2330,-1)):duvarcik(s0,s1,q,2.6,1.05)
+for s0,s1,q in((8680,8750,1),(8570,8660,-1),(8480,8520,1),(8210,8300,-1),(8200,8270,1)):duvarcik(s0,s1,q,2.6,1.05)
 # ——— ŞUŞA yazısı: şehrin girişinde taş kaide üstünde beyaz harfler
 def yazi_susa(s,q,e):
-    x,z,a=yanda(s,q,e);T=Yer(x,0,z,a+math.pi+q*.42);T.o[1]=max(float(zem(*T(o,0,0)[[0,2]])) for o in np.linspace(-9,9,7));k=s+ON;kutu(T,k,'sur',-9,9,-6,1.1,-.6,.6,(1.,1.,1.),6)
+    x,z,a=yanda(s,q,e);v=at(s-42.);T=Yer(x,0,z,math.atan2(float(v[0])-x,float(v[2])-z));T.o[1]=max(float(zem(*T(o,0,0)[[0,2]])) for o in np.linspace(-9,9,7));k=s+ON;kutu(T,k,'sur',-9,9,-6,1.1,-.6,.6,(1.,1.,1.),6)
     H={'S':[(0,0,1,.18),(0,.41,1,.18),(0,.82,1,.18),(0,.41,.24,.59),(.76,0,.24,.59)],'U':[(0,0,.24,1),(.76,0,.24,1),(0,0,1,.18)],'A':[(0,0,.24,.86),(.76,0,.24,.86),(.12,.82,.76,.18),(0,.36,1,.17)]}
     for i,h in enumerate('SUSA'):
         x0=6.9-i*4.1
@@ -403,22 +440,27 @@ def yazi_susa(s,q,e):
         if h=='S':
             for a_,b_,w,hh in[(.40,1.72,.22,.6),(.40,1.72,.42,.22),(.62,1.42,.20,.52),(.30,1.30,.52,.2)]:kutu(T,k,'duz',x0-(a_+w)*2.9,x0-a_*2.9,b_,b_+hh,-.35,.5,(1.12,1.12,1.10),9)
     DOLU.append((x,z,9.5))
-# ——— bitiş: Cıdır düzünde atlar, çadırlar, seyirciler
-for s,q,e,b,o in[(8620,1,14,0,1),(8650,1,24,0,0),(8700,1,12,1,0),(8706,1,16,1,0),(8780,1,20,0,1),(8860,1,13,0,1),(8905,1,22,0,0),(8960,1,15,0,1),(9030,1,12,1,0),(9036,1,15.5,1,0),(9110,1,18,0,1),(9170,1,26,0,0),(9230,1,15,0,1),(9350,1,13,1,0),(9356,1,16.5,1,0),(9364,1,13.5,1,0),(9500,1,11,1,0),(9520,1,14,1,0)]:
+# ——— Cıdır düzü: otlakta Qarabağ atları, atlılar, çadırlar
+for s,q,e,b,o in[(2010,1,16,0,1),(2060,1,26,0,0),(2120,1,12,1,0),(2126,1,16,1,0),(2210,1,20,0,1),(2290,1,13,0,1),(2335,1,22,0,0),(2400,1,15,0,1),(2470,1,12,1,0),(2476,1,15.5,1,0),(2560,1,18,0,1),(2620,1,26,0,0),(2690,1,15,0,1),(2800,1,13,1,0),(2806,1,16.5,1,0),(2814,1,13.5,1,0),(2930,1,24,0,1),(3010,1,14,0,0),(3110,1,19,0,1),(3220,1,15,0,1)]:
     x,z,a=yanda(float(s),q,e)
     if float(kenar(x,z)[0])>6 and bos(x,z,2):at_(x,z,a+(rr(-.25,.25) if b else rr(0,6.28)),b,o)
-for i,s in enumerate(np.arange(BITIS-96,BITIS+76,9.5)):
+for s in np.arange(2700,2790,9.5):
     x,z,a=yanda(float(s),1,7.5);bos(x,z,2) and cadir(x,z,a)
+# çövkən: Qarabağ atlarıyla oynanan at oyunu, düzlüğün ortasında iki takım
+for s,e in((2560,30),(2568,36),(2577,27),(2586,40),(2592,31),(2601,37),(2611,28),(2618,43)):
+    x,z,a=yanda(float(s),1,float(e));bos(x,z,2) and at_(x,z,a+rr(0,6.28),1,0)
+for s in(2150,2163,2171,2390,2399,2412,2880,2893,3050,3061,3074):
+    x,z,a=yanda(float(s),1,rr(17,40));bos(x,z,2) and at_(x,z,rr(0,6.28),0,rr(0,1)<.6)
 def bayrak(s,q,e,c=None):
     x,z,a=yanda(s,q,e);y=float(zem(x,z));T=Yer(x,y,z,a);k=s+ON;cubuk('duz',k,T(0,-.6,0),T(0,5.2,0),.05,CELIK)
     for i in range(3):p=[T(.05*q+math.sin(j*1.3)*.08,h_,-j*.62) for j,h_ in((i,3.9),(i+1,3.9),(i+1,5.1),(i,5.1))];dort('bayrak' if c is None else 'duz',k,*p,[(i/3,0),((i+1)/3,0),((i+1)/3,1),(i/3,1)] if c is None else u4,np.array(c or (1,1,1))*(1+.12*math.sin(i*1.3)),T.yon(1,0,0),cift=1)
-for a,b in((8,96),(BITIS-150,BITIS+90)):
+for a,b in((8,88),(2690,2800),(BITIS-150,BITIS+90)):
     for i,s in enumerate(np.arange(a,b,11)):
-        for q in(-1,1):(q>0 or a<1000) and bayrak(float(s),q,1.9,None if i%3==0 else GIYSI[(i+(q>0)*3)%5])
-for a,b,q in((6,80,1),(6,60,-1),(BITIS-100,BITIS+60,1),(6440,6500,1),(7020,7060,-1),(7600,7680,1),(8700,8730,1)):
+        for q in(-1,1):(q>0 or not otmu(a)) and bayrak(float(s),q,1.9,None if i%3==0 else GIYSI[(i+(q>0)*3)%5])
+for a,b,q in((6,90,1),(6,86,-1),(BITIS-100,BITIS+60,1),(BITIS-60,BITIS+40,-1),(500,560,1),(770,840,-1),(1150,1210,1),(2690,2800,1),(3560,3610,-1)):
     for s in np.arange(a,b,1.1):
         if rr(0,1)<.66:
-            x,z,h=yanda(float(s),q,rr(2.2,5.0) if s<6000 or s>8400 else rr(1.,2.7))
+            x,z,h=yanda(float(s),q,rr(1.,2.7) if kentmi(s) else rr(2.2,5.0))
             if bos(x,z,.45):insan(x,float(zem(x,z)),z,h+(1.57 if q>0 else -1.57)+rr(-.4,.4))
 
 def kapi(s,v0,v1,renk):
@@ -428,26 +470,26 @@ def kapi(s,v0,v1,renk):
         for o in(-.5,.5):cubuk('duz',k,T(a+o,-1,-.5),T(a+o,9.6,-.5),.09,CELIK);cubuk('duz',k,T(a+o,-1,.5),T(a+o,9.6,.5),.09,CELIK)
         for i in range(8):cubuk('duz',k,T(a-.5,i*1.2,-.5 if i%2 else .5),T(a+.5,i*1.2+1.2,-.5 if i%2 else .5),.05,CELIK)
     kutu(T,k,'duz',-w-2.2,w+2.2,6.9,9.5,-.35,.35,renk,9,alt=True)
-    for q in(-1,1):dort('levha',k,T(q*2.3*2,7.05,q*.4),T(-q*2.3*2,7.05,q*.4),T(-q*2.3*2,9.35,q*.4),T(q*2.3*2,9.35,q*.4),[(v0,v1),(v0+.49,v1),(v0+.49,v1+.24),(v0,v1+.24)],(1.2,1.2,1.2),T.yon(0,0,q))
+    for q in(-1,1):dort('levha',k,T(q*2.3*2,7.05,q*.4),T(-q*2.3*2,7.05,q*.4),T(-q*2.3*2,9.35,q*.4),T(q*2.3*2,9.35,q*.4),[(v0,v1),(v0+.49,v1),(v0+.49,v1+.1175),(v0,v1+.1175)],(1.2,1.2,1.2),T.yon(0,0,q))
     for j in range(2):
         for i in range(22):a,b=-w+2*w*i/22,-w+2*w*(i+1)/22;dort('duz',k,T(a,.035,j-1),T(b,.035,j-1),T(b,.035,j),T(a,.035,j),u4,(.78,.8,.84) if (i+j)%2 else(.16,.17,.2),(0,1,0),dek=1)
-kapi(0,.005,.755,(.08,.36,.44));kapi(BITIS,.505,.755,(.62,.09,.11))
+kapi(0,.505,.5025,(.40,.24,.12));kapi(BITIS,.005,.8775,(.08,.36,.44))
 
-yazi_susa(5316.,1,11.)
+yazi_susa(40.,1,12.)
 def levha(s,q,i,e=3.1,w=3.4):
-    x,z,a=yanda(s,q,e);y=float(zem(x,z));T=Yer(x,y,z,a+q*.12);k=s+ON;u,v=i%2*.5,1-(i//2+1)*.25
+    x,z,a=yanda(s,q,e);y=float(zem(x,z));T=Yer(x,y,z,a+q*.12);k=s+ON;u,v=i%2*.5,1-(i//2+1)*.125
     for o in(-w*.33,w*.33):cubuk('duz',k,T(o,-.6,.06),T(o,2.9,.06),.06,CELIK)
-    p=[T(w/2,1.5,0),T(-w/2,1.5,0),T(-w/2,1.5+w/2,0),T(w/2,1.5+w/2,0)];dort('levha',k,*p,[(u+.496,v+.004),(u+.004,v+.004),(u+.004,v+.246),(u+.496,v+.246)],(1.1,1.1,1.1),T.yon(0,0,-1));dort('duz',k,*[r+T.yon(0,0,.03) for r in p],u4,(.4,.42,.45),T.yon(0,0,1));DOLU.append((x,z,1.5))
+    p=[T(w/2,1.5,0),T(-w/2,1.5,0),T(-w/2,1.5+w/2,0),T(w/2,1.5+w/2,0)];dort('levha',k,*p,[(u+.496,v+.002),(u+.004,v+.002),(u+.004,v+.123),(u+.496,v+.123)],(1.1,1.1,1.1),T.yon(0,0,-1));dort('duz',k,*[r+T.yon(0,0,.03) for r in p],u4,(.4,.42,.45),T.yon(0,0,1));DOLU.append((x,z,1.5))
 
-for s,q,i in((60,-1,0),(560,1,2),(1560,1,0),(2720,-1,2),(3340,1,6),(4650,1,3),(5180,1,6),(5840,-1,4),(7540,-1,5),(8500,1,1),(8790,-1,3)):levha(s,q,i)
+for s,q,i in((16,-1,7),(470,1,8),(610,-1,14),(775,1,10),(1240,-1,13),(1370,-1,15),(1705,-1,9),(2050,1,12),(2670,1,11),(1640,1,1),(730,-1,5),(1990,-1,3),(2745,1,1),(5060,1,3),(5250,1,6),(5700,-1,2),(6350,1,6),(7120,1,3),(7780,-1,2),(8380,1,6),(8800,-1,0),(9200,1,0)):levha(s,q,i)
 for s in np.arange(-100,SON-10,9.):# viraj okları
     k=kv(s+6)
-    if abs(k)<.0165 or s>KIR or(KENT[0]<s<KENT[1] and abs(k)<.03):continue
+    if abs(k)<.0165 or otmu(s) or(kentmi(s) and abs(k)<.03):continue
     q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0);y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 # ——— korkuluk: yolun dışı uçurumsa çelik bariyer; yığın orada alçaktır
 KORK={};ucur=lambda s,q:float(yer(*yanda(s,q,20)[:2]))-float(np.interp(s,SS,Y))
 for q in(-1,1):
-    t=np.array([ucur(s,q)<-3.0 and s<KIR and not KENT[0]<s<KENT[1] for s in SS[::4]]);t=(gf(t.astype(float),4)>.42)|(np.array([any(k==q and a-26<s<b+26 and s<KIR for a,b,k,_ in UCR) for s in SS[::4]]));t&=UCG[q][::4]<.02;KORK[q]=np.interp(SS,SS[::4],gf(t.astype(float),1.2));i=0;S4=SS[::4]
+    t=np.array([ucur(s,q)<-3.0 and not otmu(s) and not kentmi(s) for s in SS[::4]]);t=(gf(t.astype(float),4)>.42)|(np.array([any(k==q and a-26<s<b+26 and not otmu(s) for a,b,k,_ in UCR) for s in SS[::4]]));t&=UCG[q][::4]<.02;KORK[q]=np.interp(SS,SS[::4],gf(t.astype(float),1.2));i=0;S4=SS[::4]
     while i<len(S4):
         if not t[i]:i+=1;continue
         j=i
@@ -463,7 +505,7 @@ for q in(-1,1):
 print('korkuluk m',int(sum(KORK[q].sum()*2 for q in KORK)))
 
 # kenar direkleri: beyaz, siyah şeritli, kırmızı kedigözlü
-for s in np.arange(-240,KENT[0],26.):
+for s in np.concatenate([np.arange(-240,96,26.),np.arange(KENTLER[1][1]+6,SON-10,26.)]):
     for q in(-1,1):
         x,z,a=yanda(float(s),q,.75);y=float(zem(x,z));T=Yer(x,y,z,a)
         if not bos(x,z,0) or float(np.interp(s,SS,UCG[q]))>.2 or KORK[q][int((s+ON)/2)]>.3:continue
@@ -471,7 +513,7 @@ for s in np.arange(-240,KENT[0],26.):
 # otlakta yolun kıyısını taş öbekleri belli eder (uçurumda yalnız bu taşlar var)
 def kaya(x,y,z,r,s,**k):
     T=Yer(x,y,z,rr(0,6.28));t=rr(0,9);g=rr(.80,1.12);kure(T,s,'tas0',(0,r*.2,0),(r,r*.8,r*.86),lambda a,b,c:np.array((1.0,.97,.90))*g*(1+.20*math.sin(a*5+t)+.15*math.sin(c*7+t*2))*(1.05+.30*max(0,b)),7,5,**k)
-for s in np.arange(KIR+20,SON-10,13.):
+for s in np.arange(OTLAK[0]+20,OTLAK[1]-10,13.):
     for q in(-1,1):
         x,z,_a=yanda(float(s),q,rr(.5,.8));kaya(x,float(zem(x,z))-.1,z,rr(.22,.42),s+ON,kucuk=1)
 # ——— orman, çalı, kaya
@@ -483,24 +525,24 @@ def ormanlik(x,z):
     x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));m=nz2(x/210+3,z/210)*.62+nz2(x/62,z/62+5)*.38;k=dm(x,z);t=np.clip(egim(x,z,20.)*1.1,0,.62);v=m+t*.55-np.clip((k-60)/500,-.12,.3)+.16*sm(900,1300,x);v=v-1.2*shapely.contains_xy(DUZ,x,z)-np.clip(1.1-evden(x,z)/70,0,1);return sm(.46,.60,v)
 AGT=[('agac',(1.,1.,1.)),('agac',(1.12,1.04,.84)),('agac3',(1.,1.,1.)),('agac3',(.90,.96,.92)),('agac2',(1.,1.,1.)),('agac2',(.94,1.,.90))]
 def dik(x,z,h,ara=3.0,tex=None,en=None,**k):
-    if float(kenar(x,z)[0])<(3.2 if h<5 else 4.6) or ucda(x,z,15) or not bos(x,z,2) or any(abs(x-a)<ara and abs(z-b)<ara for a,b in AG[-400:]):return
+    if any(math.hypot(x-a,z-b)<c for a,b,c in ACIK) or float(kenar(x,z)[0])<(3.2 if h<5 else 4.6) or ucda(x,z,15) or not bos(x,z,2) or any(abs(x-a)<ara and abs(z-b)<ara for a,b in AG[-400:]):return
     AG.append((x,z));t,c=random.choice(AGT) if tex is None else(tex,(1.,1.,1.));agac(t,x,z,h,h*(en or rr(.82,1.02)),c=c,**k)
 for s in np.arange(-240,SON,3.6):
-    if KENT[0]-30<s<KENT[1]:continue
+    if kentmi(s,15):continue
     for q in(-1,1):
         X=[yanda(s+rr(0,4),q,4.8+rr(0,1)**1.4*105)[:2] for _ in range(4)];o=ormanlik(*np.array(X).T)
         for (x,z),m in zip(X,o):
-            if rr(0,1)<m*.62+(.015 if s<KIR else .004):dik(x,z,rr(6.5,12.5))
+            if rr(0,1)<m*.62+(.004 if otmu(s) else .015):dik(x,z,rr(6.5,12.5))
 for x,z in EVLER:# bahçe ağaçları
     for _ in range(4):
         X,Q=x+rr(-17,17),z+rr(-17,17)
         if rr(0,1)<.62 and float(kenar(X,Q)[0])<230 and evden(X,Q)>7:dik(X,Q,rr(4.5,9.5),tex='kavak' if rr(0,1)<.16 else None,en=.34 if 0 else None)
-for i,s in enumerate(np.arange(5480,KENT[0]+900,17.)):# şehre girerken iki yanda kavak dizisi
+for i,s in enumerate(np.concatenate([np.arange(1010,1400,17.),np.arange(4180,5350,17.)])):# şehrin batı yolunda iki yanda kavak dizisi
     for q in(-1,1):x,z,_a=yanda(float(s),q,5.6);dik(x,z,rr(8,11),tex='kavak',en=.9)
 nk=0
 for _ in range(6500):
     i=random.randrange(N);x,z,_a=yanda(float(SS[i]),random.choice((-1,1)),4.8+rr(0,1)**1.7*120);e=float(kenar(x,z)[0]);m=float(nz2(np.array(x/60),np.array(z/60)))+min(.3,float(egim(x,z))*.35)
-    if e<4.6 or m<.66 or not bos(x,z,1.5) or ucda(x,z,9) or KENT[0]<SS[i]<KENT[1]:continue
+    if e<4.6 or m<.66 or not bos(x,z,1.5) or ucda(x,z,9) or kentmi(SS[i]):continue
     nk+=1;kaya(x,float(yer(x,z))-.1,z,rr(.4,1.4)*(1.7 if e>25 else 1.),sy(x,z),kucuk=0 if e>14 else 1)
     if nk>850:break
 
@@ -512,8 +554,8 @@ def sira(tex,s0,s1,q,e,h,vs=None,ad=3.,c=1.):
 
 for q in(-1,1):
     for s in np.arange(-240,SON-20,12.):
-        if KENT[0]-10<s<KENT[1]:continue
-        kir=s>KIR-60
+        if kentmi(s,5):continue
+        kir=otmu(s,60)
         for _ in range(7 if kir else 4):
             o=s+rr(0,12);sira('cicek',o,o+rr(2.,4.5),q,rr(1.1,9.) if kir else rr(1.6,9.5),rr(.35,.85),2.1,ad=2.,c=rr(.85,1.05))
         for _ in range(3):
@@ -594,11 +636,11 @@ def adimlar(a,b):# kıvrım ve tümsekte sık, düzde seyrek kesit
     return o
 
 K7=np.linspace(-1,1,7);boy=26.
-for tex,a,b in(('yol',-ON,DOSEME[0]),('sokak',*DOSEME),('yol',DOSEME[1],KIR),('iz',KIR,SON)):serit(tex,adimlar(float(a),float(b)),lambda s:K7*(float(W(s))+(.3 if tex!='iz' else 1.2)),lambda x,y,z,d,S:y-(0 if tex!='iz' else np.maximum(0,np.abs(d)-W(S)[:,None])*.03),(K7+1)/2,boy,(1.,1.,1.))
+for tex,a,b in(('yol',-ON,DOSEME[0]),('sokak',*DOSEME),('yol',DOSEME[1],OTLAK[0]),('iz',*OTLAK),('yol',OTLAK[1],SON)):serit(tex,adimlar(float(a),float(b)),lambda s:K7*(float(W(s))+(.3 if tex!='iz' else 1.2)),lambda x,y,z,d,S:y-(0 if tex!='iz' else np.maximum(0,np.abs(d)-W(S)[:,None])*.03),(K7+1)/2,boy,(1.,1.,1.))
 KE=[.0,.12,.9,1.6,2.6,4.2,7.2,10.8]
 for q in(-1,1):
     of=[q*e for e in(KE if q>0 else KE[::-1])]
-    for tex,a,b,kal in(('cim',-ON,KENT[0],0),('zemin',*KENT,1),('cayir',KENT[1],SON,0)):
+    for tex,a,b,kal in(('cim',-ON,KENTLER[0][0]+4,0),('zemin',*KENTLER[0],1),('cayir',KENTLER[0][1]-4,KENTLER[1][0]+4,0),('zemin',*KENTLER[1],1),('cim',KENTLER[1][1]-4,SON,0)):
         def yf(x,y,z,d,S,q=q,kal=kal):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;return (y-np.interp(S,SS,UCD_[q])[:,None]*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+(.17*sm(.01,.11,e) if kal else 0)
         m_=4. if kal else 9.;serit(tex,adimlar(float(a),float(b)),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z,m_=m_:(x/m_-np.round(x.mean()/m_),z/m_-np.round(z.mean()/m_)),9,(1.02,1.02,1.) if not kal else(.98,.97,.94),kaya=None if kal else('kayalik',46.,(1.12,1.10,1.06)))
 # uçurumun yola bakan yüzü kaya: çimen şeridinin altına iner
