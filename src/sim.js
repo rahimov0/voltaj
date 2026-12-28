@@ -1,4 +1,4 @@
-import {TRACKS,at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,buzlu,T,L,DS,N,K,W,slope} from './track.js';
+import {TRACKS,at,project,wrap,span,ground,altOff,idx,setTrack,bozuk,engebe,buzlu,ucurum,acik,PAY,T,L,DS,N,K,W,slope} from './track.js';
 // Araçlar: özgün tasarımlar. turn: direksiyon tepkisi, dr: drift kabiliyeti, xp: kilit puanı
 export const CARS=[
  {id:'kor',sn:'B',name:'Kor GT',tag:'Dengeli',top:63,acc:25,grip:49,mass:1.0,hp:180,turn:9,dr:1,xp:0},
@@ -69,6 +69,7 @@ export const tohum=n=>{if(n===undefined){zar=Math.random;return}let a=n>>>0;zar=
 const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+zar()*(b-a),dw=(a,b)=>{let d=wrap(a-b);return d>L/2?d-L:d},ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const pickType=()=>BAG[zar()*BAG.length|0];
 export const G=27;
+const UC=1.35; // uçurumdan düşüşün süresi, saniye
 // Karlı pistin zemini, kuru asfalta göre tutunma payı: sıkışmış kar, çıplak buz, yol kenarındaki yumuşak kar. Dişli koca lastik karda daha iyi tutunur
 export const KAR={kar:.37,buz:.14,kenar:.32,arazi:1.2,cekis:.62};
 const karda=(s,d,a)=>{const b=buzlu(s,d),e=Math.max(0,Math.min(1,(Math.abs(d)-W[idx(s)]+1.9)/.9)),k=KAR.kar+(KAR.kenar-KAR.kar)*e;return(k+(KAR.buz-k)*b*(1-e))*(a?1+(KAR.arazi-1)*(1-b*.7):1)};
@@ -216,7 +217,7 @@ export class Sim{
   const road=ang(Math.atan2(c.tx,c.tz)-c.h);if(c.human&&Math.abs(ST)<.06&&c.v>10&&!c.air&&!c.dd&&Math.abs(road)<.14&&!(altOff(c.s)===altOff(c.s)))c.h+=road*.55*dt;
   // rampa yan duvarı
   for(const r of T.ramps){const u=wrap(c.s-r.s);if(u<=r.l&&Math.abs(c.d-r.d)<r.w+.9){const top_=c.ry+r.h*(u/r.l)**2;if(Math.abs(pd-r.d)>r.w&&c.y<top_-.6){const q=Math.sign(pd-r.d),nd=r.d+q*(r.w+.95);this.wall(c,-q,Math.abs(nd-c.d),nd,road,fx,fz)}}}
-  const E=span(c.s,pd+(c.d-pd),this._e=this._e||{}),lo=E.lo+1.15,hi=E.hi-1.15;if(c.d<lo)this.wall(c,-1,lo-c.d,lo,road,fx,fz);else if(c.d>hi)this.wall(c,1,c.d-hi,hi,road,fx,fz);
+  const E=span(c.s,pd+(c.d-pd),this._e=this._e||{}),aL=E.split?0:acik(c.s,-1),aR=E.split?0:acik(c.s,1),lo=E.lo+1.15-aL,hi=E.hi-1.15+aR;if(aL===PAY&&c.d<lo||aR===PAY&&c.d>hi){this.uc(c,c.d<0?-1:1,fx,fz);return false}if(c.d<lo)this.wall(c,-1,lo-c.d,lo,road,fx,fz);else if(c.d>hi)this.wall(c,1,c.d-hi,hi,road,fx,fz);
   this.obstacles(c,fx,fz,road,dt);
   // dikey hareket: zemin balistik yolun altına inerse araç havalanır
   const gy=ground(c.s,c.d,c.ry);c.y-=c.eg;
@@ -251,7 +252,14 @@ export class Sim{
   // önünde engel olmayan en yakın şerit
   if(!e.alt)for(let q=lo;q<=hi;q+=.6){let k=Math.abs(q-c.d);for(const o of this.solids)if(!o.off&&o.k!=='koni'){const g=dw(o.s,s);if(g>-5&&g<60&&Math.abs(q-o.d)<(o.w||1)+2)k+=50}for(const o of this.cars)if(o!==c&&!o.dead){const g=dw(o.s,s);if(Math.abs(g)<7&&Math.abs(q-o.d)<2.4)k+=8}if(k<en){en=k;d=q}}
   const p=at(s,d);if(s<c.s-L/2)return void(c.ghost=1.9,c.h=at(c.s,0).h,c.v=30*c.spec.h,c.vl=c.yaw=c.spin=0,c.stuck=c.tersT=c.geri=0,this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1}));c.x=p.x;c.z=p.z;c.ry=p.y;c.y=ground(s,d,p.y);c.h=p.h;c.s=s;c.d=d;c.i=idx(s);c.tx=p.tx;c.tz=p.tz;c.v=30*c.spec.h;c.vl=c.vy=c.yaw=c.spin=c.oil=c.sti=0;c.dd=c.dr=c.dq=c.da=0;c.air=false;c.stuck=c.tersT=c.geri=0;c.ghost=1.9;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1})}
- fall(c){this.emit('fall',{c:c.n,x:c.x,y:c.ry-3,z:c.z});c.dead=1.5;c.wrecks++;c.v=0;c.fell=1;c.dd=0;c.dr=0;c.bo=false;c.nitro=0;c.air=false}
+ // Uçurumdan uçma: araç hızını koruyup savrularak düşer, kısa süre sonra yolda hızının çoğuyla sürer. Son iten rakip puan alır
+ uc(c,yan,fx,fz){const u=ucurum(c.s,yan);c.uc={x:fx*c.v-fz*c.vl,z:fz*c.v+fx*c.vl,v:Math.max(0,c.v),y0:c.ry,dik:u?u[3]:0,wx:.5+Math.min(1.6,Math.abs(c.v)*.022),wz:-yan*(.9+zar()*.9),wy:-yan*(.2+zar()*.5),n:0};if(!c.air)c.vy=Math.max(-1,Math.min(5,c.vy))+1.2;
+  this.emit('uc',{c:c.n,x:c.x,y:c.y,z:c.z});c.dead=UC;c.wrecks++;c.fell=1;c.dd=c.dr=0;c.bo=false;c.nitro=0;c.air=true;c.stuck=c.tersT=c.geri=0;const o=this.t-(c.tch||-9)<1.6&&this.cars[c.tn];if(o&&o!==c&&!o.dead){o.kills++;this.gain(o,15,200);this.emit('kill',{c:o.n,o:c.n,u:1})}}
+ dus(c,dt){const u=c.uc;c.vy-=G*dt;c.x+=u.x*dt;c.z+=u.z*dt;c.y+=c.vy*dt;c.h+=u.wy*dt;c.pitch+=u.wx*dt;c.roll+=u.wz*dt;const p=project(c.x,c.z,c.i,this._u=this._u||{}),e=Math.abs(p.d)-W[p.i];c.v=u.v;
+  if(T.deniz!==undefined&&c.y<T.deniz){if(!u.su){u.su=1;this.emit('fall',{c:c.n,x:c.x,y:T.deniz,z:c.z})}c.vy=-3;u.x*=.8;u.z*=.8;return}
+  // yamaç: sektirir, sürter, takla attırır
+  const zy=u.y0-Math.max(0,e-.6)*u.dik;if(u.dik&&c.y<zy&&c.vy<0){c.y=zy;const q=Math.abs(c.vy);c.vy=q*.32;u.x*=.8;u.z*=.8;u.wx=u.wx*.6+1.4;u.wz*=1.25;if(u.n++<4)this.emit('carpti',{c:c.n,x:c.x,y:c.y,z:c.z,p:q})}}
+ fall(c){this.uc(c,c.d<0?-1:1,Math.sin(c.h),Math.cos(c.h));c.uc.dik=0}
  wall(c,sg,ov,nd,road,fx,fz){const rx=-c.tz,rz=c.tx,wx=fx*c.v-fz*c.vl,wz=fz*c.v+fx*c.vl,vn=(wx*rx+wz*rz)*sg;c.x-=rx*sg*ov;c.z-=rz*sg*ov;c.d=nd;if(vn<=0)return;
   if(Math.abs(road)<1.35){c.h+=road*Math.min(1,.09+vn*.012);c.v=Math.max(0,c.v-vn*.27);c.vl*=.2}else{c.h+=road*(Math.abs(road)<1.75?.22:0);c.v*=.62;c.vl*=.2}c.dq*=.3;c.da*=.3;c.x-=rx*sg*vn*.011;c.z-=rz*sg*vn*.011;if(c.dd&&vn>12)c.dd=0;
   if(vn>3)this.emit('scrape',{c:c.n,x:c.x+rx*sg*1.1,y:c.y+.5,z:c.z+rz*sg*1.1,p:vn});if(vn>21)this.hurt(c,(vn-12)*.55,null,.7,'duvar')}
@@ -273,7 +281,7 @@ export class Sim{
   const live=this.t>=0;
   for(const o of this.hz)if(o.k==='alev')o.on=(this.t+100+o.t)%4.2<2;for(const o of this.solids)if(o.off)o.off=Math.max(0,o.off-dt);
   for(const c of this.cars){c.warn=0;c.warnD=999;c.cd-=dt;if(c.ghost>0)c.ghost-=dt;
-   if(c.dead>0){c.dead-=dt;c.v*=1-2*dt;if(c.dead>0)continue;c.dead=0;c.hp=c.fell?Math.max(c.hp,c.spec.hp*.5):c.spec.hp;const g=T.alt&&T.alt.gap;if(g&&c.s>g[0]-26&&c.s<g[1]+6&&span(c.s,c.d).alt)c.s=g[1]+7;c.fell=0;const e=span(c.s,c.d),d=e.alt?altOff(c.s):cl(c.d,e.lo+3,e.hi-3),p=at(c.s,d);c.x=p.x;c.z=p.z;c.y=ground(c.s,d,p.y);c.ry=p.y;c.h=p.h;c.i=idx(c.s);c.d=d;c.v=25*c.spec.h;c.vl=c.vy=c.yaw=c.spin=c.shock=0;c.air=false;c.ghost=2;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z})}
+   if(c.dead>0){c.dead-=dt;if(c.uc)this.dus(c,dt);else c.v*=1-2*dt;if(c.dead>0)continue;c.dead=0;const v0=c.uc?c.uc.v:0;c.uc=null;c.pitch=c.roll=0;c.hp=c.fell?Math.max(c.hp,c.spec.hp*.5):c.spec.hp;const g=T.alt&&T.alt.gap;if(g&&c.s>g[0]-26&&c.s<g[1]+6&&span(c.s,c.d).alt)c.s=g[1]+7;c.fell=0;const e=span(c.s,c.d),d=e.alt?altOff(c.s):cl(c.d,e.lo+3,e.hi-3),p=at(c.s,d);c.x=p.x;c.z=p.z;c.y=ground(c.s,d,p.y);c.ry=p.y;c.h=p.h;c.i=idx(c.s);c.d=d;c.v=Math.max(25*c.spec.h,Math.min(v0*.75,c.spec.top*.8));c.vl=c.vy=c.yaw=c.spin=c.shock=0;c.air=false;c.ghost=2;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z})}
    if(!live){if(c.i<0){project(c.x,c.z,-1,c);c.ry=c.y}continue}if(c.i<0){project(c.x,c.z,-1,c);c.ry=c.y}
    if(c.bot||c.done||c.away)this.bot(c,dt);c.nitro=Math.max(0,c.nitro-dt);if(c.shield>0){c.shield-=dt;if(c.shield<=0){c.shield=0;this.emit('sbreak',{c:c.n,x:c.x,y:c.y,z:c.z,q:1})}}c.shock=Math.max(0,c.shock-dt);c.spin=Math.max(0,c.spin-dt);
    if(!this.move(c,dt))continue;
@@ -289,7 +297,7 @@ export class Sim{
    const fx=Math.sin(a.h),fz=Math.cos(a.h),lz=dx*fx+dz*fz,lx=-dx*fz+dz*fx,key=j,was=a.rel[key]||0,now=lz>0?1:-1;
    // yakın geçiş
    if(was&&was!==now&&this.t>2&&Math.abs(a.y-b.y)<1.5){const f=now<0?a:b,dv=f.v-(f===a?b:a).v,e=Math.abs(lx);if(e>2.02&&e<3.9&&dv>4.5&&this.t-(f.tch||-9)>.6&&this.t-(f.nm||-9)>.8){f.nm=this.t;f.st.nm++;this.gain(f,13,75);this.emit('near',{c:f.n,n:75})}}a.rel[key]=now;
-   if(a.ghost>0||b.ghost>0||l2>26||Math.abs(a.y-b.y)>1.5)continue;const n=this.degme(a,b,fx,fz,dx,dz);if(!n)continue;a.tch=b.tch=this.t;
+   if(a.ghost>0||b.ghost>0||l2>26||Math.abs(a.y-b.y)>1.5)continue;const n=this.degme(a,b,fx,fz,dx,dz);if(!n)continue;a.tch=b.tch=this.t;a.tn=b.n;b.tn=a.n;
    // İtme bir anda değil, temas sürdükçe verilir (tampon ezilir gibi): kimse tek karede durmaz ya da savrulmaz
    const{nx,nz,ov,px,pz,uc}=n,bx=px-dx,bz=pz-dz,M=c=>c.spec.mass*(c.bo||c.nitro>0?1.25:1),V=(c,rx,rz)=>{const s=Math.sin(c.h),k=Math.cos(c.h);return(s*c.v-k*c.vl-c.yaw*rz)*nx+(k*c.v+s*c.vl+c.yaw*rx)*nz};
    const va=V(a,px,pz),vb=V(b,bx,bz),rv=va-vb,taze=this.t-((a.vur=a.vur||{})[j]||-9)>.3,r=cl(Math.sqrt(M(b)/M(a)),.74,1.35),on=va+vb>0?1:-1;
@@ -330,12 +338,12 @@ const r2=v=>Math.round(v*100)/100;
 export const kalan=c=>Math.round(Math.max(0,T.bitis-(c.s>T.bitis+900?c.s-L:c.s))/100)/10;
 // oyuncunun göstergesi: sıra, tur, can, nitro, güçler, uyarılar
 export const hudOf=(c,laps,n)=>({p:c.pos,l:Math.min(laps,Math.max(1,c.lap+1)),hp:Math.round(100*c.hp/c.spec.hp),b:Math.round(c.boost),wd:c.warn?Math.round(c.warnD):0,mi:c.mineD<45?Math.round(c.mineD):0,k:c.lock,kt:Math.round(c.lockT*10)/10,pt:c.pts,s:c.slots.map(s=>s.t+s.n),w:c.warn?1:0,d:c.dead>0?1:0,f:c.done?1:0,dn:c.done?Math.round(c.done*10)/10:0,v:Math.round(Math.abs(c.v)*3.6),n:n,km:T.bitis?kalan(c):undefined});
-export function pack(S){return[r2(S.t),S.cars.map(c=>[r2(c.x),r2(c.y),r2(c.z),Math.round(c.h*1000)/1000,r2(c.v),r2(c.pitch),r2(c.roll),r2(c.in.st),Math.round(c.hp),(c.nitro>0?1:0)|(c.shield>0?2:0)|(c.shock>0?4:0)|(c.dead>0?8:0)|(c.ghost>0?16:0)|(c.drift>.3?32:0)|(c.in.b&&!c.dd?64:0)|(c.done?128:0)|(c.bo?256:0)|(c.air?512:0)|(c.in.g?1024:0),c.pos,c.lap,r2(c.s),r2(c.vl),r2(c.sus),r2(c.ry)]),S.shots.map(s=>[s.id,s.k==='gudum'?0:1,r2(s.x),r2(s.y),r2(s.z)]),S.mines.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z)]),S.domes.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z),m.arm>0?1:0]),S.pads.map(p=>p.cd>0?'-':PK.indexOf(p.type)).join(''),S.solids.map(o=>o.off?1:0).join(''),S.hz.map(o=>o.on?1:0).join('')]}
+export function pack(S){return[r2(S.t),S.cars.map(c=>[r2(c.x),r2(c.y),r2(c.z),Math.round(c.h*1000)/1000,r2(c.v),r2(c.pitch),r2(c.roll),r2(c.in.st),Math.round(c.hp),(c.nitro>0?1:0)|(c.shield>0?2:0)|(c.shock>0?4:0)|(c.dead>0?8:0)|(c.ghost>0?16:0)|(c.drift>.3?32:0)|(c.in.b&&!c.dd?64:0)|(c.done?128:0)|(c.bo?256:0)|(c.air?512:0)|(c.in.g?1024:0)|(c.uc?2048:0),c.pos,c.lap,r2(c.s),r2(c.vl),r2(c.sus),r2(c.ry)]),S.shots.map(s=>[s.id,s.k==='gudum'?0:1,r2(s.x),r2(s.y),r2(s.z)]),S.mines.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z)]),S.domes.map(m=>[m.id,r2(m.x),r2(m.y),r2(m.z),m.arm>0?1:0]),S.pads.map(p=>p.cd>0?'-':PK.indexOf(p.type)).join(''),S.solids.map(o=>o.off?1:0).join(''),S.hz.map(o=>o.on?1:0).join('')]}
 // telefonda: gelen anlık durumları oynatır. Tampon, ölçülen ağ dalgalanmasına göre uzar/kısalır.
 export class Remote{constructor(cars,track){setTrack(track|0);this.b=[];this.pads=makePads();this.solids=T.solids.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,h:p.h,off:0}});this.hz=T.hazards.map(o=>{const p=at(o.s,o.d);return{...o,x:p.x,y:p.y,z:p.z,on:true}});this.cars=cars.map(c=>({...c,in:{st:0,b:0},x:0,y:0,z:0,ry:0,h:0,v:0,vl:0,sus:0,pitch:0,roll:0,hp:100,s:0,pos:1,lap:0,lock:-1,lockT:0}));this.off=null;this.jit=.02;this.iv=.033;this.shots=[];this.mines=[];this.domes=[]}
  push(p,now){const B=this.b;if(B.length&&p[0]<=B[B.length-1][0])return;const o=now/1000-p[0];if(this.off===null||Math.abs(o-this.off)>.6){this.off=o;if(B.length){const e=B[B.length-1];B.length=0;B.push(e)}}this.off=Math.min(o,this.off+.0008);this.jit+=((o-this.off)-this.jit)*.06;if(B.length)this.iv+=(Math.min(.3,p[0]-B[B.length-1][0])-this.iv)*.1;B.push(p);if(B.length>20)B.shift()}
  sample(now){const B=this.b;if(!B.length)return null;const t=now/1000-this.off-cl(.012+this.iv+this.jit*1.6,.05,.5);let i=B.length-1;while(i>0&&B[i][0]>t)i--;const A=B[i],D=B[Math.min(i+1,B.length-1)],u=D===A?0:cl((t-A[0])/(D[0]-A[0]),0,1),ex=D===A?cl(t-A[0],0,.14):0;
-  this.cars.forEach((c,n)=>{const a=A[1][n],d=D[1][n],q=Math.abs(a[0]-d[0])+Math.abs(a[2]-d[2])>25?1:u,m=k=>a[k]+(d[k]-a[k])*q;c.h=a[3]+ang(d[3]-a[3])*q;c.v=m(4);c.vl=m(13);c.x=m(0)+(Math.sin(c.h)*c.v-Math.cos(c.h)*c.vl)*ex;c.y=m(1);c.z=m(2)+(Math.cos(c.h)*c.v+Math.sin(c.h)*c.vl)*ex;c.pitch=m(5);c.roll=m(6);c.in.st=m(7);c.hp=d[8];const f=d[9];c.nitro=f&1;c.shield=f&2;c.shock=f&4;c.dead=f&8;c.ghost=f&16;c.drift=f&32?1:0;c.in.b=f&64?1:0;c.in.g=f&1024?1:0;c.done=f&128;c.bo=!!(f&256);c.air=!!(f&512);c.pos=d[10];c.lap=d[11];c.s=d[12];c.sus=m(14);c.ry=m(15)});
+  this.cars.forEach((c,n)=>{const a=A[1][n],d=D[1][n],q=Math.abs(a[0]-d[0])+Math.abs(a[2]-d[2])>25?1:u,m=k=>a[k]+(d[k]-a[k])*q;c.h=a[3]+ang(d[3]-a[3])*q;c.v=m(4);c.vl=m(13);c.x=m(0)+(Math.sin(c.h)*c.v-Math.cos(c.h)*c.vl)*ex;c.y=m(1);c.z=m(2)+(Math.cos(c.h)*c.v+Math.sin(c.h)*c.vl)*ex;c.pitch=m(5);c.roll=m(6);c.in.st=m(7);c.hp=d[8];const f=d[9];c.nitro=f&1;c.shield=f&2;c.shock=f&4;c.dead=f&8;c.uc=f&2048;c.ghost=f&16;c.drift=f&32?1:0;c.in.b=f&64?1:0;c.in.g=f&1024?1:0;c.done=f&128;c.bo=!!(f&256);c.air=!!(f&512);c.pos=d[10];c.lap=d[11];c.s=d[12];c.sus=m(14);c.ry=m(15)});
   const mv=k=>D[k].map(d=>[d,A[k].find(e=>e[0]===d[0])||d]);
   this.shots=mv(2).map(([d,a])=>({id:d[0],k:d[1]?'atis':'gudum',x:a[2]+(d[2]-a[2])*u,y:a[3]+(d[3]-a[3])*u,z:a[4]+(d[4]-a[4])*u}));
   this.mines=D[3].map(m=>({x:m[1],y:m[2],z:m[3]}));this.domes=D[4].map(m=>({x:m[1],y:m[2],z:m[3],arm:m[4]}));

@@ -53,7 +53,7 @@ await dene('telefonda tek başına yarış başlar ve ilerler, eksik dosya ve ha
   assert.ok(await p.evaluate(()=>K.oda.sim.cars[0].v>5),'araba ilerlemedi');
   // grafik seçimi: seçilen seviye motora ulaşır ve saklanır
   const G=[];for(let i=0;i<4;i++){await bas(p,'m-gfx');G.push(await p.evaluate(()=>[document.getElementById('m-gfx').textContent.replace('Grafik: ',''),K.W.kd]))}
-  assert.deepEqual(Object.fromEntries(G),{'yüksek':2,orta:1,'düşük':0,otomatik:1});
+  assert.deepEqual(Object.fromEntries(G),{'yüksek':2,orta:1,'düşük':0,otomatik:2});
   assert.deepEqual(hata,[]);await c.close();
 });
 

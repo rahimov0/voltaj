@@ -36,6 +36,13 @@ def yukseklik(x,z):
     for a in range(0,len(q),3000):
         p=q[a:a+3000];d2=((p[:,None]-YP[None])**2).sum(2);w=1/(d2+16)**2.6;o[a:a+3000]=(w@YY)/w.sum(1)
     e,_=kenar(x,z);k=sm(5,46,e);return(o.reshape(x.shape)-.3)*(1-k)+engin(x,z)*k
+# bariyersiz uçurum: kenardan hemen sonra dik iner, aşağıda gerçek yamaca karışır
+UCR=H0['ucurum'];UCG={q:np.max([np.zeros(N)]+[sm(a-4,a+9,SS)*(1-sm(b-9,b+4,SS)) for a,b,k,_ in UCR if k==q],0) for q in(-1,1)};UCD=max([u[3] for u in UCR]+[1.5])
+def ucw(i,q):return np.where(q<0,UCG[-1][i],UCG[1][i])
+def yan(x,z,i):return np.sign((x-P[i,0])*-TZ[i]+(z-P[i,1])*TX[i])
+yuk0=yukseklik
+def yukseklik(x,z):
+    y=yuk0(x,z);x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));e,i=kenar(x,z);w=ucw(i,yan(x,z,i))*(e<160);d=Y[i]-np.minimum(UCD*np.maximum(0,e-1),30+.05*e)+(nz2(x/9,z/9)-.5)*2.6;return y*(1-w)+np.minimum(y,d)*w
 GZ=12.;x0,z0=P.min(0)-330;x0,z0=math.floor(x0/GZ)*GZ,math.floor(z0/GZ)*GZ;nx=int((P[:,0].max()+330-x0)/GZ)+1;nz=int((P[:,1].max()+330-z0)/GZ)+1
 XX,ZZ=np.meshgrid(x0+np.arange(nx+1)*GZ,z0+np.arange(nz+1)*GZ);YG=yukseklik(XX,ZZ);EG,IG=kenar(XX,ZZ)
 def yer(x,z):
@@ -44,7 +51,7 @@ def yer(x,z):
 BOY=lambda s,q:.92+.30*np.sin(np.asarray(s,float)/31+q)+.22*np.sin(np.asarray(s,float)/9.7+q*2.1)
 def yigin(e,s,q):return BOY(s,q)*sm(.05,1.05,e)*(1-sm(1.9,5.4,e))
 def zem(x,z):
-    e,i=kenar(x,z);k=sm(0,9.5,e);q=np.sign((x-P[i,0])*-TZ[i]+(z-P[i,1])*TX[i]);return Y[i]*(1-k)+yer(x,z)*k-.04+yigin(e,SS[i],q)
+    e,i=kenar(x,z);q=yan(x,z,i);w=ucw(i,q);k=sm(0,9.5,e);k=k*(1-w)+sm(1,8,e)*w;return (Y[i]-UCD*np.maximum(0,e-1)*w)*(1-k)+yer(x,z)*k-.04+yigin(e,SS[i],q)*(1-w)
 print('ızgara',nx,nz,'boy',SON+ON)
 # ——— gölge haritası
 GW,GH=int(nx*GZ),int(nz*GZ);gim=Image.new('L',(GW,GH),0);gd=ImageDraw.Draw(gim);SX,SZ=-GN[0]/GN[1],-GN[2]/GN[1]
@@ -238,7 +245,7 @@ for s in np.arange(-100,SON-10,9.):# viraj okları
 # ——— korkuluk: yolun dışı uçurumsa çelik bariyer; yığın orada alçaktır
 KORK={};ucur=lambda s,q:float(yer(*yanda(s,q,20)[:2]))-float(np.interp(s,SS,Y))
 for q in(-1,1):
-    t=np.array([ucur(s,q)<-3.2 and s<SON-20 for s in SS[::4]]);t=gf(t.astype(float),4)>.42;KORK[q]=np.interp(SS,SS[::4],gf(t.astype(float),1.2));i=0;S4=SS[::4]
+    t=np.array([ucur(s,q)<-3.2 and s<SON-20 for s in SS[::4]]);t=(gf(t.astype(float),4)>.42)|(np.array([any(k==q and a-26<s<b+26 for a,b,k,_ in UCR) for s in SS[::4]]));t&=UCG[q][::4]<.02;KORK[q]=np.interp(SS,SS[::4],gf(t.astype(float),1.2));i=0;S4=SS[::4]
     while i<len(S4):
         if not t[i]:i+=1;continue
         j=i
@@ -256,12 +263,13 @@ print('korkuluk m',int(sum(KORK[q].sum()*2 for q in KORK)))
 for s in np.arange(-240,SON-10,24.):
     for q in(-1,1):
         x,z,a=yanda(s,q,1.35);y=float(zem(x,z));T=Yer(x,y,z,a)
-        if not bos(x,z,0):continue
+        if not bos(x,z,0) or float(np.interp(s,SS,UCG[q]))>.2:continue
         for i,(a_,b_) in enumerate(((-.5,.7),(.7,1.25),(1.25,1.8),(1.8,2.35),(2.35,2.9))):cubuk('duz',s+ON,T(0,a_,0),T(0,b_,0),.055,(1.15,.16,.12) if i%2==0 else(1.2,1.2,1.22),kucuk=1 if i in(0,) else 0)
 # ——— ağaç, çalı, kaya
 AG=[]
+def ucda(x,z,m):e,i=kenar(x,z);return float(e)<m and float(ucw(i,yan(x,z,i)))>.05
 def dik(x,z,h,ara=3.4,**k):
-    if float(kenar(x,z)[0])<4.4 or not bos(x,z,2) or any(abs(x-a)<ara and abs(z-b)<ara for a,b in AG[-500:]):return
+    if float(kenar(x,z)[0])<4.4 or ucda(x,z,15) or not bos(x,z,2) or any(abs(x-a)<ara and abs(z-b)<ara for a,b in AG[-500:]):return
     AG.append((x,z));agac('cam',x,z,h,h*.62,c=rr(.86,1.04),**k)
 KORU=[(a,rr(0,6.28)) for a in range(200)]
 for s in np.arange(-200,SON,7.):# dağın üstü çıplak; aşağı indikçe çam kümeleri sıklaşır
@@ -275,13 +283,13 @@ def kaya(x,y,z,r,s,**k):
 nk=0
 for _ in range(5200):
     i=random.randrange(N);x,z,_a=yanda(float(SS[i]),random.choice((-1,1)),4.8+rr(0,1)**1.7*120);e=float(kenar(x,z)[0]);m=float(nz2(np.array(x/60),np.array(z/60)))
-    if e<4.6 or m<.56 or not bos(x,z,1.5):continue
+    if e<4.6 or m<.56 or not bos(x,z,1.5) or ucda(x,z,9):continue
     nk+=1;kaya(x,float(yer(x,z))-.1,z,rr(.5,1.5)*(1.6 if e>25 else 1.),sy(x,z),kucuk=0 if e>14 else 1)
     if nk>900:break
 def sira(tex,s0,s1,q,e,h,vs=None,ad=3.,c=1.):
     n=max(1,int((s1-s0)/ad));S=np.linspace(s0,s1,n+1);x,_,z,*_=at(S,q*(W(S)+e));y=zem(x,z)-.1;hh=h*(1+.25*np.sin(S*.7+e));V=np.stack([np.c_[x,y,z],np.c_[x,y+hh,z]],1);u=(S-s0)/(vs or h);U=np.stack([np.c_[u,u*0+.004],np.c_[u,u*0+.99]],1);C=np.stack([np.full(n+1,.85*c),np.full(n+1,1.1*c)],1)[...,None]*np.array((1,1,1.02));I=[]
     for i in range(n):
-        if float(kenar(x[i],z[i])[0])>2.2 and bos(float(x[i]),float(z[i]),1):o=i*2;I+=[o,o+2,o+3,o,o+3,o+1]
+        if float(kenar(x[i],z[i])[0])>2.2 and not ucda(x[i],z[i],15) and bos(float(x[i]),float(z[i]),1):o=i*2;I+=[o,o+2,o+3,o,o+3,o+1]
     if I:ekle(tex,(s0+s1)/2+ON,V,U,C,I,cift=1,al=1,kucuk=1)
 for q in(-1,1):
     for s in np.arange(-200,SON-20,16.):
@@ -350,7 +358,7 @@ for z in H0['engebe']+[None]:
 KE=[.0,.35,.9,1.6,2.6,4.2,7.2,10.8]
 for q in(-1,1):
     of=[q*e for e in(KE if q>0 else KE[::-1])]
-    def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];k=sm(0,9,e);kk=1-.62*np.interp(S,SS,KORK[q])[:,None];return y*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+yigin(e,S[:,None],q)*kk+(nz2(x/1.7,z/1.7)-.5)*.34*sm(.2,1.2,e)*(1-sm(2,6,e))
+    def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;kk=(1-.62*np.interp(S,SS,KORK[q])[:,None])*(1-u);return (y-UCD*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+yigin(e,S[:,None],q)*kk+(nz2(x/1.7,z/1.7)-.5)*.34*sm(.2,1.2,e)*(1-sm(2,6,e))
     serit('kar',adimlar(-float(ON),SON),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z:(x/9-np.round(x.mean()/9),z/9-np.round(z.mean()/9)),9,(1.02,1.02,1.02))
 # yolun tepedeki ve aşağıdaki ucunu kar yığını kapatır
 for s in(-ON+1.,SON-1.):

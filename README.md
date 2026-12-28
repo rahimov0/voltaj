@@ -102,6 +102,20 @@ Kar kuralı `src/sim.js` içinde `KAR` ve `karda`: lastiğin tutuşu karda kuru 
 
 Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuzey` ile `uretim/baku/1_veri.py segment|building|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/erzurum/hat.py` (`src/erzurum.js`), `node uretim/erzurum/veri.mjs > /tmp/erzurum.json`, `kur.py` (`public/v/h/p6.bin`). Dokuları `doku.py` çizer.
 
+## Uçurumlar
+
+Bariyeri olmayan yerde araç Blur'daki gibi uçar: hızını koruyup savrularak düşer, kamera kenardan izler, 1,35 saniye sonra yolda hızının dörtte üçüyle ve 2 saniye hayalet olarak sürer. Son 1,6 saniyede ona değen rakip 200 puan alır.
+
+- Yerler `src/track.js` içinde pistin `ucurum:[[baş,son,yan,diklik]]` alanındadır (yan -1 sol, 1 sağ). Bu aralıkta korkuluk çizilmez, `acik()` yolun kenarını 2 metre genişletir ve onu geçen düşer.
+- Şu an Sahil Yolu'nda 2, Erzurum'da 6 açık yer var. Şehir pistlerinin iki yanında da bariyer olduğu için oralarda açık yer yok.
+- Düşme hesabı `src/sim.js` içindeki `uc()` ve `dus()`.
+
+## Telefonda son geçiş
+
+WebGL 2 olan telefon ve bilgisayarda yarış önce 4 örnekli bir hedefe çizilir, sonra `son2` gölgelendiricisi ışık taşmasını, hızda kenarların akmasını ve renk düzenini ekler (`src/hafif.js`). WebGL 2 yoksa ve TV'de eski yol aynen çalışır. Grafik "otomatik" iken WebGL 2 olan cihaz yüksek basamaktan başlar, kare süresi uzarsa kendiliğinden iner. Aynı gölgelendiriciler iki sürüm için de kullanılır, `es3()` yazımı çevirir.
+
+Yazı tipi Barlow Condensed (SIL OFL 1.1) `public/yazi/` içindedir, internetten istenmez.
+
 ## Çiftlik Yolu ve arazi araçları
 
 `ciftlik` 3,7 km'lik toprak bir tur: yokuş, iniş, viraj, beş rampa, içinden geçilen ahır. Yol toprak olduğu için kurallar biraz değişir:

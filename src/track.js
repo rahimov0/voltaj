@@ -12,7 +12,7 @@ export const TRACKS=[
  solids:[{k:'blok',s:905,d:0,w:1.4,l:3.2},{k:'blok',s:1090,d:-6.6,w:1.4,l:3.2},{k:'varil',s:1480,d:3},{k:'varil',s:1484,d:-4}].concat([[329,2.4],[331,5],[333,8],[1015,-1.4],[1017,-4.2],[1019,-7],[1555,1.4],[1557,4.2],[2108,-2.6],[2110,-6]].map(KN)),hazards:[[70,5,3.4],[800,-5,3.6],[1160,4.6,3.4],[1400,-4,3.8],[1845,5,3.4],[2230,-4.6,3.6]].map(SU),
  engebe:[[334,374,.06,1.5,12.5],[1020,1066,.06,-11,0],[1560,1606,.06,0,11],[2112,2156,.055,-13,-1]],kasis:[[742,.1],[1210,.1]],
  rows:[120,330,820,985,1160,1400,1600,1850,2085,2290]},
-{id:'sahil',name:'Sahil Yolu',info:'Açık havada sahil yolu. Uzun düzlükler, köprüler. Yıkık köprü kestirme ama riskli.',theme:'sahil',shift:.03,
+{id:'sahil',name:'Sahil Yolu',info:'Açık havada sahil yolu. Uzun düzlükler, köprüler, bariyersiz yarlar. Yıkık köprü kestirme ama riskli.',theme:'sahil',shift:.03,deniz:-2.4,ucurum:[[890,1108,-1,1.4],[1158,1332,-1,1.4]],
  P:[[-430,4,-250],[-200,4,-262],[60,4,-258],[300,5,-250],[440,8,-190],[470,14,-60],[410,20,50],[300,24,85],[215,21,160],[250,14,260],[170,9,335],[20,7,330],[-120,8,262],[-190,12,150],[-290,14,95],[-400,11,150],[-500,7,120],[-545,5,0],[-530,4,-150]],
  w:[[0,12.5],[640,12.5],[760,10],[1160,10],[1300,12],[1800,12],[1900,10.5],[2400,10.5],[2520,12.5]],bridges:[[300,560],[1470,1700]],
  alt:{a:1890,b:2215,o:-36,w:6,ease:92,gap:[2052,2102]},
@@ -50,7 +50,9 @@ export const TRACKS=[
  engebe:[[1272,1312,.045,.5,9],[2590,2632,.028],[3358,3398,.045,-9,-.5]],
  rows:[190,440,760,1080,1400,1660,1960,2300,2470,2960,3200,3560,3860,4260,4560,4860,5060,5330,5640]},
 // Erzurum: gerçek Doğu Anadolu Gözlemevi Yolu, tepeden Konaklı'ya iniş (uretim/erzurum). kar: zemin kaygandır, bütün araçlar kendiliğinden kayar
-{id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Lastikler kızak gibi kayar, erken fren yap.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows}];
+{id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Lastikler kızak gibi kayar, erken fren yap.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows,
+ // bariyersiz yamaçlar (track.js ucurum): gerçekte de vadiye bakan yerler
+ ucurum:[[584,698,-1,1.5],[2590,2915,-1,1.6],[3085,3170,-1,1.6],[3965,4112,-1,1.5],[4548,4650,1,1.5],[5424,5536,1,1.5]]}];
 // İstanbul yolunun zemini: köprü derzleri, E-5'te bozuk asfalt ve su, Kadıköy sokaklarında kasis, sahilde kum. Rampalara ve engellere değmeyecek yere konur
 const ISTZ=(()=>{const z={engebe:[],kasis:[[3040,.045,1],[4690,.045,1]],hazards:[],solids:[]},bos=(s,b)=>!IST.ramps.some(r=>s>r.s-b-25&&s<r.s+130)&&![...IST.hazards,...IST.solids].some(o=>o.s>s-16&&o.s<s+b+12)&&!IST.rows.some(r=>r>s-6&&r<s+4)&&!(s>2960&&s<4760);
  for(let s=420,n=0;s<IST.bitis-260;s+=230){let q=s;while(!bos(q,46)&&q<s+150)q+=6;if(q>=s+150)continue;const y=n&1?1:-1,k=s>16300?['kum','su','kum','bozuk']:s>12700?['kasis','su','bozuk','su']:['bozuk','su','su','bozuk'],t=k[n++%4];
@@ -83,6 +85,10 @@ export const wrap=s=>((s%L)+L)%L;
 // s'deki sürülebilir aralık. br=1 ise ikinci yol tercih edilir. Aralıklar birleşikse tek aralık döner.
 export function span(s,d,o){o=o||{};const f=wrap(s)/DS,i=Math.floor(f)%N,u=f-Math.floor(f),w=W[i]+(W[(i+1)%N]-W[i])*u,a=altOff(wrap(s));o.lo=-w;o.hi=w;o.alt=0;o.split=false;
  if(a===a){const b=T.alt.w,l=a-b,h=a+b;if(l<=w&&h>=-w){o.lo=Math.min(-w,l);o.hi=Math.max(w,h)}else{o.split=true;const mid=a>0?(w+l)/2:(-w+h)/2;if(a>0?d>mid:d<mid){o.lo=l;o.hi=h;o.alt=1}}}return o}
+// bariyersiz uçurum: [baş, son, yan (-1 sol, 1 sağ), dikliği (bir metre dışarıda kaç metre aşağı)]. Kenardan taşan araç düşer
+export const ucurum=(s,q)=>{if(T.ucurum)for(const u of T.ucurum)if(u[2]===q&&s>u[0]&&s<u[1])return u;return null};
+// o kenarda araç merkezinin duvardan ne kadar taşabileceği: uçurumda PAY kadar, bariyer yeniden başlamadan önce yumuşakça sıfırlanır
+export const PAY=2.05,acik=(s,q)=>{const u=ucurum(s,q);return u?PAY*Math.min(1,Math.max(0,(u[1]-s)/16)):0};
 const onRamp=(r,s,d)=>{const u=wrap(s-r.s);return u<=r.l&&Math.abs(d-r.d)<=r.w?u/r.l:-1};
 // zemin yüksekliği (yol + rampa); yıkık köprüde boşluk
 export function ground(s,d,y){for(const r of T.ramps){const u=onRamp(r,s,d);if(u>=0)return y+r.h*u*u*(1.55-.55*u)}const g=T.alt&&T.alt.gap;if(g&&s>g[0]&&s<g[1]&&span(s,d).alt)return y-60;return y}
