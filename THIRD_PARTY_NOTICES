@@ -28,7 +28,8 @@ VOLTAJ - THIRD PARTY NOTICES
 
 5. Textures and sounds
    - ambientCG grass and rock textures, CC0   https://ambientcg.com
-   - Engine loops in public/v/m/: generated for this game with ElevenLabs text to sound effects, cut to loops (uretim/motor/cekis.py); part of the game, not redistributable as a standalone sound library
+   - Engine loops gs6, gt4, gv8, gyr in public/v/m/: cut from real car recordings on freesound.org, all CC0 1.0: editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610)
+   - Engine loops v12, dz, vol in public/v/m/: generated for this game with ElevenLabs text to sound effects, cut to loops (uretim/motor/cekis.py); part of the game, not redistributable as a standalone sound library
    - Parts of the crash and gear shift sounds in public/v/ses.bin: Stunt Rally 3, CryHam, from recordings by Halleck (freesound.org), CC BY 4.0. Changes: cut, layered, equalised.
    - Tyre squeal in public/v/ses.bin: Copyright 2009 Tom "audible-edge" Haigh, 2012 Iwan "qubodup" Gabovitch, CC BY 3.0, from SuperTuxKart
      https://opengameart.org/content/car-tire-squeal-skid-loop   https://creativecommons.org/licenses/by/3.0/   Changes: filtered, looped.

@@ -76,7 +76,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
-- Motor sesleri (`public/v/m/`): ElevenLabs ses üretimiyle bu oyun için hazırlanan çekiş kayıtlarından kesildi. Gerçek araç kaydı değildir; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
+- Motor sesleri (`public/v/m/`): `g` ile başlayan dört takım gerçek araç kaydıdır (Freesound, hepsi CC0): editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610). V12, dizel ve elektrik takımları ElevenLabs ses üretimiyle bu oyun için hazırlandı; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
 - Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve tuş sesleri gerçek vuruş kayıtlarından kurulur, hesapla üretilen ses yoktur.
 - Asfalt, cephe, dükkân ve yaprak dokuları bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -206,14 +206,14 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 ## Motor sesleri
 
-26 araç 9 kayıt takımını paylaşır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
+26 araç 7 kayıt takımını paylaşır. 19 aracın sesi gerçek araç kaydından gelir: sıra 6 (`gs6`), sıra 4 (`gt4`), V8 (`gv8`), eski yarış arabası (`gyr`). V12, dizel ve elektrikli araçların temiz bir gerçek kaydı bulunamadı, onlarınki üretilmiş kayıttır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
 
 - `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, kayıt takımı, turbo soluğu ve egzoz patırtısı.
 - `public/v/m/<takım>.bin`: her döngünün adı ateşleme perdesidir (`G68`, `G105`… Hz). Devir kesicide en üst döngünün perdesi `f` katı çalınır, aşağı devirler `(devir/kesici)^0,8` ile iner. Yalnız dinlenen araçların takımı indirilir.
 - Seste her benzinli ve dizel araç 5 viteslidir (`VITES`). Vites büyüyünce devir sınırın yaklaşık %60'ına iner, aynı viteste en az 0,7 saniye kalınır. Bu yalnız sestir, fiziğe dokunmaz.
 - Gaz kesilince aynı döngü boğuklaşır ve kısılır, egzoz patırtısı eklenir.
 - En yakın üç rakibin motoru da duyulur; yönü ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
-- Üretim: `python uretim/motor/cekis.py <çekiş kayıtları klasörü>`. Betik ateşleme perdesini izler, kaydı sabit devre getirir ve rastgele dilimlerle tekrarı duyulmayan döngü kurar. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
+- Üretim: `python uretim/motor/cekis.py <çekiş kayıtları klasörü> [çıktı klasörü] [takım,takım]`; gerçek kayıtlar o klasörün yanındaki `gercek-motor/` içinde durur. Listede kullanılmayan takımlar da var, yalnız `src/motor.js` içinde geçenler yayımlanır. Betik ateşleme perdesini izler, kaydı sabit devre getirir ve rastgele dilimlerle tekrarı duyulmayan döngü kurar. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
 - `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.
 
 ## Sürüş

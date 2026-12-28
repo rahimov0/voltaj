@@ -7,7 +7,8 @@ import numpy as np
 from scipy.signal import butter,sosfilt,sosfiltfilt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from iz import oku,sirt,SR
-KL=sys.argv[1];CIK=sys.argv[2] if len(sys.argv)>2 else 'public/v/m'
+KL=sys.argv[1];CIK=sys.argv[2] if len(sys.argv)>2 else 'public/v/m';YAL=sys.argv[3].split(',') if len(sys.argv)>3 else 0
+G_='../gercek-motor/'
 # takım: [(kayıt, izleme aralığı sn, perde alt/üst, bağ anı, bağ perdesi)], döngü perdeleri [(kayıt sırası, Hz)]
 TAKIM={
  'v8':([('a2',0,6.4,55,330,5.5,290)],[(0,68),(0,105),(0,165),(0,215),(0,250),(0,290)]),
@@ -17,7 +18,12 @@ TAKIM={
  's6':([('i6b',0,5.2,60,230,4.5,165)],[(0,72),(0,120),(0,160)]),
  'e4':([('k4b',.3,7.4,60,200,6.5,140)],[(0,102),(0,122),(0,142)]),
  'dz':([('dzb',.5,5.2,60,200,4,125)],[(0,84),(0,108),(0,132)]),
- 'bb':([('bbb',.4,7.3,50,150,4,105)],[(0,60),(0,86),(0,108)])}
+ 'bb':([('bbb',.4,7.3,50,150,4,105)],[(0,60),(0,86),(0,108)]),
+ # gerçek araç kayıtları (Freesound, CC0): ses-kayit/gercek-motor
+ 'gs6':([(G_+'supra-dinamometre-496171',18.3,25.4,150,430,22,265),(G_+'supra-dinamometre-496171',2.4,4.1,90,225,3.8,200)],[(1,125),(1,165),(0,205),(0,255),(0,315)]),
+ 'gt4':([(G_+'mini-vites-669623',4.1,9.1,75,225,8,195),(G_+'mini-vites-669623',1.0,3.6,38,130,2.6,85)],[(1,62),(0,90),(0,115),(0,150),(0,185),(0,210)]),
+ 'gv8':([(G_+'maserati-kalkis-585215',8.1,9.7,80,225,9.4,212),(G_+'maserati-kalkis-585215',10,12.2,150,220,11,190)],[(0,115),(0,150),(0,182),(0,214)]),
+ 'gyr':([(G_+'eski-yaris-arabasi-472610',26,32,70,165,31,155)],[(0,88),(0,105),(0,128),(0,152)])}
 kw=butter(2,170,'hp',fs=SR,output='sos');guc=lambda x:float(np.sqrt((sosfilt(kw,np.tile(x,2))[len(x):]**2).mean()))
 def bant(x,a,b):P=abs(np.fft.rfft(x))**2;f=np.fft.rfftfreq(len(x),1/SR);return 10*np.log10(P[(f>=a)&(f<b)].sum()/P.sum()+1e-9)
 def uzat(o,per,sure,rng=np.random.default_rng(3)):
@@ -61,13 +67,14 @@ if __name__=='__main__':
         n=int(len(e)/k);y=np.interp(np.arange(n)*k,np.arange(len(e)),e);g=int(.3*SR);N=int(2.7*SR);w=np.linspace(0,np.pi/2,g);d=y[:N].copy();d[:g]=y[:g]*np.sin(w)+y[N:N+g]*np.cos(w);d=d/guc(d)*.1;b=(np.clip(d,-1,1)*32000).astype('<i2').tobytes();L.append({'k':'G'+str(round(547*k)),'o':len(G)//2,'n':len(b)//2});G+=b
     h=json.dumps(L).encode();h+=b' '*((4-(8+len(h))%4)%4);open(f'{CIK}/vol.bin','wb').write(struct.pack('<II',len(h),SR)+h+G)
     for ad,(kay,dev) in TAKIM.items():
+        if YAL and ad not in YAL:continue
         Z=[(oku(f'{KL}/{k[0]}.mp3'),)for k in kay];Z=[(z[0],*sirt(z[0],*k[1:]))for z,k in zip(Z,kay)];L=[];G=b'';F=[]
         for i,fk in dev:
             d,r,s=dongu(*Z[i],fk);F.append((fk,d,r,s))
         for fk,d,r,s in F:
-            P=np.fft.rfft(d);f=np.fft.rfftfreq(len(d),1/SR);P*=(f/45)**2/(1+(f/45)**4)**.5/(1+(f/7000)**4)**.5
+            P=np.fft.rfft(d);f=np.fft.rfftfreq(len(d),1/SR);P*=(f/45)**2/(1+(f/45)**4)**.5/(1+(f/(3800 if ad[0]=='g' else 7000))**4)**.5
             # döngülerin rengi birbirine yaklaşsın: orta bant gövdeye göre en çok -14, en az -4 dB
-            d=np.fft.irfft(P,len(d));o=bant(d,400,2500);h=float(np.clip(o,-9,-4)-o);h=float(np.clip(h,-6,12));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(h*np.clip(np.log2(np.maximum(f,1)/200)/1.2,0,1)/20),len(d))
+            d=np.fft.irfft(P,len(d));o=bant(d,400,2500);h=float(np.clip(o,-9,-6 if ad[0]=='g' else -4)-o);h=float(np.clip(h,-6,12));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(h*np.clip(np.log2(np.maximum(f,1)/200)/1.2,0,1)/20),len(d))
             # yalnız dipten gelen motor telefonda duyulmaz: 130 Hz altı en çok 5 dB iner
             z=float(np.clip(bant(d,0,130)+5,0,5));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(-z*np.clip(np.log2(200/np.maximum(f,1))/.8,0,1)/20),len(d));d=d/guc(d)*.115;t=abs(d).max()
             if t>.9:d=np.tanh(d/t*1.3)*.9/np.tanh(1.3)
