@@ -74,7 +74,9 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Erzurum pisti: yol, binalar, teleferikler ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p6.bin` ve `src/erzurum.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
-- Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
+- Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
+- Çim ve kaya dokusu: ambientCG, CC0.
+- Efekt, ortam ve motor kayıtları (`public/v/ses.bin`) ElevenLabs ses efekti modeliyle bu oyun için üretildi. Oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
 ## İstanbul pistleri
@@ -110,6 +112,27 @@ Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuz
 Bilinen sınırlar: yol gerçeğinden geniştir ve en sert yokuşları yumuşatılmıştır. Yükseklik verisi 30 metrelik olduğu için kayalıkların dik yüzü `kur.py` içinde ayrıca biçimlenir. Bina yükseklikleri ve cepheleri tahminidir. Aşağı Gövhər Ağa camisi geniş yola sığsın diye birkaç metre geri çekildi. Cıdır düzündeki son 900 metre çayır yolu olarak kuruldu. Camilerin tuğla desenleri yazılı kaynaktaki tarife göre çizildi, biçimleri sadeleştirildi. Rampalar, uçurum aralıkları, insanlar, atlar ve çadırlar oyun için eklendi.
 
 Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.80` ile `uretim/baku/1_veri.py segment|building|water|land_use|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/susa/hat.py` (`src/susa.js`), `node uretim/susa/veri.mjs > /tmp/susa.json`, `kur.py` (`public/v/h/p7.bin`) ve en son `node uretim/gorus.mjs 7`.
+
+## Kapadokya pisti
+
+`kapadokya` gerçek yolu izler: Paşabağ peribacalarından Çavuşin'e, Gül Vadisi'nin toprak yolundan Göreme sokaklarına, oradan Uçhisar Kalesi'nin altına. 11,6 km, tek yön. Yolun yeri, arazinin yüksekliği, 2200'den fazla binanın yeri, haritadaki kayalıklar ve bağlar gerçektir. Sabah ışığında 74 balon vardır; yerdekiler şişirilir, havadakiler `src/hafif.js` içinde tek çizimle yavaşça süzülür.
+
+Bilinen sınırlar: yol gerçeğinden geniştir. Peribacalarının çoğunun haritada tek tek yeri yoktur, tarif edilen kümelere göre yerleştirilir ve biçimleri `kur.py` içindeki profillerden üretilir. Bina yükseklikleri ve cepheleri tahminidir. Rampalar, insanlar, develer, atlar, tezgâhlar ve balonların yeri oyun için eklendi.
+
+Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/1_veri.py` (`segment|building|water|land_use|land|infrastructure`) ve `uretim/baku/2_yukseklik.py`, sonra `uretim/kapadokya/hat.py` (`src/kapadokya.js`), `node uretim/kapadokya/veri.mjs > /tmp/kapadokya.json`, `kur.py` (`public/v/h/p8.bin`) ve en son `node uretim/gorus.mjs 8`.
+
+## Serbest gezinti
+
+Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yolun dışındaki yan sokaklara girilmez. TV odasında henüz yoktur.
+
+## Yaşayan sokak
+
+Şuşa ve Kapadokya'daki insanlar ve park etmiş araçlar haritaya pişirilmez. Harita kurucusu (`insan()`, `araba()`, `yasam()`; `uretim/susa/kur.py`) yalnız yerlerini yazar: `H.insan` her kişinin yürüyebileceği boş kaldırımı, `H.park` aracın yerini tutar.
+
+- `src/canli.js`: insanlar. Yürür, bekler, telefona bakar, el sallar, alkışlar, üstüne gelen araçtan ve kornadan kaçar. Yalnız görüntüdür, her telefon kendininkini hesaplar, yarışa karışmaz, kimseye çarpılmaz. Kemikler köşe gölgelendiricisinde oynar, on altı kişi tek çizimdir.
+- `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir.
+- Serbest gezintide trafik: `src/sim.js` içindeki `surucu()` ve `akisaKoy()`. Sekiz araç kendi şeridinde gider, virajda yavaşlar, öndekine çarpmadan durur, yolu tıkayana korna çalar. Oyuncudan uzaklaşan araç görünmeyecek kadar uzağa yeniden konur. Gerçekte tek yönlü olan İstanbul ve Kadıköy yollarında karşıdan gelen olmaz.
+- Test: `node --test test/canli.test.mjs`.
 
 ## Görünmeyeni çizmemek
 
@@ -157,6 +180,10 @@ Eski Sovyet araçlarının oranları ve yüz ayrıntıları (`uretim/yeni.mjs`) 
 Telefondaki yarış motoru (`src/hafif.js`) camı, farın camını ve stop camını gökyüzünden sonra ayrı ve saydam bir geçişte çizer; içerisi ve lambanın içi bu yüzden görünür.
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
+
+## Efekt ve ortam sesleri
+
+`uretim/ses.py` üretilmiş kayıtları keser, tizini kısar, döngüleri kesintisiz bağlar ve `public/v/ses.bin` içine yazar. Ham kayıtlar depoda durmaz. Motor sesinde iki katman vardır: aracın kendi hesaplanmış örnekleri ve motor düzenine göre (V8, V12, sıra 6, eski sıra 4, dizel, elektrik) seçilen kayıt. Kaydın devri ana perdesinden hesaplanır, böylece iki katman aynı perdede kalır (`KAT`, `src/audio.js`). Ortam sesi haritaya göre değişir (`ORT`). Sesler kulakla değil ölçümle ayarlandı.
 
 ## Motor sesleri
 

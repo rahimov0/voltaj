@@ -49,6 +49,7 @@ def al(p,cols,out):
 J={'segment':('theme=transportation/type=segment/',['id','subtype','class','subclass','names','road_flags','level_rules','connectors','access_restrictions']),
 'building':('theme=buildings/type=building/',['height','num_floors','names','class']),
 'water':('theme=base/type=water/',['subtype','class','names']),
+'land':('theme=base/type=land/',['subtype','class','names','elevation']),
 'land_use':('theme=base/type=land_use/',['subtype','class','names']),
 'infrastructure':('theme=base/type=infrastructure/',['subtype','class','names','height'])}
 k=sys.argv[1];al(*J[k],k)

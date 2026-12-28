@@ -24,11 +24,11 @@ VOLTAJ - THIRD PARTY NOTICES
    - Overture Maps Foundation, release 2026-12-16.0   https://docs.overturemaps.org/attribution/
    - Elevation: Mapzen Terrain Tiles on AWS Open Data (SRTM, GMTED2010, ETOPO1)
      https://registry.opendata.aws/terrain-tiles/
-     Files: public/v/h/p3.bin, p5.bin, p6.bin, p7.bin, src/istanbul.js, src/baku.js, src/erzurum.js, src/susa.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/, uretim/baku/, uretim/erzurum/, uretim/susa/)
+     Files: public/v/h/p3.bin, p5.bin, p6.bin, p7.bin, p8.bin, src/istanbul.js, src/baku.js, src/erzurum.js, src/susa.js, src/kapadokya.js (derived, shared under ODbL 1.0; scripts in uretim/istanbul/, uretim/baku/, uretim/erzurum/, uretim/susa/)
 
 5. Textures and sounds
    - ambientCG grass and rock textures, CC0   https://ambientcg.com
-   - SFX Kit (Wyzowl) hit, explosion and interface samples, CC0
+   - Sound effects, ambience and engine recordings in public/v/ses.bin: generated for this game with ElevenLabs text to sound effects; part of the game, not redistributable as a standalone sound library
 
 6. Font, loaded from Google Fonts, not shipped
    - Barlow and Barlow Condensed, SIL Open Font License 1.1   https://github.com/jpt/barlow

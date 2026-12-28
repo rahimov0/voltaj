@@ -14,9 +14,11 @@ export const THEMES={
  baku:{fog:'#b8cad6',fd:.0006,sun:[[-.52,.56,.62],'#fff0d2',4.5],hemi:['#a9c6e8','#94866a',.75],sky:{z:[.055,.17,.43],h:[.62,.75,.86],g:[.24,.21,.16],cl:.36,cs:1.15,cc:[1.,.98,.94]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1},
  ciftlik:{fog:'#b8c9d1',fd:.0008,sun:[[-.52,.56,.62],'#fff0d2',4.4],hemi:['#a9c6e8','#8f8258',.75],sky:{z:[.06,.18,.43],h:[.63,.75,.84],g:[.24,.22,.14],cl:.42,cs:1.15,cc:[1.,.98,.94]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1},
  kar:{fog:'#ccdbeb',fd:.0006,sun:[[-.52,.56,.62],'#fff1dc',4.4],hemi:['#b9d0ef','#c9d6e6',1.],sky:{z:[.07,.19,.44],h:[.72,.80,.88],g:[.6,.66,.72],cl:.42,cs:1.15,cc:[1.,.99,.97]},env:1.,wet:0,lamp:0,exp:.72,bloom:.1,road:'#f4f8ff',night:0,sat:1},
- susa:{fog:'#b4c8d6',fd:.0005,sun:[[-.52,.56,.62],'#fff0d2',4.5],hemi:['#a9c6e8','#7f8a5c',.75],sky:{z:[.05,.17,.44],h:[.62,.76,.88],g:[.2,.24,.14],cl:.46,cs:1.1,cc:[1.,.985,.95]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1}};
+ susa:{fog:'#b4c8d6',fd:.0005,sun:[[-.52,.56,.62],'#fff0d2',4.5],hemi:['#a9c6e8','#7f8a5c',.75],sky:{z:[.05,.17,.44],h:[.62,.76,.88],g:[.2,.24,.14],cl:.46,cs:1.1,cc:[1.,.985,.95]},env:.95,wet:0,lamp:0,exp:.72,bloom:.1,road:'#fbf6ee',night:0,sat:1},
+ // Kapadokya: gün doğumundan az sonra, balonların uçtuğu saat
+ kapadokya:{fog:'#dccdbb',fd:.0005,sun:[[.62,.44,.52],'#ffdcae',4.7],hemi:['#b4c4e0','#b09a78',.8],sky:{z:[.10,.22,.46],h:[.86,.74,.62],g:[.34,.29,.22],cl:.3,cs:1.1,cc:[1.,.93,.84]},env:.95,wet:0,lamp:0,exp:.74,bloom:.1,road:'#fff4e2',night:0,sat:1}};
 // açık havada far ve neon ışığı görünmez
-export const gunduz=()=>['sahil','ciftlik','baku','kar','susa'].includes(TR.theme);
+export const gunduz=()=>['sahil','ciftlik','baku','kar','susa','kapadokya'].includes(TR.theme);
 const edge=(i,q)=>{const a=AO[i],w=W[i];return a===a&&Math.sign(a)===q?Math.max(w,Math.abs(a)+TR.alt.w):w};
 const isSplit=i=>{const a=AO[i];return a===a&&Math.abs(a)-TR.alt.w>W[i]};
 function ribbon(prof,a=0,b=N,vs=20,ok,hw){const P=[],U=[],I=[],H=[],f=typeof prof==='function'?prof:()=>prof,n=f(a%N).length;for(let i=a;i<=b;i++){const j=i%N,s=i*DS;for(const[d,y,u]of f(j)){P.push(px[j]-tz[j]*d,py[j]+y,pz[j]+tx[j]*d);U.push(u||0,s/vs);if(hw)H.push(hw(j))}}

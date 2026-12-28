@@ -292,34 +292,50 @@ def yanyol():
         if d[-1]<4:continue
         t=np.arange(0,d[-1]+3.9,4.);K=np.c_[np.interp(t,d,q[:,0]),np.interp(t,d,q[:,1])]
         if kenar(K[:,0],K[:,1])[0].min()>200:continue
-        T_=np.gradient(K,axis=0);T_/=np.maximum(np.hypot(*T_.T),1e-6)[:,None];w=YANGEN[sg_['class']];nn=np.c_[-T_[:,1],T_[:,0]]*w;L_,R_=K-nn,K+nn;e0=kenar(K[:,0],K[:,1])[0];eL,eR=kenar(L_[:,0],L_[:,1])[0],kenar(R_[:,0],R_[:,1])[0];kent=(K[:,0]>-520)&(K[:,1]<700)&(evden(K[:,0],K[:,1])<60);y=np.maximum(np.maximum(zem(K[:,0],K[:,1]),zem(L_[:,0],L_[:,1])),zem(R_[:,0],R_[:,1]))+.16;y=np.convolve(np.r_[y[0],y,y[-1]],[.25,.5,.25],'valid');yk_=np.minimum(np.minimum(eL,eR),e0)<1.5;y=np.where(yk_,np.minimum(y,Y[kenar(K[:,0],K[:,1])[1]]+.05),y);u=np.array([a_ for a_ in(sg_['road_flags'] or []) if set(a_['values'])&{'is_tunnel','is_bridge'}],dtype=object);ar=[f['between'] or [0,1] for f in u];atla=np.array([any(a_<=v/d[-1]<=b_ for a_,b_ in ar) for v in t]);ok=(np.minimum(np.minimum(eL,eR),e0)>.3)&(np.minimum(np.minimum(eL,eR),e0)<205)&~atla
+        T_=np.gradient(K,axis=0);T_/=np.maximum(np.hypot(*T_.T),1e-6)[:,None];w=YANGEN[sg_['class']];nn=np.c_[-T_[:,1],T_[:,0]]*w;L_,R_=K-nn,K+nn;e0=kenar(K[:,0],K[:,1])[0];eL,eR=kenar(L_[:,0],L_[:,1])[0],kenar(R_[:,0],R_[:,1])[0];kent=(K[:,0]>-520)&(K[:,1]<700)&(evden(K[:,0],K[:,1])<60);y=np.maximum(np.maximum(zem(K[:,0],K[:,1]),zem(L_[:,0],L_[:,1])),zem(R_[:,0],R_[:,1]))+.16;y=np.convolve(np.r_[y[0],y,y[-1]],[.25,.5,.25],'valid');yk_=np.minimum(np.minimum(eL,eR),e0)<1.5;y=np.where(yk_,np.minimum(y,Y[kenar(K[:,0],K[:,1])[1]]+.05),y);u=np.array([a_ for a_ in(sg_['road_flags'] or []) if set(a_['values'])&{'is_tunnel','is_bridge'}],dtype=object);ar=[f['between'] or [0,1] for f in u];atla=np.array([any(a_<=v/d[-1]<=b_ for a_,b_ in ar) for v in t]);kj=kenar(K[:,0],K[:,1])[1];kos=(np.abs(T_[:,0]*TX[kj]+T_[:,1]*TZ[kj])>.82)&(np.minimum(np.minimum(eL,eR),e0)<13);kos=np.convolve(np.r_[kos[0],kos,kos[-1]].astype(float),[1,1,1],'valid')>1.5;yL,yR=zem(L_[:,0],L_[:,1])+.16,zem(R_[:,0],R_[:,1])+.16;yM=np.maximum((yL+yR)/2,zem(K[:,0],K[:,1])+.16);eg=np.clip((yR-yL)/2,-.22*w,.22*w);yM=np.maximum(yM,np.maximum(yL+eg,yR-eg));sm_=lambda q:np.convolve(np.r_[q[0],q,q[-1]],[.25,.5,.25],'valid');yM,eg=sm_(yM),sm_(eg);yk2=np.minimum(np.minimum(eL,eR),e0)<1.5;tav=Y[kj]+.05;yA=np.where(yk2,np.minimum(yM-eg,tav),yM-eg);yB=np.where(yk2,np.minimum(yM+eg,tav),yM+eg);bosL,bosR=yA-yL,yB-yR;ok=(np.minimum(np.minimum(eL,eR),e0)>.3)&(np.minimum(np.minimum(eL,eR),e0)<205)&~atla&~kos&(np.maximum(bosL,bosR)<2.6)
         for i in range(len(t)-1):
             if not(ok[i] and ok[i+1]):continue
-            tex='iz' if sg_['class']=='track' or(K[i,1]>1000 and sg_['class'] in('service','residential')) else 'sokak' if kent[i] else 'yanyol';a_,b_=(.2,.8) if tex=='iz' else(.1,.9);v0,v1=t[i]/26,t[i+1]/26;o=math.floor(v0);V=[(L_[i,0],y[i],L_[i,1]),(R_[i,0],y[i],R_[i,1]),(R_[i+1,0],y[i+1],R_[i+1,1]),(L_[i+1,0],y[i+1],L_[i+1,1])];x_=np.array(V);n+=1
+            tex='iz' if sg_['class']=='track' or(K[i,1]>1000 and sg_['class'] in('service','residential')) else 'sokak' if kent[i] else 'yanyol';a_,b_=(.2,.8) if tex=='iz' else(.1,.9);v0,v1=t[i]/26,t[i+1]/26;o=math.floor(v0);V=[(L_[i,0],yA[i],L_[i,1]),(R_[i,0],yB[i],R_[i,1]),(R_[i+1,0],yB[i+1],R_[i+1,1]),(L_[i+1,0],yA[i+1],L_[i+1,1])];x_=np.array(V);n+=1
             dort(tex,sy(*K[i]),*V,[(a_,v0-o),(b_,v0-o),(b_,v1-o),(a_,v1-o)],(1-.42*golge(x_[:,0],x_[:,2])[:,None])*np.ones(3),(0,1,0),dek=0)
+            for p,r,b0,b1,ys in((V[0],V[3],bosL[i],bosL[i+1],-1),(V[1],V[2],bosR[i],bosR[i+1],1)):
+                if max(b0,b1)<.12:continue
+                nx=nn[i]*ys/w;q0,q1=max(b0,0)+.5,max(b1,0)+.5;dort('toprak',sy(*K[i]),p,r,(r[0]+nx[0]*q1*.8,r[1]-q1,r[2]+nx[1]*q1*.8),(p[0]+nx[0]*q0*.8,p[1]-q0,p[2]+nx[1]*q0*.8),[(0,0),(.9,0),(.9,q1/4.5),(0,q0/4.5)],(.80,.80,.70),(nx[0],.8,nx[1]),cift=1)
     print('yan yol parçası',n)
 # ——— insanlar, atlar, çadırlar, park etmiş araçlar
 GIYSI=[(.90,.20,.16),(.18,.40,.78),(1.1,1.08,1.02),(1.0,.66,.16),(.22,.56,.38),(.56,.26,.54),(.18,.19,.24),(.86,.80,.66)]
 
+INSAN=[];PARK=[]
 def insan(x,y,z,aci):
-    """seyirci: pantolon, gömlek ya da elbise, kollar; kimi el sallar, kimi telefonla çeker"""
-    T=Yer(x,y,z,aci);s=sy(x,z);k=dict(kucuk=1);b=rr(.92,1.06);kad=rr(0,1)<.45;c=np.array(random.choice(GIYSI));pan=random.choice([(.16,.18,.26),(.14,.14,.16),(.42,.38,.32),(.24,.30,.44)]);ten=(.92,.68,.54);sac=random.choice([(.12,.09,.08),(.22,.15,.10),(.30,.28,.27)]);ey=lambda q:[h*b for h in q];kol=random.choice((0,0,0,1,2,2))
-    if kad and rr(0,1)<.5:donel(T,s,'duz',ey([.42,.95,1.18,1.44,1.50]),[.25,.17,.19,.17,.06],[c,c,c,c],n=7,**k);[cubuk('duz',s,T(q*.08,0,0),T(q*.08,.5*b,0),.05,ten,**k) for q in(-1,1)]
-    else:
-        for q in(-1,1):cubuk('duz',s,T(q*.10,0,.02*q),T(q*.09,.84*b,0),.075,pan,**k)
-        donel(T,s,'duz',ey([.78,.92,1.24,1.43,1.50]),[.16,.18,.215,.18,.06],[c*.9,c,c,c],n=7,**k)
-    kure(T,s,'duz',(0,1.64*b,0),(.105,.135,.12),lambda X,Y_,Z_:sac if Y_>.8 or(Z_<.12 and Y_>-.6) else ten,8,6,**k)
-    for q in(-1,1):
-        o=T(q*.20,1.40*b,0);e_,el=((T(q*.27,1.16*b,.02),T(q*.25,.88*b,.08)) if kol==0 else (T(q*.38,1.62*b,.02),T(q*.34,1.92*b,.05)) if kol==1 else (T(q*.24,1.18*b,.14),T(q*.07,1.44*b,.30)));cubuk('duz',s,o,e_,.05,c*.95,**k);cubuk('duz',s,e_,el,.038,ten,**k)
+    """haritaya çizilmez: yeri dosyaya yazılır, oyunda yürüyen, el sallayan, arabadan kaçan kişi olur (src/canli.js)"""
+    INSAN.append((float(x),float(z),aci))
 def araba(x,z,aci):
-    y=float(zem(x,z));T=Yer(x,y,z,aci);s=sy(x,z);c=random.choice([(.62,.12,.12),(.14,.26,.46),(.92,.93,.94),(.16,.17,.19),(.62,.64,.66),(.86,.86,.84),(.28,.40,.32)]);kutu(T,s,'duz',-.86,.86,.32,.92,-2.1,2.1,c,9)
-    P4=[(-1.5,.92),(-1.05,1.42),(.45,1.42),(1.15,.92)]
-    for (a,h0),(b,h1) in zip(P4,P4[1:]):dort('duz',s,T(-.78,h0,a),T(.78,h0,a),T(.72,h1,b),T(-.72,h1,b),u4,c if h0==h1 else(.16,.20,.25),T.yon(0,b-a,-(h1-h0)))
-    for q in(-1,1):
-        V=np.array([T(q*(.79 if h<1 else .73),h,a) for a,h in P4]);ekle('duz',s,V,u4,isik([T.yon(q,.2,0)]*4)*np.array((.18,.22,.27)),[0,1,2,0,2,3],cift=1)
-        for zz in(-1.35,1.35):A=Yer(0,0,0);A.o=T(q*.80,.33,zz);A.r,A.f=T.r,T.f;donel(A,s,'duz',[-.12,.12],[.33,.33],[(.08,.08,.09)],n=10,yatay=True,kucuk=1);donel(A,s,'duz',[q*.13,q*.12],[.24,.02],[(.55,.56,.58)],n=10,yatay=True,kucuk=1)
-        dort('duz',s,T(q*.8,.6,2.11),T(q*.45,.6,2.11),T(q*.45,.78,2.11),T(q*.8,.78,2.11),u4,(1.3,1.28,1.2),T.yon(0,0,1),cift=1,kucuk=1);dort('duz',s,T(q*.8,.6,-2.11),T(q*.5,.6,-2.11),T(q*.5,.78,-2.11),T(q*.8,.78,-2.11),u4,(.75,.10,.08),T.yon(0,0,-1),cift=1,kucuk=1)
-    DOLU.append((x,z,2.3));golge_yapi([tuple(T(a,0,b)[[0,2]]) for a,b in((-.9,-2.1),(.9,-2.1),(.9,2.1),(-.9,2.1))],1.2)
+    """park etmiş araç: gölgesi haritaya pişer, aracın kendisi oyunda gerçek araç modeliyle çizilir"""
+    y=float(zem(x,z));PARK.append([round(float(v),2) for v in(x,y,z,aci)]);T=Yer(x,y,z,aci);DOLU.append((x,z,2.3));golge_yapi([tuple(T(a,0,b)[[0,2]]) for a,b in((-.9,-2.1),(.9,-2.1),(.9,2.1),(-.9,2.1))],1.2)
+def yasam():
+    """her kişi için: yer, bakış, yol boyunca geri ve ileri boş kaldırım, arkasındaki boşluk ve o çizginin yola göre yüksekliği. Bütün eşyalar konduktan sonra çalışır"""
+    O=[]
+    for x,z,aci in INSAN:
+        i=int(kenar(x,z)[1]);q=float(yan(x,z,i));f=(x-P[i,0])*TX[i]+(z-P[i,1])*TZ[i];s=float(SS[i]+f);e=float(kenar(x,z)[0]);y=float(zem(x,z))
+        YAK=[d_ for d_ in DOLU if abs(d_[0]-x)<34+d_[2] and abs(d_[1]-z)<34+d_[2]]
+        def yol(e_,s_,m=.32):
+            a,b,_=yanda(s_,q,e_)
+            if any(math.hypot(a-X,b-Q)<=r+m for X,Q,r in YAK) or float(kenar(a,b)[0])<=.5:return None
+            return a,b,float(zem(a,b))
+        L=[]
+        for yo in(-1,1):
+            k=0;o=y;D=[]
+            while k<14 and -ON+20<s+yo*2*(k+1)<SON-20:
+                v=yol(e,s+yo*2*(k+1));m=yol(e,s+yo*(2*k+1))
+                if v is None or m is None or abs(v[2]-o)>.42:break
+                D.append(v[2]-float(at(s+yo*2*(k+1))[1]));o=v[2];k+=1
+            L.append(D)
+        g=0.
+        while g<2.2:
+            v=yol(e+g+.4,s,.3)
+            if v is None or abs(v[2]-y)>.12+.3*(g+.4) or kentte(i) and e+g>2.3:break
+            g+=.4
+        O.append([round(x,2),round(y,2),round(z,2),round(float(aci)%6.2832,2),2*len(L[0]),2*len(L[1]),round(g,1),2]+[round(v,2) for v in(*L[0][::-1],y-float(at(s)[1]),*L[1])])
+    print('yaşayan insan',len(O),'yürüyebilen',sum(a[4]+a[5]>9 for a in O),'park etmiş araç',len(PARK));return O
 def at_(x,z,aci,binici=0,otla=0):
     """Qarabağ atı: altın kızılı donlu, koyu yeleli"""
     y=float(zem(x,z));T=Yer(x,y,z,aci);s=sy(x,z);c=np.array(random.choice([(.80,.47,.20),(.74,.40,.16),(.86,.54,.26),(.52,.29,.15),(.30,.19,.13)]));ko=c*.42;k=dict(kucuk=0);kure(T,s,'duz',(0,1.18,0),(.30,.34,.78),c,10,7,**k);kure(T,s,'duz',(0,1.24,-.55),(.31,.34,.38),c,9,6,**k);kure(T,s,'duz',(0,1.22,.52),(.28,.36,.36),c,9,6,**k)
@@ -559,17 +575,18 @@ for j in range(nz):
             if pl.geom_type!='Polygon' or pl.area<.02:continue
             for v in uclu(pl):cr=(v[1,0]-v[0,0])*(v[2,1]-v[0,1])-(v[1,1]-v[0,1])*(v[2,0]-v[0,0]);yuzey(v,[0,1,2] if cr<0 else[0,2,1]);say+=1
 print('zemin üçgen',say)
-def serit(tex,S,D,yf,U,vs,renk,dek=0,bicim=None,nf=None):
+def serit(tex,S,D,yf,U,vs,renk,dek=0,bicim=None,nf=None,kaya=None):# kaya: dik inen parçalar bu dokuyla, düşey kaplanır
     S=np.asarray(S,float);bol=[0]
     for i in range(1,len(S)):
         if S[i]-S[bol[-1]]>=118 or i==len(S)-1:bol.append(i)
     for a,b in zip(bol,bol[1:]):
         Q=S[a:b+1];d=np.array([D(s) for s in Q]);m=d.shape[1];x,y,z,tx,tz=at(np.repeat(Q[:,None],m,1),d);y=yf(x,y,z,d,Q);de,dr=bicim(Q,d) if bicim else(0.,1.);y=y+de;V=np.stack([x,y,z],-1)
         # ışık yüzeyin kendi eğiminden
-        gs=np.gradient(V,axis=0) if len(Q)>1 else np.zeros_like(V);gd_=np.gradient(V,axis=1);nn=np.cross(gd_,gs);nn=nn*np.sign(nn[...,1:2]+1e-9);C=boya(nn,x,z)*np.array(renk);C=C*(dr[...,None] if bicim else 1.);u=np.broadcast_to(np.asarray(U,float),d.shape) if not callable(U) else U(x,z)[0];v=np.repeat((Q/vs-math.floor(Q[0]/vs))[:,None],m,1) if not callable(U) else U(x,z)[1];I=[]
+        gs=np.gradient(V,axis=0) if len(Q)>1 else np.zeros_like(V);gd_=np.gradient(V,axis=1);nn=np.cross(gd_,gs);nn=nn*np.sign(nn[...,1:2]+1e-9);C=boya(nn,x,z)*np.array(renk);C=C*(dr[...,None] if bicim else 1.);u=np.broadcast_to(np.asarray(U,float),d.shape) if not callable(U) else U(x,z)[0];v=np.repeat((Q/vs-math.floor(Q[0]/vs))[:,None],m,1) if not callable(U) else U(x,z)[1];I=[];J=[];nu=nn/np.maximum(np.linalg.norm(nn,axis=-1,keepdims=True),1e-9);dk=(nu[:-1,:-1,1]+nu[1:,:-1,1]+nu[:-1,1:,1]+nu[1:,1:,1])/4<.80
         for i in range(len(Q)-1):
-            for k in range(m-1):o=i*m+k;I+=[o,o+1,o+m,o+1,o+m+1,o+m]
-        ekle(tex,Q[0]+ON+.1,V,np.stack([u,v],-1),C,I,dek=dek)
+            for k in range(m-1):o=i*m+k;(J if kaya and dk[i,k] else I).extend([o,o+1,o+m,o+1,o+m+1,o+m])
+        if I:ekle(tex,Q[0]+ON+.1,V,np.stack([u,v],-1),C,I,dek=dek)
+        if J:km,kr=kaya[1:];ekle(kaya[0],Q[0]+ON+.1,V,np.stack([np.repeat((Q/km-math.floor(Q[0]/km))[:,None],m,1),(y-y.mean())/km+.5],-1),C/np.array(renk)*np.array(kr),J)
 def adimlar(a,b):# kıvrım ve tümsekte sık, düzde seyrek kesit
     o=[a];s=a
     while s<b-.01:
@@ -583,7 +600,7 @@ for q in(-1,1):
     of=[q*e for e in(KE if q>0 else KE[::-1])]
     for tex,a,b,kal in(('cim',-ON,KENT[0],0),('zemin',*KENT,1),('cayir',KENT[1],SON,0)):
         def yf(x,y,z,d,S,q=q,kal=kal):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;return (y-np.interp(S,SS,UCD_[q])[:,None]*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+(.17*sm(.01,.11,e) if kal else 0)
-        m_=4. if kal else 9.;serit(tex,adimlar(float(a),float(b)),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z,m_=m_:(x/m_-np.round(x.mean()/m_),z/m_-np.round(z.mean()/m_)),9,(1.02,1.02,1.) if not kal else(.98,.97,.94))
+        m_=4. if kal else 9.;serit(tex,adimlar(float(a),float(b)),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z,m_=m_:(x/m_-np.round(x.mean()/m_),z/m_-np.round(z.mean()/m_)),9,(1.02,1.02,1.) if not kal else(.98,.97,.94),kaya=None if kal else('kayalik',46.,(1.12,1.10,1.06)))
 # uçurumun yola bakan yüzü kaya: çimen şeridinin altına iner
 yanyol()
 # yolun iki ucu: taş yığını ve bariyer
@@ -651,4 +668,4 @@ for i,o in enumerate(H0['solids']):
     if o['k']=='koni':continue
     x,y,z,tx,tz=[float(v) for v in at(o['s'],o['d'])];va.append([i,round(x,2),round(y,2),round(z,2),round(math.atan2(tx,tz)+(rr(-.4,.4) if o['k']=='saman' else rr(0,6)),2)])
 H4,b4=Z.eski(KOK+'public/v/h/p4.bin');vr_=[(np.frombuffer(b4(H4[k]['v']),'<f4'),np.frombuffer(b4(H4[k]['i']),'<u2'),b4(H4[k]['d'])) for k in('vr','vt')]# saman balyası ve taş Çiftlik pistinden
-Z.paketle(KOK+'public/v/h/p7.bin',DOKU,dict(ad='susa',sis=sis,sisK=.00017,sisU=.00011,uzak=14500,deniz=None,lamps=[],reds=[],smoke=[],varil=va,isik=H4.get('isik')),(jp(Image.fromarray(np.clip(gk,0,255).astype('uint8')),86)[0],(2048,512)),*vr_)
+Z.paketle(KOK+'public/v/h/p7.bin',DOKU,dict(ad='susa',sis=sis,sisK=.00017,sisU=.00011,uzak=14500,deniz=None,lamps=[],reds=[],smoke=[],varil=va,insan=yasam(),park=PARK,isik=H4.get('isik')),(jp(Image.fromarray(np.clip(gk,0,255).astype('uint8')),86)[0],(2048,512)),*vr_)
