@@ -185,6 +185,16 @@ Telefondaki yarış motoru (`src/hafif.js`) camı, farın camını ve stop camı
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
+## Araç içi ve sürücü
+
+"İçeriden" kamerasında ön panel, göstergeler, direksiyon ve eller `src/kokpit.js` içinde kodla kurulur, indirilen dosyası yoktur. Her aracın ölçüsü `OLCU`, biçimi `BICIM` çizelgesindedir (spor, yarış, geniş, elektrikli, Sovyet, ince direksiyon; altı tür gösterge). Yeni araca iki çizelgede de satır eklenir, `test/kokpit.test.mjs` eksik olanı yakalar.
+
+- Aracın kendi ağındaki eski ön panel çizilmez: `arac3` gölgelendiricisi o bölgeyi keser, düşük kalitede `panelsiz()` üçgenleri atlar.
+- Gösterge saniyede en çok 20, orta ekrandaki harita 5 kez yeniden çizilir. Vites ve devir, motor sesiyle aynı kurala göre hesaplanır. Hız gerçek hızdır; yakıt göstergesi süstür.
+- Direksiyon ön tekerlerin açısından döner, kollar elleri izler.
+- Sürücü tek bir ortak ağdır, bütün araçlarda camın ardında çizilir (orta ve yüksek kalite, rakipler 18-34 m'ye kadar). Yarışta kasklı, serbest gezintide kasksızdır.
+- Bunlar hafif motordadır (telefon, bilgisayar tarayıcısı, zayıf TV). Güçlü TV'lerin tam motoru araç ağının kendi içini kullanır, orada sürücü yoktur.
+
 ## Efekt ve ortam sesleri
 
 `uretim/ses.py` kayıtları keser, katmanlar, döngüleri kesintisiz bağlar ve `public/v/ses.bin` içine yazar. Ham kayıtlar depoda durmaz; betiğin başında hangi klasörleri istediği yazar.
