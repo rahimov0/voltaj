@@ -140,7 +140,7 @@ Yazı tipi Barlow Condensed (SIL OFL 1.1) `public/yazi/` içindedir, internetten
 
 Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.
 
-Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/yeni.mjs && node uretim/hafif.mjs uzak yk oz && node uretim/kucuk.mjs` (sonuncusu garaj ve lobi resimlerini çizer, önce `npm run build` gerekir). `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
+Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/yeni.mjs && node uretim/detay.mjs && node uretim/hafif.mjs uzak yk oz && node uretim/kucuk.mjs` (sonuncusu garaj ve lobi resimlerini çizer, önce `npm run build` gerekir). `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
 
 ## Hız sınıfları
 
@@ -151,6 +151,10 @@ Lobide **Hız sınıfı** seçilir: D (yavaş), C (orta), B (hızlı), A (en hı
 Araçlar pistle ve hız sınıfıyla birlikte değişir (`src/sim.js` içinde `FILO`, `filo`, `uygun`). Bakü'de D sınıfında yalnız eski Sovyet araçları (Altılı, Yeddi, Barja 24, Kozlik 469, Marşrut 65) vardır, C'de çoğu onlardandır; B'de hızlı spor araçlar, A'da süper araçlar gelir. İstanbul'da düşük sınıfta Kanat 131 ve minibüs, çiftlikte arazi araçları vardır. Garaj yalnız o yarışın filosunu gösterir ve telefon her harita için son seçimi hatırlar. Lobideki **Araçlar** ayarı **Serbest** yapılırsa bütün garaj açılır. Oyun gerçek marka adı ve logosu kullanmaz.
 
 Eski Sovyet araçlarının oranları ve yüz ayrıntıları (`uretim/yeni.mjs`) Wikimedia Commons'taki fotoğraflara bakılarak çizildi; fotoğraflar yalnız başvuru içindi, oyunda kullanılmadı. Marka ve logo yoktur.
+
+`uretim/detay.mjs` en son çalışır ve bütün araçları ayrıntılandırır: on iki yol aracına ince LED stop çizgileri, iki renkli arka tampon, içi koyu yuvarlak egzoz, hava kanalı ve ön ızgara; yirmi altı aracın tamamına köşe başına gövde gölgesi (56 yönden ışın, boyada gölgenin karesi saklanır). İşlenmiş dosyanın üstüne ikinci kez çalışmaz. Depodaki `public/v/araclar.bin` ve `araclar0.bin` işlenmiş hâldir; aracı değiştirmeden önce sade hâllerini geri al: `git show 2bafbb8:public/v/araclar.bin > public/v/araclar.bin` ve aynısı `araclar0.bin` için, sonra `yeni.mjs`, `detay.mjs`, `hafif.mjs uzak yk oz`, `npm run build`, `kucuk.mjs`.
+
+Telefondaki yarış motoru (`src/hafif.js`) camı, farın camını ve stop camını gökyüzünden sonra ayrı ve saydam bir geçişte çizer; içerisi ve lambanın içi bu yüzden görünür.
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
