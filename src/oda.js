@@ -35,6 +35,8 @@ export class Oda{
  it(){const cfg={...this.cfg,bots:Math.min(this.cfg.bots,this.botSinir())},pl=this.pl.map(q=>[q.name,q.car,q.col,q.on?1:0]);for(const p of this.canli())this.ver(p,{t:'lob',tel:1,me:{n:this.pl.indexOf(p)+1,name:p.name,tv:-1,ph:1,hz:p.hz,...look(p)},cap:p===this.ben,mode:this.mode,cfg,tvs:[],pl})}
  // herkes pisti indirmeden yarış başlamaz; en çok 20 saniye beklenir. Kuran telefon hazır olmadan hiç başlamaz
  hazirla(){if(this.bT)return;const t0=Date.now(),bak=()=>{const e=this.canli().filter(p=>p.hz!==this.cfg.pist);if(!e.length||!e.includes(this.ben)&&Date.now()-t0>2e4){clearInterval(this.bT);this.bT=0;this.bilgi('');this.basla();return true}this.bilgi(e.includes(this.ben)?'Pist yükleniyor…':e.map(p=>p.name).join(', ')+' pisti yüklüyor…')};if(!bak())this.bT=setInterval(bak,250)}
+ // kuran telefon yükleme ekranından vazgeçti
+ vazgec(){if(!this.bT)return;clearInterval(this.bT);this.bT=0;this.bilgi('')}
  bilgi(m){if(m!==this.bM){this.bM=m;for(const p of this.canli())this.ver(p,{t:'bilgi',m})}}
  basla(){const a=this.canli();this.mode='yaris';this.dur=false;this.no++;this.son=0;this.q=[];
   this.sim=new Sim(a.map(p=>({id:p.id,name:p.name,...look(p)})),{track:this.cfg.pist,gez:!!this.cfg.gez,trafik:Math.min(8,this.botSinir()),bots:this.cfg.gez?0:Math.min(this.cfg.bots,this.botSinir()),diff:this.cfg.diff,laps:this.cfg.laps,sinif:this.cfg.sinif,serbest:!!this.cfg.serbest});

@@ -1,4 +1,4 @@
-import {MOTOR} from './motor.js';import {CARS,SINIF,COLS,RIMS,NEONS,KAPS,NITS,filo} from './sim.js';import {Showroom} from './render.js';import {h,set} from './hud.js';import {TRACKS} from './track.js';import {loadCar,adres} from './assets.js';
+import {MOTOR} from './motor.js';import {CARS,SINIF,COLS,RIMS,NEONS,KAPS,NITS,filo} from './sim.js';import {Showroom} from './render.js';import {jant} from './cars.js';import {h,set} from './hud.js';import {TRACKS} from './track.js';import {loadTek,adres} from './assets.js';
 // Garaj: TV'de klavye oyuncusu, telefonda herkes için aynı bileşen
 const ST=[['Hız',c=>(c.top-58)/10],['İvme',c=>(c.acc-19)/15],['Yol tutuş',c=>(c.grip-36)/23],['Zırh',c=>c.hp/330],['Fren',c=>(c.fren-.72)/.52],['Drift',c=>c.dr/1.65]];
 export const kucuk=i=>adres('o/a/'+CARS[i].id+'.webp');// aracın küçük resmi (uretim/kucuk.mjs)
@@ -24,6 +24,9 @@ export class Garage{
   this.cm.replaceChildren(...ST.map(([n,f])=>{const a=Math.max(.04,Math.min(1,f(c))),b=Math.max(.04,Math.min(1,f(me))),u=h('u'),m=h('i');u.style.width=a*100+'%';m.style.left=b*100+'%';return h('div','',h('small','',n),h('p','',u,this.see!==this.o.car?m:null))}));
   for(const b of this.list.children){b.className='gc'+(b._i===this.see?' on':'')+(this.open(b._i)?'':' kl');b.setAttribute('aria-pressed',b._i===this.see)}
   for(const s of this.sws)for(const b of s.lastChild.children)b.classList.toggle('on',this.o[b._k]===b._i);for(const p of this.ops)p._u();this.ops[1].style.display=c.arazi?'none':'';if(tell===1)this.on(this.o)}
- async start(){if(this.raf||this.go)return;this.go=1;try{await loadCar(false);if(!this.go)return;if(!this.sr)this.sr=new Showroom(this.cv);setTimeout(()=>this.raf&&loadCar(true).catch(()=>{}),2500)}catch(e){this.cv.style.display='none';this.go=0;return}this.go=0;if(this.raf)return;let l=performance.now();const f=t=>{this.raf=requestAnimationFrame(f);this.sr.set({...this.o,car:this.see});this.sr.draw(Math.min(.1,(t-l)/1000));l=t;if(!this.cizdi&&this.cv.clientWidth){this.cizdi=1;this.v.style.backgroundImage='none'}};this.raf=requestAnimationFrame(f)}
- stop(){this.go=0;cancelAnimationFrame(this.raf);this.raf=0}}
+ // bakılan araç inene kadar resmi görünür; önce orta, sonra en ayrıntılı hâli iner. İnmezse birkaç saniye sonra yeniden denenir
+ iste(){const i=this.see,r=jant(i,this.o.rim),k=i+'.'+r;if(k===this.is)return;this.is=k;this.hz=0;const al=hi=>Promise.all([i,r].filter(x=>x>=0).map(x=>loadTek(x,hi))),tamam=()=>this.is===k;
+  al(false).then(()=>{if(!tamam())return;this.hz=1;setTimeout(()=>{if(tamam()&&this.raf)al(true).catch(()=>{if(tamam())this.is=''})},350)}).catch(()=>{if(tamam())setTimeout(()=>{if(tamam())this.is=''},3000)})}
+ start(){if(this.raf)return;if(!this.sr)try{this.sr=new Showroom(this.cv)}catch(e){this.cv.style.display='none';return}let l=performance.now();const f=t=>{this.raf=requestAnimationFrame(f);this.iste();if(this.hz){this.sr.set({...this.o,car:this.see});this.sr.draw(Math.min(.1,(t-l)/1000))}l=t;const g=!!this.hz&&this.cv.clientWidth>0;if(g!==this.cizdi){this.cizdi=g;this.cv.style.visibility=g?'':'hidden';this.v.style.backgroundImage=g?'none':'url("'+kucuk(this.see)+'")'}};this.raf=requestAnimationFrame(f)}
+ stop(){cancelAnimationFrame(this.raf);this.raf=0}}
 export const clean=o=>({car:Math.max(0,Math.min(CARS.length-1,o.car|0)),col:Math.max(0,Math.min(10,o.col|0)),rim:Math.max(0,Math.min(3,o.rim|0)),neon:Math.max(0,Math.min(6,o.neon|0)),kap:Math.max(0,Math.min(5,o.kap|0)),nit:Math.max(0,Math.min(3,o.nit|0))});

@@ -235,3 +235,9 @@ Pist, doku ya da araç modeli değişince hazır dosyaları yeniden üret: `node
 ## Raporlar
 
 [Denetim](AUDIT_REPORT.md) · [Düzeltmeler](FIXES_REPORT.md) · [Performans](PERFORMANCE_REPORT.md) · [Güvenlik](SECURITY_REPORT.md) · [Testler](TEST_REPORT.md)
+
+## Dosyaların telefona inişi
+
+- `src/indir.js`: bağlantı 8 saniye donarsa iniş bırakılır ve kaldığı yerden sürer. İnen büyük dosya tarayıcının deposunda (`caches`, `voltaj-1`) saklanır, içeriğin özeti her seferinde denetlenir. Sayfa açıkken yeni sürüm yayınlanırsa sayfa bir kez kendini yeniler.
+- `yap.mjs` pistleri `uretim/paket.mjs` ile paketler (köşe ve üçgen listeleri meshopt ile küçülür), telefon `src/paket.js` ile açar. `public/v/h` içindeki dosyalar değişmez. Araç dosyası da araç araç ayrılır (`v/a`, `v/a0`): garajda yalnız bakılan araç iner.
+- Başka harita seçilince süren iniş durur. Sesler haritadan sonra iner.
