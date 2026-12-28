@@ -21,4 +21,10 @@ for(const[no,dosya]of[[7,'p7'],[8,'p8']])test('insanlar kaldırımda yürür, yo
   // kişinin üstüne doğru hızlı araç
   const p=K.L.find(p=>(p.r[6]||0)>=.8&&Math.abs(p.d)-X.W[X.idx(p.s)]<2.4);assert.ok(p);const e=X.at(p.s,p.d),d0=Math.abs(p.d),h=e.h,car={x:e.x-Math.sin(h)*24,z:e.z-Math.cos(h)*24,h,v:22,s:0,d:0};let kacti=0;
   for(let i=0;i<36;i++){car.x+=Math.sin(h)*22/30;car.z+=Math.cos(h)*22/30;K.adim(1/30,[[p.x,p.z]],[car],48,95);if(p.kac>0)kacti=1}assert.ok(kacti,'araçtan kaçmadı');assert.ok(Math.abs(p.d)>=d0-.05,'yola doğru kaçtı')});
+// uretim/yasam.mjs'in kaldırım bulduğu haritalar
+for(const[no,dosya,az]of[[0,'p0',400],[1,'p1',200],[2,'p2',100],[3,'p3',900],[4,'p4',200],[5,'p5',700],[6,'p6',150]])test('insanlar yolda durmaz, uçurumun kenarında yürümez: '+X.TRACKS[no].name,()=>{
+  X.setTrack(no);const H=oku(dosya);assert.ok(H.insan.length>az,'kişi '+H.insan.length);const K=new Canli(H.insan),sec=[.1,.5,.9].map(u=>H.insan[Math.floor(H.insan.length*u)]);
+  for(const orta of sec){for(let i=0;i<20*30;i++){K.adim(1/30,[[orta[0],orta[2]]],[],48,95);for(const p of K.L){assert.ok(Number.isFinite(p.x+p.y+p.z+p.h));const w=X.W[X.idx(p.s)];if(Math.abs(p.d)<=w+.05)assert.fail('yolda '+p.s.toFixed(0)+' '+(Math.abs(p.d)-w).toFixed(2))}}
+   for(const p of K.L){const e=X.edgeDist(p.x,p.z);assert.ok(e>0,'başka yolun üstünde '+e)}}
+  for(const r of H.insan){const o=X.project(r[0],r[2],-1,{});assert.ok(!X.ucurum(o.s,o.d<0?-1:1)||r[4]+r[5]===0,'uçurum kenarında yürüyor '+o.s)}});
 test('insan gövdesi tek çizime sığar',()=>{for(const[az,sinir]of[[0,1400],[1,540]]){const g=govdeAl(az);assert.ok(g.v*KUME<65536);assert.ok(g.n/3<sinir,'üçgen '+g.n/3);let en=0;for(const i of g.ix)en=Math.max(en,i);assert.equal(en,g.v*KUME-1)}});

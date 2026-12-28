@@ -70,10 +70,22 @@ def golge_agac(x,z,h,r):
 def golge_yapi(kose,h):q=[(a-x0,b-z0) for a,b in kose];q+=[(a+SX*h,b+SZ*h) for a,b in q];gd.polygon(list(MultiPoint(q).convex_hull.exterior.coords),fill=255)
 def golge(x,z):return GM[np.clip((np.asarray(z)-z0).astype(int),0,GH-1),np.clip((np.asarray(x)-x0).astype(int),0,GW-1)]
 sy=lambda x,z:float(SS[ag.query((x,z))[1]]+ON)
-DOLU=[];bos=lambda x,z,m=0:all(math.hypot(x-a,z-b)>r+m for a,b,r in DOLU)
+# gerçek yan sokaklar: üstüne ağaç, araç, levha, duvar konmaz (serbest gezintide oralara girilir, uretim/yan.mjs)
+YANGEN={'trunk':6.,'primary':4.6,'secondary':4.,'tertiary':3.4,'residential':2.6,'living_street':2.4,'unclassified':2.8,'service':2.1,'pedestrian':2.6,'track':1.8}
+SOK=[]
+def sokakta(x,z,m=0.):
+    if not SOK:
+        K=[];G=[]
+        for s in json.load(open('segment.json')):
+            if s['subtype']!='road' or s['class'] not in YANGEN:continue
+            q=noktalar(s['g']);d=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))];t=np.arange(0,d[-1]+.1,1.5);K.append(np.c_[np.interp(t,d,q[:,0]),np.interp(t,d,q[:,1])]);G+=[YANGEN[s['class']]]*len(t)
+        SOK.extend((cKDTree(np.concatenate(K)),np.array(G)))
+    d,i=SOK[0].query((x,z));return d<SOK[1][i]+m
+DOLU=[];bos=lambda x,z,m=0:(m<0 or not sokakta(x,z,.2+min(m,1.2))) and all(math.hypot(x-a,z-b)>r+m for a,b,r in DOLU)
 def yanda(s,q,e):x,_,z,tx,tz=[float(v) for v in at(s,q*(float(W(s))+e))];return x,z,math.atan2(tx,tz)
 
 def agac(tex,x,z,h,w,c=1.,y=None,gol=1,uz=0,**k):
+    if sokakta(x,z,min(1.1,w*.3)):return
     a=rr(0,3.14);t=np.asarray(c,float)*rr(.88,1.08)*np.ones(3);yy=(float(zem(x,z)) if y is None else y)-.25;V=[];U=[];C=[];I=[]
     for q in(0,1.5708):o=len(V);X,Q=math.cos(a+q)*w/2,math.sin(a+q)*w/2;V+=[(x-X,yy,z-Q),(x+X,yy,z+Q),(x+X,yy+h,z+Q),(x-X,yy+h,z-Q)];U+=[(.004,.004),(.996,.004),(.996,.996),(.004,.996)];C+=[t*(.74,.76,.72)]*2+[t*(1.16,1.13,1.0)]*2;I+=list(QI+o)
     ekle(tex,sy(x,z),V,U,np.array(C),I,cift=1,al=1,**(dict(uz=1,kose=int(x//700)*50+int(z//700)) if uz else k))
@@ -152,6 +164,13 @@ YOLB=shapely.union_all([LineString(P[i:i+7]).buffer(float(WD[i:i+7].mean())+1.9)
 def ozel(ad):
     for b in Bn:
         if b['names'] and b['names'].get('primary')==ad:return Polygon(noktalar(b['g']))
+KATB=[(Polygon(noktalar(b['g'])),int(b['num_floors'] or max(1,round(b['height']/3.2)))) for b in Bn if b['num_floors'] or b['height']];KATA=np.array([[p.centroid.x,p.centroid.y,p.area] for p,_ in KATB]);KATF=np.array([f for _,f in KATB]);KATS=[0,0,0]
+def katlar(b,x,z,A):
+    """kat sayısı: haritada yazılıysa o; değilse 130 m içindeki benzer büyüklükte, katı bilinen en az üç evin ortancası; o da yoksa None (tahmin aşağıda)"""
+    if b['num_floors'] or b['height']:KATS[0]+=1;return int(b['num_floors'] or max(1,round(b['height']/3.2)))
+    k=(np.hypot(KATA[:,0]-x,KATA[:,1]-z)<130)&(KATA[:,2]>A*.55)&(KATA[:,2]<A*1.8)
+    if k.sum()>2:KATS[1]+=1;return int(np.median(KATF[k]))
+    KATS[2]+=1;return None
 CAMI={'Yuxarı Gövhər ağa məscidi':((0,-1.),9.4,24.,True),'Aşağı Gövhər ağa məscidi':((0,-1.),8.8,21.,True),'Saatlı Məscidi':((0,-1.),7.2,17.,False)}
 for b in Bn:
     ad=(b['names'] or {}).get('primary') if b['names'] else None;po=Polygon(noktalar(b['g'])).buffer(0)
@@ -177,14 +196,15 @@ for b in Bn:
         if po.is_empty or po.area<30 or po.minimum_rotated_rectangle.buffer(.7).intersects(YOLB.buffer(-1.6)):continue
     if any(math.hypot(x-a,z-q)<3.5 for a,q,r in DOLU[-400:]):continue
     if len(po.exterior.coords)>14:po=po.simplify(.8)
-    A=po.area;koy=z>1000;eski=x>-520 and not koy;f=b['num_floors'];u=rr(0,1);t=rr(.94,1.07)*np.array((1.,rr(.97,1.01),rr(.93,1.)))
-    if A>330 or (f or 0)>=3:kat=min(int(f or (3 if A>420 else 2)),5);tex='ev2'
+    A=po.area;koy=z>1000;eski=x>-520 and not koy;f=katlar(b,x,z,A);u=rr(0,1);t=rr(.94,1.07)*np.array((1.,rr(.97,1.01),rr(.93,1.)))
+    if A>330 or (f or 0)>=3:kat=min(int(f or (3 if A>420 else 2)),9);tex='ev2'
+    elif f:kat=int(f);tex=('ev3' if u<.6 else 'ev1') if kat<2 else 'ev0' if eski and u<.46 else 'ev1' if u<.78 else 'ev2'
     elif koy:kat=1 if A<130 or u<.4 else 2;tex='ev3' if u<.6 else('ev1' if u<.85 or kat<2 else 'ev0')
     elif A<58:kat=1;tex='ev3' if u<.6 else 'ev1'
     else:kat=2;tex=('ev0' if u<.46 else 'ev1' if u<.76 else 'ev3' if u<.86 else 'ev2') if eski else('ev1' if u<.5 else 'ev2' if u<.72 else 'ev0')
     if tex=='ev0' and kat!=2:kat=2
     yapi(po,kat,tex,t,np.array(random.choice(CATI[:5] if eski or koy else CATI))*rr(.9,1.08),uzak=en>200);say+=1;EVLER.append((x,z))
-EVA=cKDTree(EVLER);evden=lambda x,z:EVA.query(np.c_[np.ravel(x),np.ravel(z)])[0].reshape(np.shape(x));print('yapı',say)
+EVA=cKDTree(EVLER);evden=lambda x,z:EVA.query(np.c_[np.ravel(x),np.ravel(z)])[0].reshape(np.shape(x));print('yapı',say,'katı haritadan',KATS[0],'komşudan',KATS[1],'tahmin',KATS[2])
 
 # ——— kale duvarları ve Gəncə qapısı: yerleri haritadan
 GENCE=(-144.,-877.);ACIK=[(-128.,-893.,26.),(-112.,-912.,24.),(-160.,-962.,20.)]# kapının ve ŞUŞA yazısının önünü ağaç kapatmaz
@@ -317,7 +337,6 @@ for sg_ in json.load(open('segment.json')):
     if q[:,0].size:ANA.append((q,d,tun+kop))
 print('köprü',KOPRU)
 # yan yollar ve sokaklar: gerçek yerlerinde, araziye serilmiş şerit
-YANGEN={'trunk':6.,'primary':4.6,'secondary':4.,'tertiary':3.4,'residential':2.6,'living_street':2.4,'unclassified':2.8,'service':2.1,'pedestrian':2.6,'track':1.8}
 def yanyol():
     n=0
     for sg_ in json.load(open('segment.json')):
@@ -426,7 +445,7 @@ for a_,b_ in KENTLER:
             j=i
             while j+1<len(S) and dl[j+1] and j-i<7:j+=1
             x,z,_=yanda(float(S[i]+S[j])/2+2,q,6.)
-            if YA.query((x,z))[0]>5.5 or rr(0,1)<.3:duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.2,2.1),c=np.array((1.,1.,1.))*rr(.9,1.05))
+            if not any(sokakta(*yanda(float(v_),q,3.3)[:2],.5) for v_ in np.arange(S[i],S[j]+4.1,1.5)):duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.2,2.1),c=np.array((1.,1.,1.))*rr(.9,1.05))
             i=j+1
 # ——— köy çiti, yol kenarı taş duvar: Daşaltı
 for s0,s1,q in((8680,8750,1),(8570,8660,-1),(8480,8520,1),(8210,8300,-1),(8200,8270,1)):duvarcik(s0,s1,q,2.6,1.05)
@@ -485,7 +504,9 @@ for s,q,i in((16,-1,7),(470,1,8),(610,-1,14),(775,1,10),(1240,-1,13),(1370,-1,15
 for s in np.arange(-100,SON-10,9.):# viraj okları
     k=kv(s+6)
     if abs(k)<.0165 or otmu(s) or(kentmi(s) and abs(k)<.03):continue
-    q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0);y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
+    q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0)
+    if sokakta(x,z,.9):continue
+    y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 # ——— korkuluk: yolun dışı uçurumsa çelik bariyer; yığın orada alçaktır
 KORK={};ucur=lambda s,q:float(yer(*yanda(s,q,20)[:2]))-float(np.interp(s,SS,Y))
 for q in(-1,1):

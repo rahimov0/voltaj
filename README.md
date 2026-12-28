@@ -76,8 +76,8 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
-- Motor sesleri (`public/v/m/`): Stunt Rally 3 motor kayıtları, CryHam, CC BY 4.0 (https://github.com/stuntrally/stuntrally3), engine-sim benzetimiyle sabit devirde kaydedilmiş; döngüye alındı, rengi ve yüksekliği değiştirildi. Bu satır ve oyundaki isim bilgisi kalmalı. Elektrikli aracın sesi bu proje için üretildi.
-- Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve bitiş işaretleri `uretim/ses.py` içinde hesaplanır.
+- Motor sesleri (`public/v/m/`): ElevenLabs ses üretimiyle bu oyun için hazırlanan çekiş kayıtlarından kesildi. Gerçek araç kaydı değildir; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
+- Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve tuş sesleri gerçek vuruş kayıtlarından kurulur, hesapla üretilen ses yoktur.
 - Asfalt, cephe, dükkân ve yaprak dokuları bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
 ## İstanbul pisti
@@ -110,7 +110,7 @@ Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuz
 
 `susa` gerçek yolu izler: kale duvarının dışından Gəncə qapısının yanından şehre girer, taş sokaklardan Yuxarı Gövhər Ağa camisinin ve Karvansarayın önünden geçer, Vaqif türbəsinin yanından Cıdır düzünün uçurum kıyısına çıkar, şehrin batısından ana yola iner ve dolambaçlı dağ yoluyla Daşaltı'da biter. 9,5 km, 43 viraj, 17 bariyersiz uçurum, tek yön. Yolun yeri, dağın yüksekliği, 1300'den fazla binanın yeri, kale duvarları, camiler ve elektrik hattı gerçek haritadan gelir. Gəncə qapısının ak ve kara taş örgüsü, kemeri ve üç kademeli burcu [yazılı tarife](https://en.wikipedia.org/wiki/Shusha_fortress) göre çizildi, ölçüleri tahminidir.
 
-Bilinen sınırlar: yol gerçeğinden geniştir ve en sert yokuşları yumuşatılmıştır. Yükseklik verisi 30 metrelik olduğu için kayalıkların dik yüzü `kur.py` içinde ayrıca biçimlenir. Bina yükseklikleri ve cepheleri tahminidir. Aşağı Gövhər Ağa camisi geniş yola sığsın diye birkaç metre geri çekildi. Cıdır düzündeki 1,4 kilometre çayır yolu olarak kuruldu. Camilerin tuğla desenleri yazılı kaynaktaki tarife göre çizildi, biçimleri sadeleştirildi. Rampalar, uçurum aralıkları, insanlar, atlar ve çadırlar oyun için eklendi.
+Bilinen sınırlar: yol gerçeğinden geniştir ve en sert yokuşları yumuşatılmıştır. Yükseklik verisi 30 metrelik olduğu için kayalıkların dik yüzü `kur.py` içinde ayrıca biçimlenir. Yola yakın 1344 binanın 245 tanesinin kat sayısı haritadan, 252 tanesininki çevresindeki benzer evlerden gelir; kalanının katı ve bütün cepheler tahminidir (`katlar()`, kur.py). Aşağı Gövhər Ağa camisi geniş yola sığsın diye birkaç metre geri çekildi. Cıdır düzündeki 1,4 kilometre çayır yolu olarak kuruldu. Camilerin tuğla desenleri yazılı kaynaktaki tarife göre çizildi, biçimleri sadeleştirildi. Rampalar, uçurum aralıkları, insanlar, atlar ve çadırlar oyun için eklendi.
 
 Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.80` ile `uretim/baku/1_veri.py segment|building|water|land_use|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/susa/hat.py` (`src/susa.js`), `node uretim/susa/veri.mjs > /tmp/susa.json`, `kur.py` (`public/v/h/p7.bin`) ve en son `node uretim/gorus.mjs 7`.
 
@@ -126,10 +126,13 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yolun dışındaki yan sokaklara girilmez. TV odasında henüz yoktur.
 
+Yan sokaklar: Şuşa'da 19 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
+
 ## Yaşayan sokak
 
 Şuşa ve Kapadokya'daki insanlar ve park etmiş araçlar haritaya pişirilmez. Harita kurucusu (`insan()`, `araba()`, `yasam()`; `uretim/susa/kur.py`) yalnız yerlerini yazar: `H.insan` her kişinin yürüyebileceği boş kaldırımı, `H.park` aracın yerini tutar.
 
+- Öteki haritalarda insanların yerini `uretim/yasam.mjs` pist dosyasındaki üçgenlerden bulur: `node uretim/yasam.mjs 0 1 2 3 4 5 6`. Çiftlik ve Erzurum kurucularının koyduğu seyirciler (`H.tohum`) de buradan geçer.
 - `src/canli.js`: insanlar. Yürür, bekler, telefona bakar, el sallar, alkışlar, üstüne gelen araçtan ve kornadan kaçar. Yalnız görüntüdür, her telefon kendininkini hesaplar, yarışa karışmaz, kimseye çarpılmaz. Kemikler köşe gölgelendiricisinde oynar, on altı kişi tek çizimdir.
 - `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir.
 - Serbest gezintide trafik: `src/sim.js` içindeki `surucu()` ve `akisaKoy()`. Sekiz araç kendi şeridinde gider, virajda yavaşlar, öndekine çarpmadan durur, yolu tıkayana korna çalar. Oyuncudan uzaklaşan araç görünmeyecek kadar uzağa yeniden konur. Gerçekte tek yönlü olan İstanbul ve Kadıköy yollarında karşıdan gelen olmaz.
@@ -137,7 +140,7 @@ Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: r
 
 ## Görünmeyeni çizmemek
 
-`uretim/gorus.mjs` yolun her 8 metresinden her yöne bakar, hangi parçaların göründüğünü yazar ve bu tabloyu pist dosyasının sonuna ekler. Oyun dağın ya da binanın arkasında kalanı hiç çizmez; Şuşa'da çizilen üçgen yaklaşık yarıya iner. Pist dosyası her yeniden kurulduğunda tekrar çalıştırılmalıdır (tek işlemcide yaklaşık 8 dakika). Tablo olmayan pist eskisi gibi çalışır.
+`uretim/gorus.mjs` yolun her 8 metresinden her yöne bakar, hangi parçaların göründüğünü yazar ve bu tabloyu pist dosyasının sonuna ekler. Oyun dağın ya da binanın arkasında kalanı hiç çizmez; Şuşa'da çizilen üçgen yaklaşık yarıya iner. Pist dosyası her yeniden kurulduğunda tekrar çalıştırılmalıdır (tek işlemcide yaklaşık 8 dakika). Yan sokakların satırları ana yolunkilerin arkasına eklenir. Tablo olmayan pist eskisi gibi çalışır.
 
 ## Uçurumlar
 
@@ -186,22 +189,22 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 `uretim/ses.py` kayıtları keser, katmanlar, döngüleri kesintisiz bağlar ve `public/v/ses.bin` içine yazar. Ham kayıtlar depoda durmaz; betiğin başında hangi klasörleri istediği yazar.
 
-- Telefon hoparlörü 400 Hz'in altını veremez. Her efektin gücü 400 Hz üstünde ölçülür ve aynı düzeye getirilir. Test, tek seslik hiçbir sesin telefonda 6 dB'den çok kaybetmediğini denetler.
+- Tiz bilerek açılmaz: tiz sesler robotik duruyordu. Efektlerin gücü telefonun verebildiği 220 Hz üstünde eşitlenir. Test, tek seslik hiçbir sesin telefonda 7 dB'den çok kaybetmediğini ve sesin tize kaçmadığını denetler.
 - `carp.1`, `carp.2` gibi adlar aynı olayın çeşitleridir. Oyun üst üste iki kez aynısını çalmaz.
 - `src/audio.js` içinde motor, efekt ve ortam ayrı kollardır. Kendi çarpman ve yakın patlamada motor kısa süre geri çekilir (`cekil`). Sonda bir sıkıştırıcı ve bir taşma sınırlayıcı vardır. Hedef: yarış genelinde yaklaşık -16 LUFS, tepe -1,5 dBFS altında.
 - Ortam sesi haritaya göre değişir (`ORT`). Sesler kulakla değil ölçümle ayarlandı.
 
 ## Motor sesleri
 
-26 araç 11 kayıt takımını paylaşır; devir çarpanı (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gerçek araçtan değil, engine-sim motor benzetiminden sabit devirde alınmıştır.
+26 araç 9 kayıt takımını paylaşır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
 
-- `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, kayıt takımı, turbo ıslığı ve egzoz patırtısı.
-- `public/v/m/<takım>.bin`: 1000 devirde bir döngü (`G1000`, `G2000`…). Yalnız dinlenen araçların takımı indirilir. Oyun komşu iki devir arasında geçiş yapar; kayıt en çok üç yarım ses kaydırılır.
+- `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, kayıt takımı, turbo soluğu ve egzoz patırtısı.
+- `public/v/m/<takım>.bin`: her döngünün adı ateşleme perdesidir (`G68`, `G105`… Hz). Devir kesicide en üst döngünün perdesi `f` katı çalınır, aşağı devirler `(devir/kesici)^0,8` ile iner. Yalnız dinlenen araçların takımı indirilir.
 - Seste her benzinli ve dizel araç 5 viteslidir (`VITES`). Vites büyüyünce devir sınırın yaklaşık %60'ına iner, aynı viteste en az 0,7 saniye kalınır. Bu yalnız sestir, fiziğe dokunmaz.
 - Gaz kesilince aynı döngü boğuklaşır ve kısılır, egzoz patırtısı eklenir.
 - En yakın üç rakibin motoru da duyulur; yönü ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
-- Üretim: `python uretim/motor/kayit.py <engines_*.wav klasörü>`. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
-- Elektrikli aracın sesi `uretim/motor/motor.c` ve `yap.py vol` ile üretilir. `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.
+- Üretim: `python uretim/motor/cekis.py <çekiş kayıtları klasörü>`. Betik ateşleme perdesini izler, kaydı sabit devre getirir ve rastgele dilimlerle tekrarı duyulmayan döngü kurar. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
+- `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.
 
 ## Sürüş
 

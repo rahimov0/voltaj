@@ -188,10 +188,13 @@ def koyun(x,z,aci):
     for a in(-.17,.17):
         for b in(-.3,.3):kutu(T,s,'duz',a-.04,a+.04,0,.4,b-.04,b+.04,(.2,.18,.17),9,**k)
 GIYSI=[(.95,.2,.16),(.2,.42,.75),(1.1,1.08,1.),(.95,.72,.15),(.25,.55,.3),(.6,.3,.55),(.2,.22,.26),(.95,.5,.2)]
+TOHUM=[]
 def insan(x,y,z,aci):
-    T=Yer(x,y,z,aci);s=ag.query((x,z))[1]*DS;c=random.choice(GIYSI);te=np.array((1.02,.76,.60))*rr(.6,1.08);k=dict(kucuk=1);kutu(T,s,'duz',-.17,.17,0,.8,-.1,.1,random.choice([(.2,.25,.4),(.16,.16,.18),(.5,.42,.32)]),9,**k);kutu(T,s,'duz',-.22,.22,.8,1.42,-.12,.12,c,9,**k);kure(T,s,'duz',(0,1.6,0),(.115,.15,.125),te,6,5,**k);yu=rr(0,1)<.45
-    for q in(-1,1):cubuk('duz',s,T(q*.24,1.36,0),T(q*(.42 if yu else .3),1.92 if yu else .86,.05),.05,te if yu else c,**k)
-    if rr(0,1)<.4:donel(T,s,'duz',[1.68,1.7,1.82],[.24,.13,.1],[(1.15,.95,.55)]*2,n=8,**k)
+    """seyirci haritaya çizilmez: yeri H.tohum ile dosyaya yazılır, uretim/yasam.mjs onu yaşayan kişiye çevirir. Rastgele sayılar yine çekilir ki haritanın kalanı değişmesin"""
+    ku,kr,cb,dn=(kutu,kure,cubuk,donel) if 0 else(lambda *a,**k:None,)*4;TOHUM.append([round(float(v),2) for v in(x,y,z,aci)])
+    T=Yer(x,y,z,aci);s=ag.query((x,z))[1]*DS;c=random.choice(GIYSI);te=np.array((1.02,.76,.60))*rr(.6,1.08);k=dict(kucuk=1);ku(T,s,'duz',-.17,.17,0,.8,-.1,.1,random.choice([(.2,.25,.4),(.16,.16,.18),(.5,.42,.32)]),9,**k);ku(T,s,'duz',-.22,.22,.8,1.42,-.12,.12,c,9,**k);kr(T,s,'duz',(0,1.6,0),(.115,.15,.125),te,6,5,**k);yu=rr(0,1)<.45
+    for q in(-1,1):cb('duz',s,T(q*.24,1.36,0),T(q*(.42 if yu else .3),1.92 if yu else .86,.05),.05,te if yu else c,**k)
+    if rr(0,1)<.4:dn(T,s,'duz',[1.68,1.7,1.82],[.24,.13,.1],[(1.15,.95,.55)]*2,n=8,**k)
 # ——— ahırın içinden geçen yol
 A0,A1=1030.,1074.;AW=12.4;AH=5.9;AC=6.2
 def ahir():
@@ -522,4 +525,4 @@ def tas_ag(n=9,m=6):
             if j<m and i<n:o=j*(n+1)+i;I+=[o,o+n+1,o+1,o+1,o+n+1,o+n+2]
     return np.array(V),I,jp(Image.fromarray(np.clip(np.array([150,144,132.])+D.nz(128,128,1.2)[...,None]*13+D.nz(128,128,9)[...,None]*12,0,255).astype('uint8')),84)[0]
 sis=[.72,.79,.82]
-Z.paketle(KOK+'public/v/h/p4.bin',DOKU,dict(ad='ciftlik',sis=sis,sisK=.00062,sisU=.00026,uzak=5200,deniz=None,lamps=[],reds=[],smoke=[],varil=va,isik=dict(sun=[1.2,1.04,.82],ust=H1['isik']['ust'],alt=[.25,.2,.11],exp=.72)),(jp(Image.fromarray(gk),86)[0],(2048,512)),(np.c_[np.array(V),np.array(U),C,np.ones(len(V))],I,jp(D.saman(),84)[0]),tas_ag())
+Z.paketle(KOK+'public/v/h/p4.bin',DOKU,dict(ad='ciftlik',sis=sis,sisK=.00062,sisU=.00026,uzak=5200,deniz=None,lamps=[],reds=[],smoke=[],varil=va,tohum=TOHUM,isik=dict(sun=[1.2,1.04,.82],ust=H1['isik']['ust'],alt=[.25,.2,.11],exp=.72)),(jp(Image.fromarray(gk),86)[0],(2048,512)),(np.c_[np.array(V),np.array(U),C,np.ones(len(V))],I,jp(D.saman(),84)[0]),tas_ag())

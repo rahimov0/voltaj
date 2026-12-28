@@ -1,8 +1,8 @@
 """Efekt, ortam ve arayüz seslerini oyunun ses dosyasına (public/v/ses.bin) çevirir.
 Kullanım: python uretim/ses.py <ElevenLabs paketleri: p1,p2,p4,p5,p6.mp3> <Stunt Rally sesleri> <SuperTuxKart sesleri> <Kenney paketleri>
-Kaynaklar ve lisansları THIRD_PARTY_NOTICES.md bölüm 5'te. Geri sayım, tur, bitiş, uyarı ve kilit sesleri burada hesaplanır.
-Ölçü: telefon hoparlörü 400 Hz'in altını veremez. Bu yüzden her efektin gücü 400 Hz üstünde yeniden ölçülür (tel) ve aynı düzeye getirilir;
-pesi ağır olanın pesi kısılır, tizi sönük olanın tizi açılır. Aynı adla biten .1 .2 .3 sesler bir olayın çeşitleridir, oyun sırayla değiştirir."""
+Kaynaklar ve lisansları THIRD_PARTY_NOTICES bölüm 5'te. Hesapla üretilen ses yoktur: arayüz ve işaret sesleri de gerçek vuruş kayıtlarından kurulur.
+Ölçü: her efektin gücü telefonun verebildiği bantta (220 Hz üstü) aynı düzeye getirilir. Tiz açılmaz; yumusat() tizi hafifçe indirir.
+Aynı adla biten .1 .2 .3 sesler bir olayın çeşitleridir, oyun sırayla değiştirir."""
 import json,struct,subprocess,sys
 import numpy as np
 from scipy.signal import butter,resample_poly,sosfilt
@@ -27,7 +27,7 @@ def ton(x,**d):
     """eşitleme: ton(x,f100=-6,f3000=4) verilen frekanslarda dB, aralar yumuşak geçer"""
     p=sorted((int(k[1:]),v)for k,v in d.items());F=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/K);return np.fft.irfft(F*10**(np.interp(np.log(np.maximum(f,1)),[np.log(a)for a,_ in p],[b for _,b in p])/20),len(x))
 zarf=lambda x,t=.01:np.sqrt(np.convolve(x*x,np.ones(int(t*K))/int(t*K),'same'))
-TEL=butter(2,400,'hp',fs=K,output='sos');gur=lambda x:float(np.sqrt(np.convolve(sosfilt(TEL,x)**2,np.ones(int(.12*K))/int(.12*K),'same').max()))
+TEL=butter(2,220,'hp',fs=K,output='sos');gur=lambda x:float(np.sqrt(np.convolve(sosfilt(TEL,x)**2,np.ones(int(.12*K))/int(.12*K),'same').max()))
 def kes(x,sure,son=.12,esik=.1):
     """baştaki sessizliği atar, kuyruğu yumuşakça bitirir"""
     e=zarf(x);b=max(0,int(np.argmax(e>e.max()*esik)-.004*K));x=x[b:b+int(sure*K)].copy();n=min(len(x)//2,int(son*K));x[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2;m=int(.0015*K);x[:m]*=np.linspace(0,1,m);return x
@@ -41,66 +41,63 @@ def dongu(x,sure,gecis=.35):
     n=int(sure*K);g=int(gecis*K);x=x[:n+g];n=len(x)-g;o=x[:n].copy();w=np.linspace(0,np.pi/2,g);o[:g]=x[:g]*np.sin(w)+x[n:n+g]*np.cos(w);return o
 def duz(x,t=.25):
     e=zarf(x,t);return x/np.maximum(e,e.max()*.12)
-# ---- hesaplanan arayüz sesleri: üç hafif akortsuz testere + kapanan süzgeç + kısa oda yankısı
-def nota(f,sure,ac=6,kapa=9,vur=.25,sus=0):
-    t=np.arange(int(sure*K))/K;x=sum(((t*f*d+rng.random())%1*2-1)for d in(.996,1,1.0045))/3+.5*np.sin(6.2831853*f*t)
-    a=np.exp(-t*kapa)*(1-sus)+sus;y=np.zeros_like(x);b=0.;c=0.;L=np.clip(6.2831853*f*(1+ac*np.exp(-t*kapa*1.2))/K,0,.9)
-    for i in range(len(x)):b+=L[i]*(x[i]-b);c+=L[i]*(b-c);y[i]=c
-    n=rng.standard_normal(len(x))*np.exp(-t*170)*vur;y=y*a+suz(n,1500,8000);m=int(.002*K);y[:m]*=np.linspace(0,1,m);n=int(min(.05,sure*.3)*K);y[-n:]*=np.linspace(1,0,n)**2;return y
-def oda(x,pay=.22,sure=.35):
-    n=int(sure*K);h=rng.standard_normal(n)*np.exp(-np.arange(n)/K*11);h=suz(h,500,6000);h/=np.sqrt((h**2).sum());N=len(x)+n;y=np.fft.irfft(np.fft.rfft(x,N)*np.fft.rfft(h,N),N);o=np.zeros(N);o[:len(x)]=x;return o+pay*y
+EL=lambda n:oku(f'{HAM}/efekt/el_{n}.mp3')
+def perde(x,k):"""kaydı k katı hızda çalar: k<1 kalınlaştırır""";n=int(len(x)/k);return np.interp(np.arange(n)*k,np.arange(len(x)),x)
 def dizi(*a):
-    """(nota sesi, başlama, güç)"""
+    """(ses, başlama, güç)"""
     o=np.zeros(max(int(z*K)+len(x)for x,z,g in a))
-    for x,z,g in a:i=int(z*K);o[i:i+len(x)]+=x*g
+    for x,z,g in a:i=int(z*K);o[i:i+len(x)]+=x/max(1e-6,gur(x))*g
     return o
-def tis(sure,alt,ust,k):t=np.arange(int(sure*K))/K;return suz(rng.standard_normal(len(t)),alt,ust)*np.exp(-t*k)*np.minimum(1,t/.004)
-def supur(sure,a,b,k=3):
-    """yükselen parıltı"""
-    t=np.arange(int(sure*K))/K;f=a*(b/a)**(t/sure);F=np.cumsum(f)/K*6.2831853;return(np.sin(F+2.2*np.sin(F*1.5))+.6*np.sin(F*2.01+1.4*np.sin(F*3)))*np.minimum(1,t/.03)*np.exp(-np.maximum(0,t-sure*.6)*k/sure)
+yumusat=lambda x,k=1:ton(x,f900=0,f2500=-3*k,f6000=-8*k,f11000=-13*k)
 sr=lambda n:oku(f'{SR3}/{n}.wav');stk=lambda n:oku(f'{STK}/{n}.ogg');ken=lambda n:oku(f'{KEN}/{n}.ogg')
 S={}
-# ---- silahlar ve güçler
-S['fuze']=(kat((kes(H['fuze3'],1.35,.5),1)),'s')
-S['atis']=(kat((ton(kes(H['atis3'],.45,.15),f100=-8,f400=0,f1200=7,f6000=0,f11000=-4),1),(nota(520,.12,8,30,.1),.35)),'s')
-S['kalkan']=(kat((ton(kes(H['kalkan3'],.75,.3),f150=-9,f500=0,f3000=6),1,.16),(suz(supur(.42,420,1180),300,7000),.6)),'s')
-S['simsek']=(kat((kes(H['simsek3'],1.5,.5),1),(kes(H['patla2'],.7,.3),.25)),'s')
-S['dalga']=(kat((ton(kes(H['dalga3'],1.05,.4),f100=-9,f300=-2,f1500=6,f6000=4),1),(tis(.6,700,6000,6),.5),(kes(H['patla2'],.5,.25),.3)),'s')
-S['mayin']=(kat((kes(H['mayin3'],.6,.2),1)),'s')
-S['tamir']=(kat((kes(H['tamir3'],.62,.2),1),(nota(988,.18,5,18,.05),.3,.42)),'s')
-S['nitro']=(kat((ton(kes(stk('nitro'),1.55,.7),f100=-10,f300=-2,f1500=4,f6000=2),1),(tis(.5,1400,8000,7),1.),(ton(kes(H['nitro3'],1.3,.6),f120=-10,f800=3),.55)),'s')
+vur=lambda n,k=1:perde(ken('impact-sounds/impact'+n),k)
+# ---- silahlar ve güçler: kaydın kendisi, altında gerçek bir vuruşun gövdesi
+S['fuze']=(yumusat(kat((kes(H['fuze3'],1.35,.5),1),(kes(vur('Punch_heavy_001'),.4,.2),.5))),'s')
+S['atis']=(yumusat(kat((kes(EL('atis'),.6,.3),1),(kes(H['atis3'],.3,.15),.3)),.7),'s')
+S['kalkan']=(yumusat(kat((perde(kes(H['kalkan3'],.6,.3),.7),1),(kes(vur('Soft_heavy_000'),.4,.2),.6)),1.3),'s')
+S['simsek']=(yumusat(kat((perde(kes(H['simsek3'],1.2,.5),.8),1),(kes(H['patla2'],.7,.3),.45))),'s')
+S['dalga']=(yumusat(kat((perde(kes(H['dalga3'],.9,.4),.8),1),(kes(H['patla2'],.6,.25),.6)),1.3),'s')
+S['mayin']=(yumusat(kat((perde(kes(H['mayin3'],.5,.2),.7),1),(kes(vur('Metal_heavy_001'),.3,.12),.6))),'s')
+S['tamir']=(yumusat(kat((perde(kes(H['tamir3'],.5,.2),.75),1),(kes(vur('Plate_heavy_003'),.3,.12),.5,.3))),'s')
+S['nitro']=(yumusat(kat((kes(stk('nitro'),1.6,.8),1),(kes(H['nitro3'],1.3,.6),.8),(kes(vur('Punch_heavy_003'),.4,.2),.5))),'s')
 # ---- patlama ve çarpmalar: gövde + sac + cam
-for i,(a,c)in enumerate((('patlaA','kirik'),('patlaB','varil')),1):S[f'patla.{i}']=(kat((ton(kes(H[a],1.9,.8),f60=-3,f150=-6,f500=0,f2500=5,f8000=3),1),(kes(H[c],.8,.35),.22,.28)),'s')
-S['patla2']=(kat((ton(kes(H['patla2'],1.1,.45),f150=-7,f500=0,f3000=6),1),(tis(.5,900,6000,8),.3)),'s')
-for i,(a,c)in enumerate((('agirA','crash_11'),('agirB','crash_08'),('agirC','crash_06')),1):S[f'carp.{i}']=(kat((kes(H[a],.95,.4),1),(kes(sr(c),.5,.25),.45)),'s')
-for i,(a,c)in enumerate((('hafifA','crash_05'),('hafifB','crash_07'),('hafifC','crash_03')),1):S[f'carp2.{i}']=(kat((ton(kes(H[a],.38,.18),f150=-5,f600=0,f3000=4),1),(ton(kes(sr(c),.28,.14),f150=-4,f3000=3),.6)),'s')
-S['carp2.4']=(kat((ton(kes(sr('crash_09'),.4,.2),f150=-4,f3000=2),1)),'s')
-S['kirik']=(kat((kes(H['kirik'],.8,.3),1)),'s');S['surt']=(kat((kes(H['surt'],.85,.3),1)),'s');S['varil']=(kat((kes(H['varil'],1.2,.4),1)),'s')
-S['inis']=(kat((ton(kes(H['inis'],.5,.2),f150=-3,f1500=3),1),(kes(sr('hit_terrain3'),.35,.2),.4)),'s')
-S['surtun']=(dongu(duz(ton(H['surtun3'][int(.3*K):int(2.6*K)],f150=-4,f3000=2),.1),1.8,.4),'l')
-# ---- lastik, yol, vites, egzoz
-S['lastik']=(dongu(suz(stk('skid'),250,7000),2.6,.35),'l')
-S['yol']=(dongu(duz(ton(H['yol3'][int(.9*K):int(4.7*K)],f60=-16,f150=-14,f400=0,f1000=9,f3000=10,f8000=4),.4),3.,.5),'l')
-S['toprak']=(dongu(suz(H['toprak2'],50,8000),2.4,.4),'l')
+for i,(a,c)in enumerate((('patlaA','kirik'),('patlaB','varil')),1):S[f'patla.{i}']=(yumusat(kat((kes(H[a],1.9,.8),1),(kes(vur('Punch_heavy_000'),.5,.25),.5),(kes(H[c],.8,.35),.18,.28))),'s')
+S['patla2']=(yumusat(kat((kes(H['patla2'],1.1,.45),1),(kes(vur('Punch_heavy_002'),.45,.2),.5))),'s')
+for i,(a,c)in enumerate((('agirA','crash_11'),('agirB','crash_08'),('agirC','crash_06')),1):S[f'carp.{i}']=(yumusat(kat((kes(H[a],.95,.4),1),(kes(vur(f'Punch_heavy_00{i}'),.45,.2),.6),(kes(sr(c),.5,.25),.35)),.7),'s')
+for i,(a,c)in enumerate((('hafifA','crash_01'),('hafifB','crash_02'),('hafifC','crash_03')),1):S[f'carp2.{i}']=(yumusat(kat((kes(H[a],.38,.18),1),(kes(sr(c),.34,.16),.8)),.8),'s')
+S['carp2.4']=(yumusat(kat((kes(sr('crash_04'),.3,.14),1),(kes(vur('Plate_medium_003'),.4,.2),.5))),'s')
+S['kirik']=(yumusat(kes(H['kirik'],.8,.3)),'s');S['surt']=(yumusat(kes(H['surt'],.85,.3)),'s');S['varil']=(kat((kes(H['varil'],1.2,.4),1)),'s')
+S['inis']=(yumusat(kat((kes(H['inis'],.5,.2),1),(kes(sr('hit_terrain4'),.6,.3),.6))),'s')
+S['surtun']=(dongu(duz(yumusat(perde(H['surtun3'][int(.3*K):int(2.6*K)],.72),1.3),.1),1.8,.4),'l')
+# ---- lastik, yol, vites, egzoz. Lastik çığlığı kalınlaştırılır, altına lastiğin asfaltta sürtünmesi konur
+def lastik():
+    n=int(3.1*K);a=np.tile(perde(stk('skid'),.6),2)[:n];b=np.tile(H['kayma3'][int(.3*K):int(4.5*K)],2)[:n];a=suz(a,180,1500);b=suz(b,120,1400);return a/a.std()+b/b.std()*.9
+S['lastik']=(dongu(duz(lastik(),.3),2.6,.35),'l')
+S['yol']=(dongu(duz(ton(H['yol3'][int(.9*K):int(4.7*K)],f60=-8,f150=-3,f400=0,f1000=0,f3000=-3,f8000=-10),.4),3.,.5),'l')
+S['toprak']=(dongu(suz(H['toprak2'],50,3500),2.4,.4),'l')
 S['vites.1']=(kat((kes(sr('engines_gear_shift1'),.19,.08),1)),'s');S['vites.2']=(kat((kes(sr('engines_gear_shift4a'),.17,.07),1)),'s')
-S['pat']=(kat((ton(kes(H['pat2'],.3,.15),f150=-5,f600=2,f2500=6),1)),'s')
-S['bosal']=(kat((suz(kes(H['bosal'],.45,.25),500,7000),1)),'s')
-S['gec']=(kat((ton(kes(H['gec'],.75,.3),f150=-8,f500=0,f2500=8),1)),'s')
-S['korna']=(kat((kes(H['korna'],.75),1)),'s');S['kac']=(kat((kes(H['kac'],.8,.2),1)),'s')
-# ---- yarış işaretleri ve arayüz
-S['say']=(oda(dizi((nota(784,.34,7,7,.35),0,1),(nota(392,.3,8,9,.0),0,.5))),'s')
-S['basla']=(oda(dizi(*[(nota(f,.95,9,3.2,.3,.1),0,g)for f,g in((784,.8),(1175,.8),(1568,.7),(392,.5))],(tis(.7,1500,9000,6),0,.25)),.3,.5),'s')
-S['tur']=(oda(dizi((nota(1047,.16,6,12),0,.8),(nota(1319,.16,6,12),.09,.85),(nota(1568,.5,7,6),.18,1))),'s')
-S['al']=(oda(dizi((nota(988,.1,5,20,.2),0,.7),(nota(1480,.32,6,9,.15),.065,1)),.18),'s')
-S['kilit']=(kat((nota(1760,.06,3,30,.3),1),(nota(1760,.09,3,26,.3),1,.075)),'s')
-S['uyari']=(kat((nota(1245,.1,8,5,.1,.5),1),(nota(932,.12,8,6,.1,.4),1,.1)),'s')
-S['bitis']=(oda(dizi(*[(nota(f,.16,7,9),z,.8)for f,z in((784,0),(988,.13),(1175,.26))],*[(nota(f,1.5,9,2.2,.3,.05),.42,g)for f,g in((784,.7),(988,.6),(1175,.65),(1568,.8))],(tis(1.,2000,9000,4),.42,.22)),.35,.6),'s')
-S['tus']=(kat((kes(ken('interface-sounds/select_002'),.05,.02),1),(kes(ken('interface-sounds/click_005'),.05,.02),.4)),'s')
-S['sec']=(kat((kes(ken('interface-sounds/confirmation_002'),.4,.2),1)),'s')
-for k,s,u in(('ruzgar',4.4,5000),('deniz',7.,5000),('sehir',7.5,5000),('kir',8.,5200),('kalabalik',4.4,5000)):S[k]=(dongu(suz(H[k],80,u),s,.5),'d')
+S['pat']=(yumusat(kat((perde(kes(H['pat2'],.3,.15),.7),1),(kes(vur('Punch_medium_001'),.2,.1),.6)),1.2),'s')
+S['bosal']=(suz(perde(kes(H['bosal'],.35,.2),.4),150,1600),'s')
+S['gec']=(yumusat(kes(H['gec'],.75,.3)),'s')
+S['korna']=(suz(perde(kes(H['korna'],.75),.72),150,2200),'s');S['kac']=(yumusat(kes(H['kac'],.8,.2)),'s')
+# ---- yarış işaretleri ve arayüz: tahta, sac ve çan vuruşu kayıtları, hepsi pes
+S['say']=(yumusat(kat((kes(vur('Wood_medium_002'),.33,.2),1),(kes(vur('Punch_medium_000'),.4,.2),.7))),'s')
+S['basla']=(yumusat(kat((kes(EL('basla'),1.6,.6),1),(kes(vur('Mining_001'),.8,.4),.8,.3),(kes(vur('Plank_medium_000'),.7,.3),.7,.3))),'s')
+S['tur']=(yumusat(dizi((kes(vur('Bell_heavy_002'),.6,.3),0,.7),(kes(vur('Bell_heavy_001'),1.4,.8),.16,1))),'s')
+S['al']=(yumusat(kat((kes(vur('Wood_light_000'),.26,.12),1),(kes(ken('interface-sounds/confirmation_001'),.29,.12),.5,.05),(kes(vur('Soft_medium_001'),.18,.08),.6))),'s')
+S['kilit']=(yumusat(dizi((kes(vur('Wood_light_004'),.12,.06),0,1),(kes(vur('Wood_light_000'),.16,.08),.09,1))),'s')
+S['uyari']=(yumusat(dizi((kes(vur('Tin_medium_000',.7),.2,.1),0,.8),(kes(vur('Punch_medium_002'),.3,.15),0,1))),'s')
+S['bitis']=(yumusat(kat((ton(kes(EL('bitis'),3.,.9),f100=-8,f300=0,f700=5),1),(kes(H['kalabalik'],2.6,1.),.6,.2),(kes(vur('Bell_heavy_000'),1.4,.7),.5,.1))),'s')
+S['tus']=(kat((kes(vur('Wood_light_003'),.09,.05),1)),'s')
+S['sec']=(yumusat(kat((kes(vur('Plank_medium_000'),.3,.15),1),(kes(vur('Metal_heavy_003'),.2,.1),.4))),'s')
+for k,s,u in(('ruzgar',4.4,5000),('deniz',7.,5000),('sehir',7.5,5000),('kir',8.,4200),('kalabalik',4.4,5000)):S[k]=(dongu(suz(H[k],80,u),s,.5),'d')
 liste=[];govde=b''
 for k,(x,t)in S.items():
     if t=='s':
+        kay=lambda v:20*np.log10(np.sqrt((v**2).mean()/((sosfilt(TEL,v)**2).mean()+1e-12)))
+        for _ in range(12):# yalnız dipten gelen efekt telefonda duyulmaz
+            if kay(x)>5:x=ton(x,f90=-3,f220=0)
         # telefonda duyulan en gür 0,12 sn hep aynı; bütün banttaki tepe taşarsa yumuşakça bastırılır
         for _ in range(3):x=x*.24/gur(x);x=np.where(abs(x)>.6,np.sign(x)*(.6+.36*np.tanh((abs(x)-.6)/.36)),x)
     else:x=x-x.mean();x=x*.1/np.sqrt((sosfilt(TEL,np.tile(x,2))[len(x):]**2).mean());m=abs(x).max();x=x if m<.95 else np.tanh(x/m*1.5)/np.tanh(1.5)*.95

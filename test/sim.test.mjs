@@ -44,17 +44,20 @@ test('çiftlik: saman balyası can yakmadan dağılır ve geri gelir; çamur yol
   const yol=hiz(0);assert.ok(yol>30);CARS.forEach((k,i)=>{if(k.arazi)assert.ok(hiz(i)>yol+3,k.name+' '+hiz(i)+' '+yol)});
 });
 test('her aracın motoru vardır: kayıtlar rölantiden devir sınırına kadar yeter, sessiz ya da taşan kayıt yoktur, iki araç aynı sesi vermez',async()=>{
-  const{MOTOR,VITES}=await import('../src/motor.js'),gorulen=new Set(),takim={};assert.deepEqual(Object.keys(MOTOR).sort(),CARS.map(c=>c.id).sort());
+  const{MOTOR,VITES,perde}=await import('../src/motor.js'),gorulen=new Set(),takim={};assert.deepEqual(Object.keys(MOTOR).sort(),CARS.map(c=>c.id).sort());
   assert.ok(VITES.length===6&&VITES.every((x,i)=>!i||x>VITES[i-1]));for(let i=2;i<6;i++){const d=(VITES[i-1]/VITES[i])**1.35;assert.ok(d>.5&&d<.7,'vites büyüyünce devir düşüşü '+d)}
   for(const c of CARS){const m=MOTOR[c.id];assert.ok(m.n&&m.red>m.bos,c.id);
     const G=takim[m.s]=takim[m.s]||(()=>{const b=fs.readFileSync(new URL('../public/v/m/'+m.s+'.bin',import.meta.url)),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n));for(const h of H){let e=0,u=0;for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;e+=x*x;u=Math.max(u,Math.abs(x))}e=Math.sqrt(e/h.n);assert.ok(e>.04&&e<.4&&u<1,`${m.s} ${h.k} düzey ${e}`)}return H.filter(h=>h.k[0]==='G').map(h=>+h.k.slice(1))})();
-    if(!m.ev){assert.ok(m.red*m.f<Math.max(...G)*1.19,c.id+' devir sınırı kayıttan 3 yarım sesten çok uzak');assert.ok(m.bos*m.f>Math.min(...G)*.55,c.id+' rölanti');for(let i=1;i<G.length;i++)assert.ok(G[i]-G[i-1]<=1000,m.s+' kayıt aralığı')}
+    // perde: devir kesicide en üst kayıt x f, aşağıda motor.js perde()
+    assert.ok(m.f<1.19&&m.f>.75,c.id+' kayıttan 3 yarım sesten çok uzak');if(!m.ev){assert.ok(Math.max(...G)*m.f<360,c.id+' tiz');{const p=x=>perde(m,Math.min(...G),Math.max(...G),x);assert.ok(p(m.bos/m.red)>Math.min(...G)*.5,c.id+' rölanti');assert.ok(p(1)/p(.5)>1.3,c.id+' devirle perde az değişiyor')}for(let i=1;i<G.length;i++)assert.ok(G[i]/G[i-1]<1.75,m.s+' kayıt aralığı')}
     const k=[m.s,m.f,m.ton].join();assert.ok(!gorulen.has(k),c.id+' başka aracın sesi');gorulen.add(k)}
 });
 test('ses.bin: oyunun çaldığı her ses dosyada vardır, tek seslik olanlar telefon hoparlöründe kaybolmaz',()=>{
   const b=fs.readFileSync(new URL('../public/v/ses.bin',import.meta.url)),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n)),ad=new Set(H.map(h=>h.k.split('.')[0])),src=fs.readFileSync(new URL('../src/audio.js',import.meta.url),'utf8'),kull=new Set([...src.matchAll(/(?:\bP|\.play|\.loop)\('(\w+)'/g)].map(m=>m[1]).concat('deniz','sehir','kir','ruzgar','tus','sec','pat'));
-  assert.ok(kull.size>30);for(const k of kull)if(!['islik','disli'].includes(k))assert.ok(ad.has(k),k+' eksik');
-  for(const h of H.filter(h=>h.t==='s')){let a=0,t=0,y=0,p=0;const r=b.readUInt32LE(4),c=Math.exp(-2*Math.PI*400/r);for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;y=c*(y+x-p);p=x;a+=x*x;t+=y*y}assert.ok(10*Math.log10(a/t)<6,h.k+' telefonda duyulmaz')}
+  assert.ok(kull.size>30);for(const k of kull)if(k!=='islik')assert.ok(ad.has(k),k+' eksik');
+  for(const h of H.filter(h=>h.t==='s')){let a=0,t=0,y=0,p=0;const r=b.readUInt32LE(4),c=Math.exp(-2*Math.PI*220/r);for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;y=c*(y+x-p);p=x;a+=x*x;t+=y*y}assert.ok(10*Math.log10(a/t)<7,h.k+' telefonda duyulmaz')}
+  // tiz ve robotik ses istemiyoruz: enerjinin ağırlığı 2 kHz altında
+  for(const h of H){let a=0,t=0,y=0;const r=h.r||b.readUInt32LE(4),c=Math.exp(-2*Math.PI*2500/r);for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;y=c*y+(1-c)*x;a+=x*x;t+=(x-y)**2}assert.ok(t/a<.35,h.k+' tiz '+(t/a).toFixed(2))}
 });
 test('mayın hangi düğmeyle atılırsa atılsın aracın arkasına düşer',()=>{for(const back of[false,true]){const s=mk(1),c=s.cars[0];put(s,c,300,0,40);c.slots.push({t:'mayin',n:1});assert.ok(s.use(c,back));const m=s.mines[0],q=(m.x-c.x)*Math.sin(c.h)+(m.z-c.z)*Math.cos(c.h);assert.ok(q<-4&&q>-8,back+' '+q);const hp=c.hp;run(s,2,()=>{c.in.g=1});assert.equal(c.hp,hp)}});
 test('çiftlik zemini: su, taş ve bozuk yol yol aracını arazi aracından çok etkiler, kimseyi durdurmaz ya da savurmaz',()=>{

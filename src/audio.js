@@ -1,7 +1,7 @@
-import {loadSound,loadMotor} from './assets.js';import {MOTOR,VITES} from './motor.js';import {CARS} from './sim.js';
-// Ses: motor, aracın takımındaki devir devir kayıtlardan çalar (src/motor.js, uretim/motor/kayit.py). Efekt, ortam ve arayüz sesleri ses.bin içindedir (uretim/ses.py).
+import {loadSound,loadMotor} from './assets.js';import {MOTOR,VITES,perde} from './motor.js';import {CARS} from './sim.js';
+// Ses: motor, aracın takımındaki çekiş döngülerinden çalar (src/motor.js, uretim/motor/cekis.py). Efekt, ortam ve arayüz sesleri ses.bin içindedir (uretim/ses.py).
 // Yol: motor, efekt ve ortam ayrı kollardan geçer; büyük patlamada motor ile ortam kısa süre geri çekilir (cekil), sonra sıkıştırıcı ve taşma sınırlayıcı gelir.
-// Telefon hoparlörü 400 Hz'in altını veremez, bütün düzeyler bu yüzden 400 Hz üstünde ölçülerek seçildi
+// Tiz bilerek açılmaz: motorun gövdesi 100-400 Hz arasındadır, telefon için yapılan tiz güçlendirme sesi robotik yapıyordu
 const cl=(v,a,b)=>v<a?a:v>b?b:v,ID=c=>CARS[c.car]?CARS[c.car].id:'kor',YAKIN=62,MOTORG=1.15,EFEKTG=1.35,
  // perdesi değişmeyecek sesler: işaretler ve arayüz
  TINI={say:1,basla:1,tur:1,al:1,kilit:1,uyari:1,bitis:1,tus:1,sec:1,korna:1};
@@ -16,14 +16,12 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  start(){if(this.x){this.uyan();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;const x=this.x=new K(),
    kaz=v=>{const g=x.createGain();g.gain.value=v;return g},suz=(t,f,g=0,q=.7)=>{const b=x.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b},sik=(e,o,a,r,k)=>{const c=x.createDynamicsCompressor();c.threshold.value=e;c.ratio.value=o;c.attack.value=a;c.release.value=r;c.knee.value=k;return c},bag=(...a)=>a.reduce((p,q)=>(p.connect(q),q));
   this.mo=kaz(1);this.fx=kaz(1);this.or=kaz(1);this.ck=kaz(1);this.g=kaz(this.on?1:0);this.out=sik(-18,3,.005,.15,8);
-  bag(this.mo,suz('highpass',60),suz('peaking',750,3,.6),this.ck,this.out,kaz(.72),sik(-3,20,.001,.08,0),kaz(.85),this.g,x.destination);bag(this.or,this.ck);bag(this.fx,suz('highpass',45),this.out);this.vol();x.resume&&x.resume();
+  bag(this.mo,suz('highpass',50),this.ck,this.out,kaz(.72),sik(-3,20,.001,.08,0),kaz(.85),this.g,x.destination);bag(this.or,this.ck);bag(this.fx,suz('highpass',45),this.out);this.vol();x.resume&&x.resume();
   loadSound().then(b=>{const B=this.ac(b);this.C={};for(const k in B){const a=k.split('.')[0];(this.C[a]=this.C[a]||[]).push(B[k]);B[a]=B[a]||B[k]}this.B=B;this.uret()}).catch(()=>{})}
  ac(b){const d=new DataView(b),n=d.getUint32(0,true),sr=d.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),o=8+n,B={};for(const h of H){const q=new Int16Array(b,o+h.o*2,h.n),a=this.x.createBuffer(1,h.n,h.r||sr),f=a.getChannelData(0);for(let i=0;i<h.n;i++)f[i]=q[i]/32768;B[h.k]=a}return B}
- // turbo soluğu ve dişli uğultusu: motorun devriyle kayan iki kısık katman
- uret(){const R=22050,S=(k,t,f)=>{const a=this.x.createBuffer(1,Math.round(R*t),R),d=a.getChannelData(0);let l=0,m=0;for(let i=0;i<d.length;i++){const n=Math.random()*2-1;l+=.45*(n-l);m+=.12*(l-m);d[i]=f(i/R,l-m)}this.B[k]=a},w=(f,t)=>Math.sin(6.2831853*f*t);
-  S('islik',1,(t,n)=>.1*w(3400,t)+.07*w(3427,t)+n*.42);
-  S('disli',1,t=>(.5*w(620,t)+.22*w(1240,t)+.1*w(1860,t))*(1+.35*w(31,t)))}
- // takımın devir kayıtları: G<devir>. Yalnız dinlenen araçlarınki indirilir
+ // turbo soluğu: motorun devriyle açılan hava sesi, içinde düdük yok
+ uret(){const R=22050,a=this.x.createBuffer(1,R*2,R),d=a.getChannelData(0);let l=0,m=0;for(let i=0;i<d.length;i++){const n=Math.random()*2-1;l+=.22*(n-l);m+=.07*(l-m);d[i]=(l-m)*1.1}this.B.islik=a}
+ // takımın döngüleri: G<ateşleme Hz>. Yalnız dinlenen araçlarınki indirilir
  motor(id){const s=MOTOR[id].s,M=this.M=this.M||{};return M[s]=M[s]||(M[s]={},loadMotor(s).then(b=>{const B=this.ac(b);M[s].o=Object.keys(B).filter(k=>k[0]==='G').map(k=>[+k.slice(1),B[k]]).sort((a,b)=>a[0]-b[0])}).catch(()=>{setTimeout(()=>delete M[s],4000)}),M[s])}
  vol(m,e){if(m!==undefined)this.v.motor=m;if(e!==undefined)this.v.efekt=e;if(this.x){this.mo.gain.value=this.v.motor*this.v.motor*MOTORG;this.fx.gain.value=this.or.gain.value=this.v.efekt*this.v.efekt*EFEKTG}}
  mute(m){this.on=!m;if(this.x)this.g.gain.value=m?0:1}
@@ -36,10 +34,10 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  dg(b,to,bas=0){const s=this.x.createBufferSource(),g=this.x.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(to);s.start(0,bas);return{s,g}}
  mk(id,uzak){const x=this.x,m=MOTOR[id],f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=1500;f.Q.value=.4;g.gain.value=0;f.connect(g);const e={id,m,f,g,gir:f,G:null,rpm:m.bos,gear:1,cut:0,ld:0,sp:0,on:0,uzak,vt:0,fz:Math.random()*9};if(m.ton){const b=x.createBiquadFilter();b.type='peaking';b.frequency.value=m.ton[0];b.gain.value=m.ton[1];b.Q.value=.8;b.connect(f);e.gir=b}
   let c=g;if(uzak&&x.createStereoPanner){e.pn=x.createStereoPanner();g.connect(e.pn);c=e.pn}c.connect(this.mo);
-  if(!uzak){e.sk=this.loop('lastik',this.fx);e.wi=this.loop('ruzgar',this.fx);e.ro=this.loop('yol',this.fx);e.to=this.loop('toprak',this.fx);e.su=this.loop('surtun',this.fx);if(m.tur)e.tu=this.loop('islik',g);if(m.uv)e.uv=this.loop('disli',g)}return e}
+  if(!uzak){e.sk=this.loop('lastik',this.fx);e.wi=this.loop('ruzgar',this.fx);e.ro=this.loop('yol',this.fx);e.to=this.loop('toprak',this.fx);e.su=this.loop('surtun',this.fx);if(m.tur)e.tu=this.loop('islik',g)}return e}
  // döngüler aynı anda başlar: hepsi aynı krank hızıyla döndüğü için geçişte dalgalanma olmaz. Uzak araçta her ikinci kayıt yeter
  bagla(e){const o=this.motor(e.id).o;if(!o)return;e.G=(e.uzak===1?o.filter((_,i)=>i%2===1||i===o.length-1):o).map(([r,b])=>({r,...this.dg(b,e.gir)}))}
- kill(e){for(const l of[...e.G||[],e.sk,e.wi,e.ro,e.to,e.su,e.tu,e.uv])if(l){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect();e.pn&&e.pn.disconnect()}
+ kill(e){for(const l of[...e.G||[],e.sk,e.wi,e.ro,e.to,e.su,e.tu])if(l){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect();e.pn&&e.pn.disconnect()}
  // komşu iki devir kaydı arasında geçiş
  cal(L,r,t,dp){let j=0;while(j<L.length-2&&r>L[j+1].r)j++;const a=L[j],b=L[j+1],m=b?cl(Math.log(r/a.r)/Math.log(b.r/a.r),0,1):0;L.forEach((l,n)=>{l.s.playbackRate.setTargetAtTime(cl(r/l.r,.35,2.4)*dp,t,.02);l.g.gain.setTargetAtTime(n===j?Math.cos(m*1.5708):n===j+1?Math.sin(m*1.5708):0,t,.025)})}
  // egzoz patırtısı: gaz kesilince yanmamış yakıt egzozda patlar
@@ -61,11 +59,11 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
    if(!m.ev&&!dead&&!c.air){if(v>V[e.gear]&&e.gear<5&&e.vt>.7){e.gear++;e.vt=0;e.cut=m.dg;if(!u)this.play('vites',.3*k,m.dg>.13?.85:1.15);if(m.pat>.6&&on)this.patir(e,1,.7*m.pat)}else if(e.gear>1&&v<V[e.gear]*.62&&v<V[e.gear-1]*.9&&e.vt>.4){e.gear--;e.vt=0;e.ara=.16;if(!u)this.play('vites',.2*k)}}
    const sag=m.red-m.bos;let want=c.bosta!==undefined?(m.ev?m.red*.6*c.bosta:m.bos+sag*c.bosta):m.ev?v/74*m.red:Math.max(m.bos*(on?1.25:1.02),m.red*.97*Math.pow(v/V[e.gear],1.35));if(!m.ev&&e.gear===1&&on&&c.bosta===undefined)want=Math.max(want,m.bos+sag*(v<1.5?.38:.45));if(on&&!m.ev)want*=1+.4*cl(c.pat||0,0,1)*(1-want/m.red);if(c.drift>.3)want*=1.08;if(c.air&&on)want=m.red;if(e.ara>0){e.ara-=dt;want*=1.07}want=Math.min(want,m.red*(m.ev?1.2:1));
    e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?18:m.red<3200?6:10)));const kes=!m.ev&&on&&e.rpm>m.red*.985&&(t*17%1)<.45;e.ld+=((e.cut>0?.1:kes?.35:on?1:0)-e.ld)*(1-Math.exp(-dt*(on?16:9)));const r=Math.max(m.ev?150:m.bos*.9,e.rpm),dev=r/m.red,dp=u?cl(1+u.d/340,.8,1.3):1,ti=t+e.fz;
-   if(e.G)this.cal(e.G,r*m.f*(1+.004*(Math.sin(ti*41)+Math.sin(ti*53.7))/2),t,dp);
+   if(e.G)this.cal(e.G,perde(m,e.G[0].r,e.G[e.G.length-1].r,dev)*(1+.004*(Math.sin(ti*41)+Math.sin(ti*53.7))/2),t,dp);
    if(!on&&e.on&&!dead){if(m.pat&&dev>.55&&(!u||u.o))this.patir(e,Math.round((1+Math.random()*4)*m.pat*dev*1.6),1.3*m.pat);if(m.tur>.25&&e.sp>.55&&(!u||u.o))this.play('bosal',m.tur*.3*k,.8+.4*Math.random())}e.on=on;e.sp+=((on?cl(dev*1.5-.25,0,1):0)-e.sp)*(1-Math.exp(-dt*(on?2.4:5)));
    // gaz kesilince aynı motor boğuklaşır ve kısılır; son hızda rüzgâra yer açar
-   e.f.frequency.setTargetAtTime((u&&!u.o?700+5200*u.w*u.w:9500)*(.17+.83*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):.4+.42*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
-   if(e.tu){e.tu.g.gain.setTargetAtTime(m.tur*.12*e.sp*e.sp,t,.05);e.tu.s.playbackRate.setTargetAtTime(.55+.85*e.sp*(.6+.4*dev),t,.05)}if(e.uv){e.uv.g.gain.setTargetAtTime(m.uv*.07*cl(v/14,0,1)*(.5+.5*e.ld),t,.06);e.uv.s.playbackRate.setTargetAtTime(cl(.25+dev*1.1,.25,2),t,.05)}
+   e.f.frequency.setTargetAtTime((u&&!u.o?600+3400*u.w*u.w:6000)*(.2+.8*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):.4+.42*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
+   if(e.tu){e.tu.g.gain.setTargetAtTime(m.tur*.12*e.sp*e.sp,t,.05);e.tu.s.playbackRate.setTargetAtTime(.6+.7*e.sp*(.6+.4*dev),t,.05)}
    if(u)return e;const boz=this.kar||c.air||dead?0:Math.max(this.tz?this.tz(c.s):0,.7*cl(c.boz||0,0,1)),yan=Math.abs(c.vl||0),sl=dead||c.air?0:c.drift>.3?cl(.35+yan/22,0,1):c.in&&c.in.b&&v>18?.45:yan>3.4?cl(yan/14,.2,.6):0;e.sk.g.gain.setTargetAtTime(sl*(this.kar?.12:.62*(1-.85*boz))*k,t,.06);e.sk.s.playbackRate.setTargetAtTime((.88+sl*.14+v/650)*(this.kar?.45:1),t,.08);
    e.wi.g.gain.setTargetAtTime(dead?0:Math.pow(cl(v/68,0,1.2),2.4)*.42*k*(c.bo||c.nitro>0?1.4:1),t,.1);e.wi.s.playbackRate.setTargetAtTime(.75+v/120,t,.1);e.ro.g.gain.setTargetAtTime(dead||c.air?0:cl(v/60,0,1)*(this.kar?.3+sl*.4:.26*(1-.6*boz))*k,t,.05);e.ro.s.playbackRate.setTargetAtTime((.7+v/140)*(this.kar?.62:1),t,.1);
    // toprak yol ve bozuk zemin: tekerin altında çakıl. Bariyere sürtünme: sac sesi, temas sürdükçe

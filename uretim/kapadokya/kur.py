@@ -50,7 +50,9 @@ def yukseklik(x,z):
     y=yuk0(x,z);x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));e,i=kenar(x,z);q=yan(x,z,i);w=ucw(i,q)*(1-sm(70,150,e));d=Y[i]-np.minimum(ucd(i,q)*np.maximum(0,e-1),26+.03*e)+(nz2(x/9,z/9)-.5)*2.6;return y*(1-w)+np.minimum(y,d)*w
 susadan('GZ','x0','nx','nz','XX','yer');YG=yukseklik(XX,ZZ);EG,IG=kenar(XX,ZZ)
 kentte=lambda i:np.any([(SS[i]>a)&(SS[i]<b) for a,b in KENTLER],0)
-susadan('zem','GW','gim','gd','SX','golge_agac','golge_yapi','golge','sy','DOLU','bos','yanda','agac','u4');print('ızgara',nx,nz,'boy',SON+ON)
+YANGEN={'trunk':6.,'secondary':4.,'tertiary':3.4,'residential':2.6,'living_street':2.4,'unclassified':2.6,'service':2.1,'track':1.6}
+SOK=[]
+susadan('sokakta');susadan('zem','GW','gim','gd','SX','golge_agac','golge_yapi','golge','sy','DOLU','bos','yanda','agac','u4');print('ızgara',nx,nz,'boy',SON+ON)
 kentmi=lambda s:any(a<s<b for a,b in KENTLER);topmu=lambda s:TOP[0]-20<s<TOP[1]+20
 def pembe(x,z):# Gül Vadisi'nin pembesi, Aşk Vadisi'nin beyazı
     x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));p=sm(300,900,x)*sm(-1500,-700,z)*(1-sm(900,1700,z));b=sm(-700,-1100,x);return 1+p[...,None]*np.array([.06,-.055,-.10])+b[...,None]*np.array([.05,.06,.09])
@@ -347,7 +349,7 @@ for a_,b_ in KENTLER:
             j=i
             while j+1<len(S) and dl[j+1] and j-i<7:j+=1
             x,z,_=yanda(float(S[i]+S[j])/2+2,q,6.)
-            if YA.query((x,z))[0]>5.5 or rr(0,1)<.3:duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.,1.9),c=np.array((1.,.98,.93))*rr(.95,1.08))
+            if not any(sokakta(*yanda(float(v_),q,3.3)[:2],.5) for v_ in np.arange(S[i],S[j]+4.1,1.5)):duvarcik(float(S[i]),float(S[j])+4,q,3.2,rr(1.,1.9),c=np.array((1.,.98,.93))*rr(.95,1.08))
             i=j+1
 # vadide atlılar: "güzel atlar ülkesi"
 for s,q,e in((3420,1,14),(3432,1,17),(3446,1,14.5),(4110,-1,16),(5010,-1,15),(5022,-1,18),(5820,1,13),(6420,-1,15),(6436,-1,18)):
@@ -400,7 +402,9 @@ def oklar():
     for s in np.arange(-100,SON-10,9.):
         k=kv(s+6)
         if abs(k)<.0165 or(kentmi(s) and abs(k)<.03) or(topmu(s) and abs(k)<.024):continue
-        q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0);y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
+        q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0)
+        if sokakta(x,z,.9):continue
+        y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 oklar()
 # korkuluk: asfaltta çelik bariyer, vadide ahşap. Bariyersiz uçurumda yok
 def korkuluk():
@@ -533,7 +537,6 @@ def kiyilar():
             def yf(x,y,z,d,S,q=q,kal=kal):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;return (y-np.interp(S,SS,UCD_[q])[:,None]*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+(.17*sm(.01,.11,e) if kal else 0)
             m_=4. if kal else 11.;serit('kaldirim' if kal else 'step',adimlar(float(a),float(b)),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z,m_=m_:(x/m_-np.round(x.mean()/m_),z/m_-np.round(z.mean()/m_)),9,(1.02,1.01,1.) if not kal else(1.04,1.,.92),kaya=None if kal else('yiv',36.,(1.02,1.,.97)))
 kiyilar()
-YANGEN={'trunk':6.,'secondary':4.,'tertiary':3.4,'residential':2.6,'living_street':2.4,'unclassified':2.6,'service':2.1,'track':1.6}
 def yanyol():
     n=0
     for sg_ in json.load(open('segment.json')):

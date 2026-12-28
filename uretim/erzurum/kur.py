@@ -179,12 +179,15 @@ for a in INF:
                 for j in range(8):f=lambda w:A*(1-w)+B*w-np.array([0,4*w*(1-w)*5,0]);p,r=f(j/8),f((j+1)/8);dort('duz',sy(p[0],p[2]),p,r,r+[0,.08,0],p+[0,.08,0],u4,(.2,.2,.22),(0,1,0),cift=1)
         son=u
 # ——— insanlar, kayakçılar, araçlar
+TOHUM=[]
 def insan(x,y,z,aci,kayak=0):
-    T=Yer(x,y,z,aci);s=sy(x,z);c=random.choice(GIYSI);k=dict(kucuk=1);kutu(T,s,'duz',-.17,.17,.05,.8,-.1,.1,random.choice([(.16,.18,.26),(.14,.14,.16),(.3,.32,.4)]),9,**k);kutu(T,s,'duz',-.25,.25,.8,1.42,-.15,.15,c,9,**k);kure(T,s,'duz',(0,1.6,0),(.13,.15,.14),(1.,.76,.62),6,5,**k);donel(T,s,'duz',[1.64,1.72,1.84],[.15,.14,.03],[random.choice(GIYSI)]*2,n=8,**k);yu=rr(0,1)<.45 and not kayak
-    for q in(-1,1):cubuk('duz',s,T(q*.27,1.36,0),T(q*(.42 if yu else .32),1.92 if yu else .9,.05 if not kayak else .3),.06,c,**k)
+    """seyirci haritaya çizilmez: yeri H.tohum ile dosyaya yazılır, uretim/yasam.mjs onu yaşayan kişiye çevirir (kayakçılar çizilir). Rastgele sayılar yine çekilir ki haritanın kalanı değişmesin"""
+    ku,kr,cb,dn=(kutu,kure,cubuk,donel) if kayak else(lambda *a,**k:None,)*4;kayak or TOHUM.append([round(float(v),2) for v in(x,y,z,aci)])
+    T=Yer(x,y,z,aci);s=sy(x,z);c=random.choice(GIYSI);k=dict(kucuk=1);ku(T,s,'duz',-.17,.17,.05,.8,-.1,.1,random.choice([(.16,.18,.26),(.14,.14,.16),(.3,.32,.4)]),9,**k);ku(T,s,'duz',-.25,.25,.8,1.42,-.15,.15,c,9,**k);kr(T,s,'duz',(0,1.6,0),(.13,.15,.14),(1.,.76,.62),6,5,**k);dn(T,s,'duz',[1.64,1.72,1.84],[.15,.14,.03],[random.choice(GIYSI)]*2,n=8,**k);yu=rr(0,1)<.45 and not kayak
+    for q in(-1,1):cb('duz',s,T(q*.27,1.36,0),T(q*(.42 if yu else .32),1.92 if yu else .9,.05 if not kayak else .3),.06,c,**k)
     if kayak:
-        for q in(-.16,.16):kutu(T,s,'duz',q-.06,q+.06,0,.05,-.8,1.05,random.choice(GIYSI),9,**k)
-        for q in(-1,1):cubuk('duz',s,T(q*.32,1.,.3),T(q*.45,0,.1),.02,(.2,.2,.22),**k)
+        for q in(-.16,.16):ku(T,s,'duz',q-.06,q+.06,0,.05,-.8,1.05,random.choice(GIYSI),9,**k)
+        for q in(-1,1):cb('duz',s,T(q*.32,1.,.3),T(q*.45,0,.1),.02,(.2,.2,.22),**k)
 def karli_araba(x,z,aci):
     y=float(zem(x,z));T=Yer(x,y,z,aci);s=sy(x,z);c=random.choice([(.6,.1,.1),(.14,.28,.5),(.75,.76,.78),(.2,.22,.24),(.3,.42,.3)]);kutu(T,s,'duz',-.86,.86,.3,.95,-2.1,2.1,c,9);kutu(T,s,'duz',-.74,.74,.95,1.42,-1.35,.85,(.12,.16,.2),9);kure(T,s,'kar',(0,1.42,-.25),(.84,.26,1.3),KARR,10,6);kure(T,s,'kar',(0,.95,1.45),(.84,.18,.75),KARR,8,5);kure(T,s,'kar',(0,.1,0),(1.3,.34,2.5),KARR,10,5)
     DOLU.append((x,z,2.6));golge_yapi([(x-1,z-1),(x+1,z-1),(x+1,z+1),(x-1,z+1)],1.3)
@@ -443,4 +446,4 @@ def buzkaya(n=9,m=6):
             if j<m and i<n:o=j*(n+1)+i;I+=[o,o+n+1,o+1,o+1,o+n+1,o+n+2]
     return np.array(V),I,jp(Image.fromarray(np.clip(np.array([150,176,198.])+D.nz(128,128,1.4)[...,None]*13+D.nz(128,128,9)[...,None]*16,0,255).astype('uint8')),84)[0]
 V,I=kardanadam();beyaz=jp(Image.new('RGB',(16,16),(250,250,250)),90)[0]
-Z.paketle(KOK+'public/v/h/p6.bin',DOKU,dict(ad='erzurum',sis=sis,sisK=.00034,sisU=.000105,uzak=14500,deniz=None,lamps=[],reds=[],smoke=[],varil=va,isik=dict(sun=[1.14,1.02,.86],ust=[.62,.76,1.0],alt=[.62,.68,.76],exp=.72)),(jp(Image.fromarray(np.clip(gk,0,255).astype('uint8')),86)[0],(2048,512)),(V,I,beyaz),buzkaya())
+Z.paketle(KOK+'public/v/h/p6.bin',DOKU,dict(ad='erzurum',sis=sis,sisK=.00034,sisU=.000105,uzak=14500,deniz=None,lamps=[],reds=[],smoke=[],varil=va,tohum=TOHUM,isik=dict(sun=[1.14,1.02,.86],ust=[.62,.76,1.0],alt=[.62,.68,.76],exp=.72)),(jp(Image.fromarray(np.clip(gk,0,255).astype('uint8')),86)[0],(2048,512)),(V,I,beyaz),buzkaya())
