@@ -3,16 +3,16 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {Sim,tohum,gunluk,CARS} from '../src/sim.js';import * as X from '../src/track.js';import {Canli,govdeAl,KUME} from '../src/canli.js';
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const suruyor=(S,c,v)=>{const y=c.tz0||1,a=ang(Math.atan2((c.tx||0)*y,(c.tz||1)*y)-c.h);c.in.st=Math.max(-1,Math.min(1,-a*2.2+(-y-c.d)*y*.06));c.in.g=c.v<v?1:0};
-for(const no of [0,3,5,7,8,9])test('trafik kendi şeridinde akar, yol boşalmaz: '+X.TRACKS[no].name,()=>{
+for(const no of [0,3,4,6,7,8])test('trafik kendi şeridinde akar, yol boşalmaz: '+X.TRACKS[no].name,()=>{
   tohum(7);const S=new Sim([{id:'a',name:'A',car:4,col:0}],{bots:0,track:no,gez:true,trafik:8}),c=S.cars[0],N=S.cars.filter(o=>o.npc);assert.equal(N.length,8);
   let n=0,sol=0,duran=0,uzak=0;for(let i=0;i<70*60;i++){suruyor(S,c,17);S.step(1/60);S.ev=[];if(i<300)continue;for(const o of N){n++;assert.ok(Number.isFinite(o.x+o.y+o.z+o.v+o.h));if(o.d*o.yN<0)sol++;if(o.v<.5)duran++;if(Math.hypot(o.x-c.x,o.z-c.z)>420)uzak++}}
   tohum();assert.ok(sol/n<.2,'sol şeritte: '+sol/n);assert.ok(duran/n<.3,'duran: '+duran/n);assert.ok(uzak/n<.05,'uzakta kalan: '+uzak/n);
   if(no===3)assert.ok(N.every(o=>o.yN===1),'tek yönlü yolda karşıdan gelen var')});
-test('öndeki duran araca çarpmadan durur, korna çalar',()=>{tohum(3);const S=new Sim([{id:'a',name:'A',car:4,col:0}],{bots:0,track:9,gez:true,trafik:1}),[c,o]=S.cars;
+test('öndeki duran araca çarpmadan durur, korna çalar',()=>{tohum(3);const S=new Sim([{id:'a',name:'A',car:4,col:0}],{bots:0,track:8,gez:true,trafik:1}),[c,o]=S.cars;
   S.koy(c,1200,1);S.koy(o,1140,1);o.yN=1;o.hN=14;o.vN=o.v=12;let k=0,en=99;for(let i=0;i<9*60;i++){c.in.g=c.in.st=0;S.step(1/60);for(const e of S.ev)if(e.t==='korna'&&e.c===o.n)k++;S.ev=[];en=Math.min(en,Math.hypot(o.x-c.x,o.z-c.z))}tohum();assert.ok(en>3.6,'yaklaştığı en az mesafe '+en);assert.ok(o.s>1150);assert.ok(k>0||o.s>1206,'ne geçti ne korna çaldı')});
 test('her haritanın gündelik araçları gerçekten var',()=>{for(const t of X.TRACKS)for(const i of gunluk(t.id))assert.ok(CARS[i],t.id)});
 const oku=k=>{const b=fs.readFileSync('public/v/h/'+k+'.bin');return JSON.parse(b.toString('utf8',4,4+b.readUInt32LE(0)))};
-for(const[no,dosya]of[[8,'p7'],[9,'p8']])test('insanlar kaldırımda yürür, yola inmez, hızlı araçtan kaçar: '+X.TRACKS[no].name,()=>{
+for(const[no,dosya]of[[7,'p7'],[8,'p8']])test('insanlar kaldırımda yürür, yola inmez, hızlı araçtan kaçar: '+X.TRACKS[no].name,()=>{
   X.setTrack(no);const H=oku(dosya);assert.ok(H.insan.length>200);assert.ok(H.park.length>40);
   for(const p of H.park){const o=X.project(p[0],p[2],-1,{});assert.ok(Math.abs(o.d)>X.W[X.idx(o.s)]+.8,'park etmiş araç yolda: '+o.s)}
   const K=new Canli(H.insan),orta=H.insan[H.insan.length>>1],cp=[[orta[0],orta[2]]];let yurudu=0;const ilk=new Map();

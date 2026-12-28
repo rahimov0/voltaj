@@ -1,5 +1,5 @@
-"""Her aracın motor sesini kurar: public/v/m/<id>.bin
-Şu an bütün sesler motor.c benzetiminden gelir; coz.py uygun lisanslı bir kaydı döngüye çevirmek için durur.
+"""Motor sesini motor.c benzetiminden kurar: public/v/m/<id>.bin
+Oyunda yalnız elektrikli araç (vol) bununla üretilir; ötekiler kayit.py ile kurulan takımları kullanır.
 Önce: gcc -O2 -o /tmp/motor motor.c -lm.
 python3 yap.py [id ...]"""
 import numpy as np,subprocess,json,struct,os,sys,re,glob

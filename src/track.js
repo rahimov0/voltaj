@@ -30,7 +30,6 @@ export const TRACKS=[
  engebe:[[222,260,.07,-10.5,0],[502,540,.07,0,9],[866,904,.07,-10,-.5],[1306,1346,.07,0,9.4],[1766,1806,.06,-10.5,-.5]],kasis:[[418,.1],[1418,.1]],
  rows:[105,300,540,720,880,1055,1290,1440,1650,1790]},
 {id:'istanbul',name:'İstanbul',info:'Gerçek İstanbul yolu, tek yön, 19 km. Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan sahili, Bostancı.',vitrin:3080},
-{id:'kadikoy',name:'Kadıköy - Bostancı',info:'Gerçek İstanbul yolu, tek yön, 6 km. Göztepe, Bağdat Caddesi, Caddebostan sahili, Bostancı.',vitrin:4700,bas:IST.kisa},
 {id:'ciftlik',name:'Çiftlik Yolu',info:'Engebeli toprak yol: tümsekler, taşlar, çamur, su birikintileri ve iki dere geçişi. Koca tekerlekli araçlar burada rahat eder.',theme:'ciftlik',dosya:'p4',toprak:1,shift:.03,
  P:[[-300,6,-235],[-150,6,-246],[10,7,-243],[150,11,-224],[256,19,-170],[298,27,-92],[346,32,-24],[326,34,54],[236,28,84],[150,20,48],[62,11,14],[-24,8,-14],[-104,11,-56],[-176,19,-34],[-204,28,42],[-168,34,106],[-96,36,124],[-24,32,166],[66,24,186],[138,15,140],[226,11,148],[296,11,206],[318,16,296],[262,25,372],[166,30,366],[92,25,308],[14,18,318],[-48,12,382],[-132,10,388],[-198,13,350],[-266,20,358],[-338,25,330],[-336,24,252],[-300,21,182],[-326,14,112],[-400,9,58],[-462,8,-20],[-466,9,-116],[-404,8,-200]],
  w:[[0,10.4],[300,9],[940,9.2],[1130,8.8],[1240,8.4],[1800,8.8],[2000,9.2],[2650,8.6],[3050,9],[3450,10.4]],
@@ -68,6 +67,8 @@ export const uzunluk=i=>TRACKS[i].bitis?(TRACKS[i].bitis/1000).toFixed(1).replac
 export let T=null,L=0,N=0,DS=2,px,py,pz,tx,tz,K,slope,W,AO; // AO: ikinci yolun merkez kayması (yoksa NaN)
 const noktalar=s=>{const a=s.split(/[ ,]/),o=new Float64Array(a.length);for(let i=0;i<a.length;i++)o[i]=(i>2?o[i-3]:0)+a[i]/100;return o};
 // seçim ekranındaki harita için pistin kaba çizgisi; o an yüklü piste dokunmaz
+// Kadıköy - Bostancı haritası kalktı (İstanbul'un son 6 km'siydi): telefonda saklı harita numaraları bir kez kaydırılır
+export function pistTasi(mem){if(mem.get('pistv')==='2')return;const f=n=>n>4?n-1:n===4?3:n,p=mem.get('pist');if(p)mem.set('pist',f(+p||0));try{const a=JSON.parse(mem.get('telayar')||'null');if(a&&a.pist>0){a.pist=f(a.pist);mem.set('telayar',JSON.stringify(a))}}catch(e){}mem.set('pistv','2')}
 export function cizgi(i){const t=TRACKS[i],o=[];if(t.nokta){const a=noktalar(t.nokta);if(!t.bitis)for(let k=0;k<a.length/3;k+=8)o.push([a[k*3],a[k*3+2]]);else for(let k=t.bas/10;k<=(t.bas+t.bitis)/10;k+=12)o.push([a[k*3],a[k*3+2]])}else{const c=new CatmullRomCurve3(t.P.map(p=>new Vector3(...p)),true,'centripetal');for(let k=0;k<120;k++){const p=c.getPointAt((k/120+t.shift)%1);o.push([p.x,p.z])}}return o}
 let cur=-1;const m=i=>((i%N)+N)%N;
 const lerpK=(a,s)=>{if(s<a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(s<a[i][0]){const u=(s-a[i-1][0])/(a[i][0]-a[i-1][0]);return a[i-1][1]+(a[i][1]-a[i-1][1])*u*u*(3-2*u)}return a[a.length-1][1]};

@@ -28,7 +28,14 @@ VOLTAJ - THIRD PARTY NOTICES
 
 5. Textures and sounds
    - ambientCG grass and rock textures, CC0   https://ambientcg.com
-   - Sound effects, ambience and engine recordings in public/v/ses.bin: generated for this game with ElevenLabs text to sound effects; part of the game, not redistributable as a standalone sound library
+   - Engine loops in public/v/m/ (all except vol.bin): Stunt Rally 3, Copyright CryHam, CC BY 4.0
+     https://github.com/stuntrally/stuntrally3   https://creativecommons.org/licenses/by/4.0/
+     Recorded in engine-sim at steady rpm. Changes: cut to loops, equalised, levelled (uretim/motor/kayit.py).
+   - Parts of the crash and gear shift sounds in public/v/ses.bin: Stunt Rally 3, CryHam, from recordings by Halleck (freesound.org), CC BY 4.0. Changes: cut, layered, equalised.
+   - Tyre squeal in public/v/ses.bin: Copyright 2009 Tom "audible-edge" Haigh, 2012 Iwan "qubodup" Gabovitch, CC BY 3.0, from SuperTuxKart
+     https://opengameart.org/content/car-tire-squeal-skid-loop   https://creativecommons.org/licenses/by/3.0/   Changes: filtered, looped.
+   - Nitro flame: Nic3_one, with modifications by Marianne "Auria" Gagnon, CC0. Button sounds: Kenney (kenney.nl), CC0.
+   - Other sound effects and ambience in public/v/ses.bin: generated for this game with ElevenLabs text to sound effects; part of the game, not redistributable as a standalone sound library
 
 6. Font, loaded from Google Fonts, not shipped
    - Barlow and Barlow Condensed, SIL Open Font License 1.1   https://github.com/jpt/barlow

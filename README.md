@@ -70,18 +70,19 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 
 - Araçlar: "Realistic Cars" by vinish.dev (https://vinish.dev/free-3d-models/realistic-cars/), CC BY 4.0. Sadeleştirildi, yeniden boyandı, hasar alacak şekilde uyarlandı. Dev Adım, Dağcı, Yayla ve Çekirge bu gövdelerden türetildi: `uretim/arazi.mjs` koca tekerlek, süspansiyon ve gövde parçaları ekler. Xəzər V12, Alov RS ve Qartal 12 de bu gövdelerden türetildi (`uretim/yeni.mjs`). Bu satır ve oyundaki isim bilgisi kalmalı.
 - Patlama ve duman kareleri `uretim/patlama.c` içindeki akışkan benzetimiyle üretildi.
-- İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
+- İstanbul pisti: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Erzurum pisti: yol, binalar, teleferikler ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p6.bin` ve `src/erzurum.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
-- Efekt, ortam ve motor kayıtları (`public/v/ses.bin`) ElevenLabs ses efekti modeliyle bu oyun için üretildi. Oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz.
-- Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
+- Motor sesleri (`public/v/m/`): Stunt Rally 3 motor kayıtları, CryHam, CC BY 4.0 (https://github.com/stuntrally/stuntrally3), engine-sim benzetimiyle sabit devirde kaydedilmiş; döngüye alındı, rengi ve yüksekliği değiştirildi. Bu satır ve oyundaki isim bilgisi kalmalı. Elektrikli aracın sesi bu proje için üretildi.
+- Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve bitiş işaretleri `uretim/ses.py` içinde hesaplanır.
+- Asfalt, cephe, dükkân ve yaprak dokuları bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
-## İstanbul pistleri
+## İstanbul pisti
 
-`istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) ve `kadikoy` (aynı yolun Göztepe'den sonraki 6 km'si) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla, Düşük, Orta ya da Yüksek seviyede çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
+`istanbul` (19 km: Zincirlikuyu, 15 Temmuz Şehitler Köprüsü, E-5, Göztepe, Caddebostan, Bostancı) gerçek yolu birebir ölçekte izler. Tur yoktur: yarış tek yöndür, gösterge kalan kilometreyi yazar. Her cihazda hafif motorla, Düşük, Orta ya da Yüksek seviyede çizilir. Bina yerleri gerçektir; yüksekliği haritada olmayan binalara tahmini yükseklik verilir, cepheler oyunun kendi dokularıdır.
 
 Yol boyunca tanınan yerler `5_kur.py` içinde elle yerleştirilir: Zincirlikuyu Mezarlığı duvarı ve kapısı, Çiftçi Towers, metrobüs durakları (Zincirlikuyu, Altunizade, Acıbadem, Uzunçayır, Göztepe Köprüsü), Beylerbeyi Sarayı, 15 Temmuz Şehitler Makamı, Marmaray treni, Medeniyet Üniversitesi, M4 Göztepe Metro, Caddebostan Plajı, Bostancı İskelesi ve vapurlar. Yolun iki yanındaki 138 cami gerçek yerinde ve büyüklüğünde, sade kubbe ve minareyle kurulur. Köprüden bakınca Ortaköy Camii, Dolmabahçe, Çırağan, Kız Kulesi, Galata Kulesi, Ayasofya, Sultanahmet ve Süleymaniye gerçek yerlerinde görünür; karşı kıyıdaki küçük bina kütleleri ise temsilîdir. Biçimleri sadeleştirilmiştir, plajın sınırı yaklaşıktır. Yol gerçektekinden geniş, virajları yumuşaktır.
 
@@ -183,21 +184,40 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 ## Efekt ve ortam sesleri
 
-`uretim/ses.py` üretilmiş kayıtları keser, tizini kısar, döngüleri kesintisiz bağlar ve `public/v/ses.bin` içine yazar. Ham kayıtlar depoda durmaz. Motor sesinde iki katman vardır: aracın kendi hesaplanmış örnekleri ve motor düzenine göre (V8, V12, sıra 6, eski sıra 4, dizel, elektrik) seçilen kayıt. Kaydın devri ana perdesinden hesaplanır, böylece iki katman aynı perdede kalır (`KAT`, `src/audio.js`). Ortam sesi haritaya göre değişir (`ORT`). Sesler kulakla değil ölçümle ayarlandı.
+`uretim/ses.py` kayıtları keser, katmanlar, döngüleri kesintisiz bağlar ve `public/v/ses.bin` içine yazar. Ham kayıtlar depoda durmaz; betiğin başında hangi klasörleri istediği yazar.
+
+- Telefon hoparlörü 400 Hz'in altını veremez. Her efektin gücü 400 Hz üstünde ölçülür ve aynı düzeye getirilir. Test, tek seslik hiçbir sesin telefonda 6 dB'den çok kaybetmediğini denetler.
+- `carp.1`, `carp.2` gibi adlar aynı olayın çeşitleridir. Oyun üst üste iki kez aynısını çalmaz.
+- `src/audio.js` içinde motor, efekt ve ortam ayrı kollardır. Kendi çarpman ve yakın patlamada motor kısa süre geri çekilir (`cekil`). Sonda bir sıkıştırıcı ve bir taşma sınırlayıcı vardır. Hedef: yarış genelinde yaklaşık -16 LUFS, tepe -1,5 dBFS altında.
+- Ortam sesi haritaya göre değişir (`ORT`). Sesler kulakla değil ölçümle ayarlandı.
 
 ## Motor sesleri
 
-26 aracın her birinin kendi motor sesi vardır. Ses, aracın gerçek hayattaki karşılığının motor düzeninden hesaplanır: silindir sayısı, ateşleme sırası, silindirlerin egzoz kollarına dağılımı, boru uzunlukları, rölanti ve devir sınırı. Bunlar kayıt değil, fizik modeliyle üretilmiş seslerdir.
+26 araç 11 kayıt takımını paylaşır; devir çarpanı (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gerçek araçtan değil, engine-sim motor benzetiminden sabit devirde alınmıştır.
 
-- `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, vitesi, turbo ıslığı ve egzoz patırtısı.
-- `public/v/m/<araç>.bin`: gazda 6, gaz kesikken 4 devir örneği. Yalnız dinlenen araçlarınki indirilir (araç başına yaklaşık 390 KB). Oyun sırasında komşu iki devir arasında geçiş yapılır.
-- Yarışta en yakın rakibin motoru da duyulur; sağdan mı soldan mı geçtiği ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
-- Üretim: `cd uretim/motor && gcc -O2 -o /tmp/motor motor.c -lm && python3 yap.py [araç…]` (numpy ister, 26 araç yaklaşık yarım dakika sürer). Yeni araç eklerken `src/motor.js` ve `yap.py` içindeki `MOTOR` ile `TON` listelerine de ekleyin; test eksik dosyayı yakalar.
-- `coz.py` lisansı uygun gerçek bir motor kaydından devir izini çıkarıp sabit devirli döngü keser. Şu an oyunda kayıt kullanılmıyor.
+- `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, kayıt takımı, turbo ıslığı ve egzoz patırtısı.
+- `public/v/m/<takım>.bin`: 1000 devirde bir döngü (`G1000`, `G2000`…). Yalnız dinlenen araçların takımı indirilir. Oyun komşu iki devir arasında geçiş yapar; kayıt en çok üç yarım ses kaydırılır.
+- Seste her benzinli ve dizel araç 5 viteslidir (`VITES`). Vites büyüyünce devir sınırın yaklaşık %60'ına iner, aynı viteste en az 0,7 saniye kalınır. Bu yalnız sestir, fiziğe dokunmaz.
+- Gaz kesilince aynı döngü boğuklaşır ve kısılır, egzoz patırtısı eklenir.
+- En yakın üç rakibin motoru da duyulur; yönü ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
+- Üretim: `python uretim/motor/kayit.py <engines_*.wav klasörü>`. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
+- Elektrikli aracın sesi `uretim/motor/motor.c` ve `yap.py vol` ile üretilir. `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.
+
+## Sürüş
+
+`src/sim.js` arcade bir modeldir, ama kuralları gerçek araçtan alınır.
+
+- Direksiyon: araç yolun yönünü kısmen kendiliğinden izler, virajı almak sürücünün işidir. Eller bırakılırsa araç virajda dışa açılır.
+- Viraj hız yer: tutunma sınırına yaklaştıkça hız düşer. Fren kademeli dolar.
+- Drift: tuş bırakılınca burun hızın yönüne yumuşak döner, hız zıplamaz.
+- Duvar: yalnız duvara dik giden hız kaybolur, araç duvar boyunca kayarak devam eder.
+- Rampadan kalkış kare hızından bağımsızdır, yavaş telefonda da aynı uzaklığa uçulur.
+- Ön tekerler gerçekten izlenen yaya göre döner, gövde drift sırasında burnunu içeri verir (`src/render.js`).
+- `test/surus.test.mjs` duvar, drift ve kalkışı; `test/fizik.test.mjs` hız, fren, viraj ve araçlar arası dengeyi denetler.
 
 ## Yol fiziği ve çarpışma
 
-- Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistlerinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.
+- Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.
 - Asfalt pistlerde bunların görüntüsü `src/yer.js` ile çalışırken kurulur, iki grafik motoru da aynı köşeleri çizer. Çiftlikte zemin `p4.bin` içindedir.
 - Araçlar birbirine dönük kutu olarak çarpar (`degme`), itme birkaç kareye yayılır ve dönme sınırlıdır (`it`). Yeni araç ya da ölçü eklenirse `test/sim.test.mjs` içindeki çarpışma testi bunu bütün yönlerden dener.
 
