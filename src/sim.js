@@ -45,7 +45,8 @@ const FILO={
  istanbul:['knt mar yed fin','vez knt sal bal dag','kor boz tul vol','sim xez alv cita vol met'],
  ciftlik:['har koz yay kale','dag cek yay koz','dag cek dev boz','dag dev cek boz'],
  baku:['alt yed bar koz mar','bar yed vez koz sal','kor boz qar tul vez','xez alv qar sim met cita vol'],
- erzurum:['koz kale mar alt har','dag cek koz bar yay','dev boz kor dag tul','vol cita alv sim dag']};
+ erzurum:['koz kale mar alt har','dag cek koz bar yay','dev boz kor dag tul','vol cita alv sim dag'],
+ susa:['koz alt yed bar mar','yed bar cek knt dag','kor boz tul dag vez','xez alv qar cita sim']};
 FILO.kadikoy=FILO.istanbul;
 export const filo=(pist,sinif)=>{const t=TRACKS[pist]||TRACKS[0],f=(FILO[t.id]||FILO.neon)[SINIF[sinif]?sinif:3];return f.split(' ').map(k=>CARS.findIndex(c=>c.id===k))};
 // serbest değilse araç haritanınkilerden olur: seçilen oradaysa o, değilse o haritada son sürülen, o da yoksa açık olan ilki

@@ -1,4 +1,4 @@
-// Gerçek şehir yollarının (İstanbul, Bakü, Erzurum) içi boş mu: haritadaki her üçgen yola izdüşürülür. Köprü ayağı, bina ya da duvar yola girerse test düşer.
+// Gerçek şehir yollarının (İstanbul, Bakü, Erzurum, Şuşa) içi boş mu: haritadaki her üçgen yola izdüşürülür. Köprü ayağı, bina ya da duvar yola girerse test düşer.
 import fs from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import * as X from '../src/track.js';
@@ -39,7 +39,7 @@ function iceriGirenler(b){
   return {R:[...R.keys()],bakilan};
 }
 
-for(const no of [3,4,6,7])test('yolun içinde bina, köprü ayağı ya da duvar yok: '+X.TRACKS[no].name,()=>{
+for(const no of [3,4,6,7,8])test('yolun içinde bina, köprü ayağı ya da duvar yok: '+X.TRACKS[no].name,()=>{
   X.setTrack(no);
   const {R,bakilan}=iceriGirenler(fs.readFileSync(dosya(no)));
   assert.ok(bakilan>1e5,'taranan üçgen az: '+bakilan);

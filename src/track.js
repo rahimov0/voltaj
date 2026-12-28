@@ -1,4 +1,4 @@
-import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';import {BAKU} from './baku.js';import {ERZ} from './erzurum.js';
+import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js';import {BAKU} from './baku.js';import {ERZ} from './erzurum.js';import {SUSA} from './susa.js';
 // Pist verisi. Her şey (s: yol boyunca metre, d: merkezden sağa metre) koordinatında tanımlı.
 // w: [s,yarıGenişlik] düğümleri · alt: ana yoldan ayrılıp dönen ikinci yol · ramps · solids · hazards · pads
 // engebe: bozuk yol [baş, son, dalga yüksekliği, sol, sağ] · kasis: [metre, yükseklik, 1 ise köprü derzi]
@@ -52,7 +52,9 @@ export const TRACKS=[
 // Erzurum: gerçek Doğu Anadolu Gözlemevi Yolu, tepeden Konaklı'ya iniş (uretim/erzurum). kar: zemin kaygandır, bütün araçlar kendiliğinden kayar
 {id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Lastikler kızak gibi kayar, erken fren yap.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows,
  // bariyersiz yamaçlar (track.js ucurum): gerçekte de vadiye bakan yerler
- ucurum:[[584,698,-1,1.5],[2590,2915,-1,1.6],[3085,3170,-1,1.6],[3965,4112,-1,1.5],[4548,4650,1,1.5],[5424,5536,1,1.5]]}];
+ ucurum:[[584,698,-1,1.5],[2590,2915,-1,1.6],[3085,3170,-1,1.6],[3965,4112,-1,1.5],[4548,4650,1,1.5],[5424,5536,1,1.5]]},
+// Şuşa: Daşaltı deresinden kayalıkların altındaki dolambaçlı yolla şehre, oradan Cıdır düzünün uçurum kıyısına (uretim/susa)
+{id:'susa',name:'Şuşa',info:'Gerçek Şuşa yolu, tek yön, 9,4 km. Daşaltı\'dan dolambaçlı dağ yolu, sarp kayalıklar, şehrin taş sokakları, Yuxarı Gövhər Ağa camisi. Bitiş Cıdır düzünde, uçurumun kıyısında.',theme:'susa',dosya:'p7',vitrin:9100,nokta:SUSA.N,bas:0,bitis:SUSA.bitis,w:SUSA.w,ramps:SUSA.ramps,solids:SUSA.solids,hazards:SUSA.hazards,kabart:SUSA.kabart,engebe:SUSA.engebe,kasis:SUSA.kasis,rows:SUSA.rows,ucurum:SUSA.ucurum}];
 // İstanbul yolunun zemini: köprü derzleri, E-5'te bozuk asfalt ve su, Kadıköy sokaklarında kasis, sahilde kum. Rampalara ve engellere değmeyecek yere konur
 const ISTZ=(()=>{const z={engebe:[],kasis:[[3040,.045,1],[4690,.045,1]],hazards:[],solids:[]},bos=(s,b)=>!IST.ramps.some(r=>s>r.s-b-25&&s<r.s+130)&&![...IST.hazards,...IST.solids].some(o=>o.s>s-16&&o.s<s+b+12)&&!IST.rows.some(r=>r>s-6&&r<s+4)&&!(s>2960&&s<4760);
  for(let s=420,n=0;s<IST.bitis-260;s+=230){let q=s;while(!bos(q,46)&&q<s+150)q+=6;if(q>=s+150)continue;const y=n&1?1:-1,k=s>16300?['kum','su','kum','bozuk']:s>12700?['kasis','su','bozuk','su']:['bozuk','su','su','bozuk'],t=k[n++%4];

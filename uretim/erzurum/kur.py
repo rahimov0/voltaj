@@ -235,7 +235,7 @@ for _ in range(2600):# yamaçtaki kayakçılar: teleferik hatlarının çevresin
 def levha(s,q,i,e=3.1,w=3.4):
     x,z,a=yanda(s,q,e);y=float(zem(x,z));T=Yer(x,y,z,a+q*.12);k=s+ON;u,v=i%2*.5,1-(i//2+1)*.25
     for o in(-w*.33,w*.33):cubuk('duz',k,T(o,-.6,.06),T(o,2.9,.06),.06,CELIK)
-    p=[T(w/2,1.5,0),T(-w/2,1.5,0),T(-w/2,1.5+w/2,0),T(w/2,1.5+w/2,0)];dort('levha',k,*p,[(u+.004,v+.004),(u+.496,v+.004),(u+.496,v+.246),(u+.004,v+.246)][::1],(1.1,1.1,1.1),T.yon(0,0,-1));dort('duz',k,*[r+T.yon(0,0,.03) for r in p],u4,(.4,.42,.45),T.yon(0,0,1));kutu(T,k,'kar',-w/2-.05,w/2+.05,1.5+w/2,1.5+w/2+.16,-.1,.16,KARR,9);DOLU.append((x,z,1.5))
+    p=[T(w/2,1.5,0),T(-w/2,1.5,0),T(-w/2,1.5+w/2,0),T(w/2,1.5+w/2,0)];dort('levha',k,*p,[(u+.496,v+.004),(u+.004,v+.004),(u+.004,v+.246),(u+.496,v+.246)],(1.1,1.1,1.1),T.yon(0,0,-1));dort('duz',k,*[r+T.yon(0,0,.03) for r in p],u4,(.4,.42,.45),T.yon(0,0,1));kutu(T,k,'kar',-w/2-.05,w/2+.05,1.5+w/2,1.5+w/2+.16,-.1,.16,KARR,9);DOLU.append((x,z,1.5))
 kot=lambda m:float(SS[np.argmin(abs(Y+2300-m))])
 for s,q,i in((60,-1,5),(H0['buz'][0][0]-60,1,2),(kot(2900),1,3),(kot(2600),-1,4),(H0['buz'][5][0]-55,-1,2),(3990,1,5),(H0['buz'][11][0]-55,1,2),(6980,-1,6),(7560,1,6),(H0['buz'][17][0]-55,-1,2),(7600,-1,5),(8330,1,1),(9240,1,5)):levha(s,q,i)
 for s in np.arange(-100,SON-10,9.):# viraj okları

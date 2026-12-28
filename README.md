@@ -73,6 +73,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - İstanbul pistleri: yollar ve binalar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles (AWS Open Data; SRTM, GMTED2010, ETOPO1). `public/v/h/p3.bin` ve `src/istanbul.js` bu veriden türetildi ve ODbL ile paylaşılır. Bu satır ve oyundaki isim bilgisi kalmalı.
 - Bakü pisti: yollar, binalar, su ve parklar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p5.bin` ve `src/baku.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Erzurum pisti: yol, binalar, teleferikler ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p6.bin` ve `src/erzurum.js` bu veriden türetildi ve ODbL ile paylaşılır.
+- Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0. Çarpma, patlama ve arayüz örnekleri: SFX Kit (Wyzowl), CC0.
 - Asfalt, cephe, dükkân, yaprak dokuları ve motor sesleri bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -102,12 +103,24 @@ Kar kuralı `src/sim.js` içinde `KAR` ve `karda`: lastiğin tutuşu karda kuru 
 
 Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuzey` ile `uretim/baku/1_veri.py segment|building|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/erzurum/hat.py` (`src/erzurum.js`), `node uretim/erzurum/veri.mjs > /tmp/erzurum.json`, `kur.py` (`public/v/h/p6.bin`). Dokuları `doku.py` çizer.
 
+## Şuşa dağ pisti
+
+`susa` gerçek yolu izler: Daşaltı'dan dolambaçlı dağ yoluyla kayalıkların altından Şuşa'ya çıkar, şehrin taş sokaklarından geçer, Cıdır düzünde uçurumun kıyısında biter. 9,4 km, 39 viraj, 19 bariyersiz uçurum, tek yön. Yolun yeri, dağın yüksekliği, 1300'den fazla binanın yeri, kale duvarları, camiler ve elektrik hattı gerçek haritadan gelir.
+
+Bilinen sınırlar: yol gerçeğinden geniştir ve en sert yokuşları yumuşatılmıştır. Yükseklik verisi 30 metrelik olduğu için kayalıkların dik yüzü `kur.py` içinde ayrıca biçimlenir. Bina yükseklikleri ve cepheleri tahminidir. Aşağı Gövhər Ağa camisi geniş yola sığsın diye birkaç metre geri çekildi. Cıdır düzündeki son 900 metre çayır yolu olarak kuruldu. Camilerin tuğla desenleri yazılı kaynaktaki tarife göre çizildi, biçimleri sadeleştirildi. Rampalar, uçurum aralıkları, insanlar, atlar ve çadırlar oyun için eklendi.
+
+Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.80` ile `uretim/baku/1_veri.py segment|building|water|land_use|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/susa/hat.py` (`src/susa.js`), `node uretim/susa/veri.mjs > /tmp/susa.json`, `kur.py` (`public/v/h/p7.bin`) ve en son `node uretim/gorus.mjs 7`.
+
+## Görünmeyeni çizmemek
+
+`uretim/gorus.mjs` yolun her 8 metresinden her yöne bakar, hangi parçaların göründüğünü yazar ve bu tabloyu pist dosyasının sonuna ekler. Oyun dağın ya da binanın arkasında kalanı hiç çizmez; Şuşa'da çizilen üçgen yaklaşık yarıya iner. Pist dosyası her yeniden kurulduğunda tekrar çalıştırılmalıdır (tek işlemcide yaklaşık 8 dakika). Tablo olmayan pist eskisi gibi çalışır.
+
 ## Uçurumlar
 
 Bariyeri olmayan yerde araç Blur'daki gibi uçar: hızını koruyup savrularak düşer, kamera kenardan izler, 1,35 saniye sonra yolda hızının dörtte üçüyle ve 2 saniye hayalet olarak sürer. Son 1,6 saniyede ona değen rakip 200 puan alır.
 
 - Yerler `src/track.js` içinde pistin `ucurum:[[baş,son,yan,diklik]]` alanındadır (yan -1 sol, 1 sağ). Bu aralıkta korkuluk çizilmez, `acik()` yolun kenarını 2 metre genişletir ve onu geçen düşer.
-- Şu an Sahil Yolu'nda 2, Erzurum'da 6 açık yer var. Şehir pistlerinin iki yanında da bariyer olduğu için oralarda açık yer yok.
+- Şu an Sahil Yolu'nda 2, Erzurum'da 6, Şuşa'da 19 açık yer var. Şehir pistlerinin iki yanında da bariyer olduğu için oralarda açık yer yok.
 - Düşme hesabı `src/sim.js` içindeki `uc()` ve `dus()`.
 
 ## Telefonda son geçiş
@@ -176,7 +189,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum). `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7|8` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum, 8: Şuşa). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 
