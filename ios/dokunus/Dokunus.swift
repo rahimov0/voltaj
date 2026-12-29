@@ -27,6 +27,9 @@ final class Dokunus: XCTestCase {
     func testIsimYazipBas() {
         continueAfterFailure = true
         app.launch()
+        // açılış filmi: görünür mü, müzik çalıyor mu, dokununca atlanıyor mu
+        let gec = app.buttons["GEÇ"].firstMatch
+        if gec.waitForExistence(timeout: 25) { sleep(2); resim("0-film"); print("[DOKUNUS] film \(tik())"); if gec.exists { gec.tap(); print("[DOKUNUS] film atlandı") } } else { print("[DOKUNUS] film görülmedi") }
         XCTAssertTrue(app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch.waitForExistence(timeout: 40))
         sleep(2); resim("1-giris")
         print("[DOKUNUS] ekran \(app.windows.firstMatch.frame)")

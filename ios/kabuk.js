@@ -11,6 +11,8 @@
   // klavyedeki bitti tuşu ve boşluğa dokunmak klavyeyi kapatır. Klavye dokunuş BİTTİKTEN sonra kapanır: dokunurken kapanırsa sayfa kayar, düğme parmağın altından kaçar
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
   document.addEventListener('click',function(e){var a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='LABEL')a.blur()});
+  // yarışta direksiyon alanına uzun basınca iOS'un yazı büyüteci açılmasın (düğmelerinki kol.js'te)
+  document.addEventListener('touchstart',function(e){if(e.cancelable&&document.body.classList.contains('yaris')&&!e.target.closest('button,a,input,#durp'))e.preventDefault()},{passive:false,capture:true});
   // uygulama TV ekranı olmaz
   var s=document.createElement('style');s.textContent='#tva,#b-tv{display:none!important}';document.head.appendChild(s);
   // Safari'de olmayan titreşim: oyunun navigator.vibrate çağrıları telefonun titreşim motoruna gider

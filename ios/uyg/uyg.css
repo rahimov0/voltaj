@@ -125,3 +125,18 @@ html:not(.uyg) .giris #giris{visibility:hidden}
 @keyframes soldan{from{transform:translateX(-60px);opacity:0}}@keyframes sagdan{from{transform:translateX(60px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.uyg *,.g-im{animation:none!important}}
 @media(max-width:720px){#uy .ga{font-size:24px}.uyg #turb button{font-size:14px}.uyg #sinifl .snf{width:24px;margin-right:5px}.uyg #sinifl button{font-size:12px}.uyg .ks b{width:42px;font-size:14px}.uyg .ks button{width:38px}}
+/* açılış filmi (film.js): bitince parlama, logo çarpar, şimşek düşer */
+#uy-film{position:fixed;z-index:99990;left:0;top:0;right:0;bottom:0;background:#090b14;overflow:hidden}
+#uy-film video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}#uy-film.oynar video{opacity:1}
+#uy-film button{position:absolute;left:0;top:0;width:100%;height:100%;background:none;border:0;border-radius:0;color:#fff;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 calc(max(26px,env(safe-area-inset-right)) + 6px) max(22px,env(safe-area-inset-bottom)) 0;font:italic 700 17px/1 Kanit,sans-serif;letter-spacing:.08em;text-shadow:0 1px 8px #000;opacity:0}
+#uy-film.oynar button{opacity:.75;transition:opacity .4s 1s}
+#uy-film.bit{pointer-events:none;background:#fff;animation:parla .65s ease-out both}#uy-film.bit>*{display:none}
+@keyframes parla{from{opacity:1}to{opacity:0}}
+html.film #uy-giris,html.film #uy-ortu{visibility:hidden}
+.vurus .g-logo b{animation:carp .5s cubic-bezier(.12,.9,.25,1) both}@keyframes carp{0%{transform:scale(2.6);opacity:0;filter:blur(10px)}55%{transform:scale(.96);opacity:1;filter:none}100%{transform:none}}
+.vurus .g-logo .yld{animation:dus .34s .36s cubic-bezier(.5,0,.9,.5) both}@keyframes dus{0%{transform:translate(60%,-190%) skewX(-6deg) scale(1.5);opacity:0}30%{opacity:1}100%{transform:skewX(-6deg)}}
+.vurus .g-logo span{animation:soldan .45s .75s ease-out both}
+.vurus .g-im{animation:yaklas 16s ease-out both,sars .42s .68s linear}@keyframes sars{0%,100%{transform:scale(1.07)}20%{transform:scale(1.09) translate(-9px,5px)}45%{transform:scale(1.08) translate(7px,-5px)}70%{transform:scale(1.075) translate(-4px,2px)}}
+.vurus #uy-giris::before{content:"";position:absolute;z-index:1;left:0;top:0;right:0;bottom:0;background:#fff3b8;pointer-events:none;animation:parla .3s .69s ease-out both;opacity:0;animation-fill-mode:forwards}
+.vurus #uy-bas span{animation:parla .5s 1.3s ease-out reverse both}
+#uy-sahne .gv{background-image:none!important}

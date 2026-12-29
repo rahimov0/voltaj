@@ -59,6 +59,9 @@
   q('[data-m=kendi] .yt').textContent='Bu telefonda';q('[data-m=ark]').textContent='Arkadaşa katıl';q('#md-ark p').textContent='Arkadaşın oyununda Arkadaşlar (sitede Bağlan) sayfasını açsın. Oradaki kodu yaz.';
   // haklar ve teşekkür yazısı ayarların altında durur
   var emk=q('details.emk');if(emk){emk.append(' · Yazı tipi: Kanit, Cadson Demak, SIL OFL 1.1');$('kart').append(emk)}
+  // müzik düğmesi (film.js)
+  if(window.MUZ){var mz=dugme('','<small>Müzik</small><b></b>',function(){MUZ.degis();mzy()}),mzy=function(){q('b',mz).textContent=MUZ.acik?'açık':'kapalı'};mzy();$('m-ses').after(mz)}
+  K.gar.yerel=true; // araç dosyaları uygulamanın içinde: garajda en ayrıntılı hâli beklenir
   // büyük kartlara büyük resim
   [].forEach.call($('pistler').children,function(b){var u=b.style.backgroundImage;b.style.backgroundImage=u.replace('/k/','/')+','+u;b.append(yap('i'))});
   // yükleme ekranında ipucu

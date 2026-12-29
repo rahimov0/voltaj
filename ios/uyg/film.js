@@ -1,0 +1,51 @@
+// Uygulamanın açılış filmi ve kendi müziği. Oyun kodu arkada yüklenirken çalışır, sayfanın ilk öğesidir.
+// Müzik: 6,857 sn'lik gerilim, sonra vuruş. Film tam vuruşta biter, giriş ekranı parlayarak gelir. Menülerde vuruştan sonrası döner, yarışta susar.
+// Dokununca film atlanır. Ayarlardaki müzik düğmesi MUZ.degis'i çağırır (uyg.js).
+(function(){
+  var VUR=6.857,SON=68.571,d=document,H=d.documentElement,B=d.body,AC=window.AudioContext||window.webkitAudioContext;
+  var oku=function(){try{return localStorage.getItem('voltaj.muzik')!=='0'}catch(e){return true}};
+  var kisik=function(){try{return localStorage.getItem('voltaj.telses')==='0'}catch(e){return false}}; // ayarlardaki ses düğmesi müziği de susturur
+  d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#m-ses'))setTimeout(function(){M.ayarla(.2)},0)});
+  var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var M=window.MUZ={x:null,buf:null,s:null,acik:oku(),film:false,
+    // nerede ne kadar duyulur: film tam, giriş yüksek, menü geride, yarışta yok
+    ses:function(){if(!this.acik||d.hidden||kisik())return 0;if(this.film)return.9;var c=B.classList;return c.contains('yaris')?0:c.contains('giris')?.7:c.contains('son')?.3:.38},
+    ayarla:function(sn){var x=this.x,g=this.g,t=this,v;if(!x||!this.s)return;v=this.ses();clearTimeout(this.z);
+      if(v&&x.state!=='running')x.resume().catch(function(){});
+      var n=x.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(v,n+(sn||.6));
+      if(!v)this.z=setTimeout(function(){if(!t.ses())x.suspend().catch(function(){})},(sn||.6)*1000+80)},
+    cal:function(yer){var x=this.x;if(!x||!this.buf)return;if(this.s)try{this.s.stop()}catch(e){}
+      var s=this.s=x.createBufferSource();s.buffer=this.buf;s.loop=true;s.loopStart=VUR;s.loopEnd=SON;s.connect(this.g);s.start(0,yer);this.ayarla(.03)},
+    degis:function(){this.acik=!this.acik;try{localStorage.setItem('voltaj.muzik',this.acik?'1':'0')}catch(e){}this.ayarla(.25);return this.acik}};
+  var sesHazir=new Promise(function(ok){
+    if(!AC)return ok();
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    try{var x=M.x=new AC(),g=M.g=x.createGain();g.gain.value=0;g.connect(x.destination);
+      fetch('uyg/ses/tema.m4a').then(function(r){return r.arrayBuffer()}).then(function(b){return new Promise(function(e,h){x.decodeAudioData(b,e,h)})}).then(function(b){M.buf=b;ok()}).catch(function(){ok()});
+    }catch(e){M.x=null;ok()}});
+  // telefon görüşmesi ya da başka bir uygulama sesi kestiyse ilk dokunuşta sürer
+  ['touchend','click'].forEach(function(n){d.addEventListener(n,function(){if(M.x&&M.s&&M.ses()&&M.x.state!=='running')M.x.resume().catch(function(){})},{capture:true,passive:true})});
+  d.addEventListener('visibilitychange',function(){M.ayarla(.1)});
+  var sb='';new MutationObserver(function(){var c=B.className;if(c!==sb){sb=c;if(!M.film)M.ayarla(B.classList.contains('yaris')?1.2:.8)}}).observe(B,{attributes:true,attributeFilter:['class']});
+
+  var F=d.createElement('div'),v=d.createElement('video'),gec=d.createElement('button'),bitti=false,basladi=false;
+  F.id='uy-film';v.muted=v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('aria-hidden','true');
+  gec.type='button';gec.textContent='GEÇ';F.append(v,gec);H.classList.add('film');B.insertBefore(F,B.firstChild);
+  var bitir=function(){
+    if(bitti)return;bitti=true;M.film=false;
+    // vuruş: müzik hangi noktadaysa vuruşa alınır. Film kendiliğinden bittiyse zaten oradadır
+    var vur=function(){
+      if(!H.classList.contains('uyg')&&vur.n++<60)return void setTimeout(vur,100); // arayüz hazır değilse son kare durur
+      sesHazir.then(function(){if(M.buf&&(!M.s||vur.n>1||F.atla||az))M.cal(VUR);else M.ayarla(1.5)});
+      H.classList.remove('film');H.classList.add('vurus');v.pause();F.classList.add('bit');setTimeout(function(){v.removeAttribute('src');v.load();F.remove()},700);setTimeout(function(){H.classList.remove('vurus')},2400)};
+    vur.n=0;vur()};
+  F.addEventListener('click',function(e){e.stopPropagation();F.atla=1;bitir()});
+  if(az||location.hash.length>1){bitir();return}
+  v.addEventListener('ended',bitir);v.addEventListener('error',bitir);
+  v.addEventListener('playing',function(){if(basladi||bitti)return;basladi=true;M.film=true;F.classList.add('oynar');if(M.buf)M.cal(v.currentTime);setTimeout(bitir,9500)});
+  // müzik açılsın diye en çok 1,2 sn beklenir, sonra film sessiz de olsa başlar
+  var hazir=new Promise(function(ok){v.addEventListener('canplaythrough',ok,{once:true});setTimeout(ok,1500)});
+  Promise.all([hazir,Promise.race([sesHazir,new Promise(function(ok){setTimeout(ok,1200)})])]).then(function(){if(bitti)return;var p=v.play();p&&p.catch(bitir)});
+  setTimeout(function(){if(!basladi)bitir()},4500);
+  v.src='uyg/film.mp4';
+})();
