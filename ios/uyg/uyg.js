@@ -23,6 +23,8 @@
   kart.append($('ad'),$('kur'),tamam);var ortu=yap('div');ortu.id='uy-ortu';ortu.append(kart);
   ortu.addEventListener('click',function(e){if(e.target===ortu)H.classList.remove('ad-acik')});
   // klavye açılınca kart yukarıda kalır, yazarken düğme görünür
+  // klavyedeki bitti tuşu da oyuna başlatır
+  $('ad').addEventListener('keydown',function(e){if(e.key==='Enter')(H.classList.contains('ad-ilk')?$('kur'):tamam).click()});
   var adAc=function(ilk){H.classList.toggle('ad-ilk',!!ilk);H.classList.add('ad-acik');$('ad').value=K.P.name||'';if(!$('ad').value)$('ad').focus()};
   $('kur').addEventListener('click',function(){H.classList.remove('ad-acik')});
   var alt=yap('div','g-alt');alt.append($('hata'),$('sonb'));giris.append(basla,alt);

@@ -8,9 +8,9 @@
   var duz=function(){scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0},ucKez=function(){duz();setTimeout(duz,120);setTimeout(duz,420)};
   document.addEventListener('focusout',ucKez);
   if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(!/INPUT/.test((document.activeElement||{}).tagName))ucKez()});
-  // klavyedeki bitti tuşu ve boşluğa dokunmak klavyeyi kapatır
+  // klavyedeki bitti tuşu ve boşluğa dokunmak klavyeyi kapatır. Klavye dokunuş BİTTİKTEN sonra kapanır: dokunurken kapanırsa sayfa kayar, düğme parmağın altından kaçar
   document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
-  document.addEventListener('touchstart',function(e){var a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT')a.blur()},{passive:true});
+  document.addEventListener('click',function(e){var a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='LABEL')a.blur()});
   // uygulama TV ekranı olmaz
   var s=document.createElement('style');s.textContent='#tva,#b-tv{display:none!important}';document.head.appendChild(s);
   // Safari'de olmayan titreşim: oyunun navigator.vibrate çağrıları telefonun titreşim motoruna gider
