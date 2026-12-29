@@ -65,7 +65,7 @@ html:not(.uyg) .giris #giris{visibility:hidden}
 /* sağ: mod, harita, başlat */
 #uy-sag{right:var(--sr);top:var(--us);width:min(300px,37vw);z-index:2}
 .uyg #turb{margin:0 0 10px;background:var(--panel);padding:4px;display:flex}.uyg .lobi:not(.kaptan) #turb{display:none}
-.uyg #turb button{min-height:44px;padding:0 6px;background:none;color:#dfe3f2;font-size:15px;line-height:1.05}.uyg #turb .on{background:#fff;color:var(--murekkep)}
+.uyg #turb button{flex:1 1 0;min-width:0;white-space:normal;min-height:46px;padding:0 6px;background:none;color:#dfe3f2;font-size:14px;line-height:1.1}.uyg #turb .on{background:#fff;color:var(--murekkep)}
 .uyg .u-hk{position:relative;display:block;width:100%;height:min(46vh,196px);padding:0;overflow:hidden;background:#151a2e;text-align:left;opacity:1!important;box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .u-hk img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}.u-hk::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(9,11,20,0) 35%,rgba(9,11,20,.92))}
 .u-hy{position:absolute;z-index:1;left:14px;right:12px;bottom:10px}.u-hy small{display:none}.u-hy b{display:block;font:italic 800 25px/1.05 Kanit,sans-serif}.u-hy i{display:block;font-size:14px;font-weight:500;line-height:1.25;color:#e3e6f2;margin-top:3px}
