@@ -647,7 +647,7 @@ for i,(tr,s,yz_,no) in enumerate(LV):
     s=float(s)
     if any(abs(s-u[0])<26 for u in UST):s+=48
     w=Wf(s);p=lambda d_,h:np.array([float(at(s,d_)[0]),float(at(s,d_)[1])+h,float(at(s,d_)[2])]);a,b=(-8.6,8.6) if tr!='sari' else(-9.,9.);v0=1-(yy+224)/2048;v1=1-yy/2048;u0=x/1024+.004;u1=x/1024+.496;hh=(b-a)*224/512
-    dort(LEVHA,s,p(a,7.2),p(b,7.2),p(b,7.2+hh),p(a,7.2+hh),[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],(1.05,1.05,1.05),(0,1,0),cift=1)
+    dort(LEVHA,s,p(a,7.2),p(b,7.2),p(b,7.2+hh),p(a,7.2+hh),[(u0,v0),(u1,v0),(u1,v1),(u0,v1)],(1.05,1.05,1.05),(0,1,0))# tek yüz: arkadan yazı aynadan okunuyordu
     x_,y_,z_,tx,tz=at(s+.3,0.)
     for e in(-w-1.1,w+1.1):q=at(s+.3,e);kutu(DUZ,s,q[0],q[1],q[2],.42,7.4+hh,.42,tx,tz,(.62,.65,.68))
     for h_ in(7.3,7+hh):kutu(DUZ,s,x_,y_+h_,z_,2*w+2.4,.35,.35,tx,tz,(.62,.65,.68))
@@ -661,7 +661,7 @@ for s in np.arange(-150,SON-20,11):
     a,b=[np.array([float(q) for q in at(s+t,dis*(Wf(s)+.95))[:3]]) for t in(-.75,.75)];w_=np.array([-tz,0,tx])*dis*.6;a=a-w_*0;yk=np.array([0,1.5,0]);up=np.array([0,1.35,0]);sg=(0,1) if dis<0 else(1,0)
     sola=dis>0;q0,q1=(a,b)
     # sürücü dış kenara bakar: dis>0 ise soldan sağa = ileri→ters
-    U=[(1,0),(0,0),(0,1),(1,1)] if sola else [(1,0),(0,0),(0,1),(1,1)]
+    U=[(0,0),(1,0),(1,1),(0,1)]# ok yolun döndüğü yanı gösterir
     dort(OK,s,q0+up,q1+up,q1+up+yk,q0+up+yk,U,(1.05,1.05,1.05),(0,1,0),cift=1)
 ai=0
 for s in np.arange(-120,SON-30,5):

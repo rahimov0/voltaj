@@ -512,7 +512,7 @@ for s in np.arange(-100,SON-10,9.):# viraj okları
     if abs(k)<.0165 or otmu(s) or(kentmi(s) and abs(k)<.03):continue
     q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0)
     if sokakta(x,z,.9):continue
-    y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
+    y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=-1 if k>0 else 1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 # ——— korkuluk: yolun dışı uçurumsa çelik bariyer; yığın orada alçaktır
 KORK={};ucur=lambda s,q:float(yer(*yanda(s,q,20)[:2]))-float(np.interp(s,SS,Y))
 for q in(-1,1):
@@ -617,17 +617,26 @@ shapely.prepare(YOLT)
 KARO=dict(cim=9.,cayir=9.,yamac=27.,orman=60.,kayalik=46.,avlu=9.)
 def tur(n,x,z,yakin=1):
     """o parçanın dokusu: dik yer kayalık, yarı dik otlu taş, kalanı orman, çayır, bahçe"""
-    t=math.hypot(n[0],n[2])/max(n[1],.05)+.22*(float(nz2(np.array(x/37),np.array(z/37)))-.5)
-    if t>.92:return 'kayalik'
-    if t>.52:return 'yamac'
+    t=DIKS[hucre(x,z)]
+    if t>1:return 'kayalik'
+    if t>0:return 'yamac'
     if shapely.contains_xy(DUZ,x,z):return 'cayir'
     if float(ormanlik(x,z))>.5 and not(yakin and float(kenar(x,z)[0])<26):return 'orman'
     return 'avlu' if float(evden(np.array(x),np.array(z)))<26 else 'cim'
 def uvle(tex,V,n):
     m=KARO[tex]
-    if tex=='kayalik':U=np.c_[(V[:,2] if abs(n[0])>abs(n[2]) else V[:,0])/m,V[:,1]/m]
+    if tex=='kayalik':U=np.c_[(V[:,2] if EKS[hucre(float(V[:,0].mean()),float(V[:,2].mean()))] else V[:,0])/m,V[:,1]/m]
     else:U=np.c_[V[:,0]/m,V[:,2]/m]
     return U-np.floor(U.mean(0)/8)*8 if tex!='kayalik' else U-np.round(U.mean(0))
+def cogunluk(A,n=2):
+    A=A.copy()
+    for _ in range(n):
+        k=max(A.max()+1,1);S=np.stack([gf((A==c).astype(float),.85,mode='nearest')+(A==c)*.02 for c in range(k)]);A=S.argmax(0)
+    return A
+GY,GX=np.gradient(YG,GZ);GSX,GSZ=gf(GX,.9),gf(GY,.9);GHX,GHZ=(lambda f:(f(GX)[:-1,:-1]+f(GX)[1:,1:]+f(GX)[:-1,1:]+f(GX)[1:,:-1],f(GY)[:-1,:-1]+f(GY)[1:,1:]+f(GY)[:-1,1:]+f(GY)[1:,:-1]))(lambda a:a/4)
+_t=np.hypot(GHX,GHZ);_ts=np.hypot(GSX,GSZ);_ts=(_ts[:-1,:-1]+_ts[1:,1:]+_ts[:-1,1:]+_ts[1:,:-1])/4;_xc,_zc=XX[:-1,:-1]+GZ/2,ZZ[:-1,:-1]+GZ/2;_v=.45*_t+.55*_ts+.22*(nz2(_xc/37,_zc/37)-.5)
+DIKS=cogunluk((_v>.52).astype(int)+(_v>.84));EKS=cogunluk((np.abs(gf(GX,1.6))>np.abs(gf(GY,1.6))).astype(int)[:-1,:-1],3)
+def hucre(x,z):return min(max(int((z-z0)/GZ),0),nz-1),min(max(int((x-x0)/GZ),0),nx-1)
 def yuzey(V2,I):
     V2=np.asarray(V2,float);x,z=V2[:,0],V2[:,1];y=yer(x,z);n=norm(x,z);V=np.c_[x,y,z];g=np.cross(V[I[1]]-V[I[0]],V[I[2]]-V[I[0]]);g=g/np.linalg.norm(g);tex=tur(g if g[1]>0 else -g,float(x.mean()),float(z.mean()));ekle(tex,sy(x.mean(),z.mean()),V,uvle(tex,V,g),boya(n,x,z)*RENK_[tex],I)
 RENK_=dict(cim=np.array((1.,1.,1.)),cayir=np.array((1.02,1.,.96)),yamac=np.array((1.,1.,.98)),orman=np.array((1.18,1.16,1.05)),kayalik=np.array((1.12,1.10,1.06)),avlu=np.array((1.,.99,.96)))
@@ -691,13 +700,13 @@ for a in json.load(open('water.json')):
 # ——— uzaklar: karşı yamaçlar, Topxana ormanı, Qarabağ sıradağları
 MX,MZ=(P[:,0].min()+P[:,0].max())/2,(P[:,1].min()+P[:,1].max())/2
 def uzak(h,ic,dis,R,cok,ink):
-    xs=np.arange(MX-R,MX+R+h,h);zs=np.arange(MZ-R,MZ+R+h*.5,h);X,Q=np.meshgrid(xs,zs);e,_=kenar(X,Q);Yy=engin(X,Q) if h<100 else dm(X,Q);a,b=np.gradient(Yy,h);n=np.stack([-b,np.ones_like(a),-a],-1);t=np.hypot(b,a);C=np.minimum(boya(n,X,Q) if h<30 else isik(n)*ton(X/4,Q/4)*(1-daggolge(X,Q)[...,None]*np.array([.46,.41,.33])),1.4);orm=ormanlik(X,Q);ev=evden(X,Q);duz=shapely.contains_xy(DUZ,X,Q);tn=t+.22*(nz2(X/37,Q/37)-.5);hh=defaultdict(list);kk=.92 if h<100 else .62
+    xs=np.arange(MX-R,MX+R+h,h);zs=np.arange(MZ-R,MZ+R+h*.5,h);X,Q=np.meshgrid(xs,zs);e,_=kenar(X,Q);Yy=engin(X,Q) if h<100 else dm(X,Q);a,b=np.gradient(Yy,h);n=np.stack([-b,np.ones_like(a),-a],-1);t=np.hypot(b,a);C=np.minimum(boya(n,X,Q) if h<30 else isik(n)*ton(X/4,Q/4)*(1-daggolge(X,Q)[...,None]*np.array([.46,.41,.33])),1.4);orm=ormanlik(X,Q);ev=evden(X,Q);duz=shapely.contains_xy(DUZ,X,Q);tn=t+.22*(nz2(X/37,Q/37)-.5);hh=defaultdict(list);kk=.84 if h<100 else .62;_o=lambda A:(A[:-1,:-1]+A[1:,1:]+A[:-1,1:]+A[1:,:-1])/4;_v=.45*_o(t)+.55*_o(np.hypot(gf(a,.9),gf(b,.9)))+.22*(_o(nz2(X/37,Q/37))-.5);DK=cogunluk((_v>.52).astype(int)+(_v>kk));OR=cogunluk((_o(orm)>.42).astype(int));EK=cogunluk((np.abs(gf(b,1.6))>np.abs(gf(a,1.6))).astype(int)[:-1,:-1],3)
     for j in range(len(zs)-1):
         for i in range(len(xs)-1):
             E=e[j:j+2,i:i+2]
             if E.max()<ic or E.min()>dis:continue
             for tr_ in(((j,i),(j+1,i),(j+1,i+1)),((j,i),(j+1,i+1),(j,i+1))):
-                ix_=tuple(np.array(tr_).T);tm=float(tn[ix_].max()*.5+tn[ix_].mean()*.5);tex='kayalik' if tm>kk else 'yamac' if tm>.52 else 'cayir' if duz[ix_].all() else 'orman' if orm[ix_].mean()>.42 else 'avlu' if ev[ix_].min()<26 else 'cim';eks=int(abs(b[ix_].mean())>abs(a[ix_].mean())) if tex=='kayalik' else 0
+                ix_=tuple(np.array(tr_).T);tm=float(tn[ix_].max()*.5+tn[ix_].mean()*.5);tex='kayalik' if DK[j,i]>1 else 'yamac' if DK[j,i]>0 else 'cayir' if duz[ix_].all() else 'orman' if OR[j,i] else 'avlu' if ev[ix_].min()<26 else 'cim';eks=int(EK[j,i]) if tex=='kayalik' else 0
                 hh[(int((X[j,i]+20000)//cok)*97+int((Q[j,i]+20000)//cok)+int(h)*70000,tex,eks)].append(tr_)
     dus=ink*(1-sm(ic+h*.7,ic+h*2.2,e));bk=1. if h<30 else 1.6 if h<200 else 4.
     for (ks,tex,eks),Lq in hh.items():

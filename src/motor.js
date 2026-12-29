@@ -29,6 +29,8 @@ export const MOTOR={
  xez:M('6,5 litre V12',950,8700,.05,{s:'g12',f:.97,pat:.9}),
  alv:M('4,0 litre düz 6, yarış egzozu',950,9000,.05,{s:'gs6',f:1.12,ton:[600,3],pat:.6}),
  qar:M('6,5 litre V12, önden motorlu',900,8900,.06,{s:'g12',f:.89,ton:[400,3],pat:.7})};
+// araçların gürlüğü eşittir (dB): aynı gaz ve hızda ölçülen fark buradan kapatılır, yoksa araç değişince ses kısılıyor ya da açılıyordu
+const KZ={kor:2.3,boz:1.3,kale:1.1,sim:1.7,cita:0.5,tul:1.3,bal:2.6,met:0.9,vol:3,vez:2.9,fin:1.9,sal:-1.3,dag:-0.1,har:-1.1,cek:-0.1,yay:-0.6,dev:-0.1,alt:0,yed:-0.6,bar:-1.9,koz:-1.9,mar:0.6,knt:-1,xez:0,alv:0.6,qar:-1};for(const k in MOTOR)MOTOR[k].kz=Math.pow(10,(KZ[k]||0)/20);
 // Seste her benzinli ve dizel araç 5 viteslidir: gerçek 7-8 vitesli kutularda devir hep tepede kalıyor, motor tek düze uğulduyordu.
 // Viteslerin en yüksek hızları (m/s); büyütünce devir sınırın %60-70'ine iner
 export const VITES=[0,15.5,25,37,52,74];

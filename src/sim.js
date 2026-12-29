@@ -90,7 +90,7 @@ export const SON=90;
 const UZ=[2.25,6.05,9.1,4.3];// ağır araçların yarı boyu
 // zorluk sırası: kimlik, görünen ad, yarış puanının katı
 export const ZORLUK=[['kolay','Acemi',.7],['ara','Kolay',.85],['orta','Orta',1],['zor','Zor',1.5]],zorAd=k=>(ZORLUK.find(z=>z[0]===k)||ZORLUK[2])[1];
-const DIFF={ara:{es:.09,ya:.9,corner:.73,cap:.9,react:.26,noise:1.4,fire:2,boost:.5,drift:.1,alt:.28,dodge:.3,smart:.5},kolay:{es:.12,ya:.88,corner:.65,cap:.85,react:.34,noise:2.2,fire:2.8,boost:.25,drift:0,alt:.15,dodge:.12,smart:.3},orta:{es:.07,ya:.91,corner:.81,cap:.955,react:.18,noise:.8,fire:1.4,boost:.7,drift:.22,alt:.4,dodge:.5,smart:.7},zor:{ya:.965,corner:.9,cap:1.01,react:.09,noise:.2,fire:.6,boost:1,drift:.6,alt:.6,dodge:.85,smart:1}};
+const DIFF={ara:{kar:1.08,es:.09,ya:.9,corner:.73,cap:.9,react:.26,noise:1.4,fire:2,boost:.5,drift:.1,alt:.28,dodge:.3,smart:.5},kolay:{kar:.92,es:.12,ya:.88,corner:.65,cap:.85,react:.34,noise:2.2,fire:2.8,boost:.25,drift:0,alt:.15,dodge:.12,smart:.3},orta:{kar:1.28,es:.07,ya:.91,corner:.81,cap:.955,react:.18,noise:.8,fire:1.4,boost:.7,drift:.22,alt:.4,dodge:.5,smart:.7},zor:{kar:1.5,ya:.965,corner:.9,cap:1.01,react:.09,noise:.2,fire:.6,boost:1,drift:.6,alt:.6,dodge:.85,smart:1}};
 export class Sim{
  // entrants:[{id,name,car,col,rim,neon,kap,nit}]
  constructor(entrants,{bots=8,diff='orta',laps=3,track=0,sinif=3,serbest=false,gez=false,trafik=0,agir=false}={}){setTrack(track);this.gez=!!gez;this.trf=!gez&&trafik>0;/* trf: trafikte yarış */// gez: serbest gezinti. Yarış, güç, hasar ve bitiş yok; yolun iki yönünde de gidilir
@@ -226,7 +226,8 @@ export class Sim{
   const line=s=>{const a=altOff(s);if(c.alt&&a===a)return a;const w=W[idx(s)]-2.2;return cl(K[idx(s+22)]*270,-w,w)};
   if(c.tgT<=0){c.tgT=D.react*rnd(.8,1.3);const E=span(ls,c.alt?altOff(ls)||c.d:cl(c.d,-W[idx(ls)],W[idx(ls)])),lo=E.lo+2.2,hi=E.hi-2.2,L0=line(ls);let best=1e9,bt=c.tg;
    for(let j=0;j<=10;j++){const q=lo+(hi-lo)*j/10;let k=Math.abs(q-L0)*(c.alt?.9:.24)+Math.abs(q-c.d)*.16;
-    for(const o of this.solids){if(o.off)continue;const g=dw(o.s,c.s);if(g>-2&&g<100){const e=Math.abs(q-o.d);if(e<(o.w||1)+1.9)k+=(o.k==='varil'?16:o.k==='saman'?9:o.k==='tas'?(sp.arazi?4:12):o.k==='koni'?4:44)*(1.05-g/110);else if(o.w>1&&g>0&&g<c.v*.8&&Math.abs(o.d-c.d)>1.2&&(o.d-c.d)*(o.d-q)<0)k+=30}}
+    for(const o of this.solids){if(o.off)continue;const g=dw(o.s,c.s);if(g>-2&&g<100){const e=Math.abs(q-o.d);if(e<(o.w||1)+1.9)k+=(o.k==='varil'?16:o.k==='saman'?9:o.k==='tas'?(sp.arazi?4:12):o.k==='koni'?4:44)*(1.05-g/110);else if(o.w>1&&g>0&&g<c.v*.8&&Math.abs(o.d-c.d)>1.2&&(o.d-c.d)*(o.d-q)<0)k+=30;// virajın hemen çıkışında iç yandaki engel: iç çizgi tutulamayıp dışa kayılınca çarpılıyordu, dışından geçilir
+     if(o.w>1&&g>0){const kv=K[idx(o.s-24)];if(Math.abs(kv)>.012&&o.d*kv>0&&(q-o.d)*kv>0)k+=30}}}
     for(const o of this.hz){const g=dw(o.s,c.s);if(o.k!=='dere'&&g>0&&g<75&&Math.abs(q-o.d)<o.r+.8)k+=(o.k==='alev'?11:o.k==='su'?3.5:6)*(sp.arazi&&o.k!=='alev'?.4:1)*D.smart}
     if(T.engebe)for(const z of T.engebe)if(z[3]!==undefined&&ls>z[0]-12&&ls<z[1]&&q>z[3]-1&&q<z[4]+1)k+=2.2*D.smart;
     for(const o of this.mines){const g=dw(o.s,c.s);if(g>0&&g<70&&Math.abs(q-o.d)<3.6&&this.see(c,o))k+=18}
@@ -251,8 +252,8 @@ export class Sim{
   let str=true;for(let q=0;q<100;q+=14)if(Math.abs(K[idx(c.s+q)])>.0065)str=false;
   I.n=c.boost>(c.bo?2:40)&&(str||c.alt&&A.gap&&c.s<A.gap[0]&&c.s>A.gap[0]-90&&c.v<50*sp.h)&&!c.air&&Math.sin(this.t*.2+c.n*2.1)<D.boost*2-1?1:0;
   c.fireT-=dt;if(c.fireT<=0&&c.slots.length&&this.t>3.5){c.fireT=rnd(.7,1.3)*D.fire;this.botFire(c)}}
- // karda güvenli hız: ileride virajın kaldırdığı hız ve oraya kadar kaygan zeminin izin verdiği fren
- karHizi(c,D){const sp=c.spec;let v=999;for(let q=0;q<210;q+=10){const s=wrap(c.s+q),i=idx(s),k=Math.abs(K[i]);if(k<.003)continue;const m=karda(s,cl(c.tg,-W[i],W[i]),sp.arazi),a=Math.max(2,sp.grip*Math.min(m,KAR.kar)+slope[idx(c.s+q*.5)]*G);v=Math.min(v,Math.sqrt(sp.grip*m*D.corner*1.6/k+2*a*q))}return v}
+ // karda güvenli hız: ileride virajın kaldırdığı hız ve oraya kadar kaygan zeminin izin verdiği fren (kar: zorluğun karda viraja giriş payı)
+ karHizi(c,D){const sp=c.spec;let v=999;for(let q=0;q<210;q+=10){const s=wrap(c.s+q),i=idx(s),k=Math.abs(K[i]);if(k<.003)continue;const m=karda(s,cl(c.tg,-W[i],W[i]),sp.arazi),a=Math.max(2,sp.grip*Math.min(m,KAR.kar)+slope[idx(c.s+q*.5)]*G);v=Math.min(v,Math.sqrt(sp.grip*m*D.corner*D.kar/k+2*a*q))}return v*c.skill*Math.min(1,c.es||1)}
  see(c,o){const k='o'+o.id;if(c.seen[k]===undefined)c.seen[k]=zar()<.25+.75*this.diff.dodge;return c.seen[k]}
  useKind(c,ks){for(let i=0;i<c.slots.length;i++)if(ks.includes(c.slots[i].t)){while(!ks.includes(c.slots[0].t))c.slots.push(c.slots.shift());return this.use(c)}return false}
  botFire(c){const D=this.diff;let ahead=999,behind=999,near=0,aimed=false,ab=false;for(const o of this.cars){if(o===c||o.npc||o.dead||o.done||o.ghost>0)continue;const g=dw(o.s,c.s),l=Math.hypot(o.x-c.x,o.z-c.z);if(g>0)ahead=Math.min(ahead,g);else{behind=Math.min(behind,-g);if(-g<40&&Math.abs(o.d-c.d)<2.6)ab=true}if(l<13)near++;if(g>4&&g<62&&Math.abs(ang(Math.atan2(o.x-c.x,o.z-c.z)-c.h))*l<(D.smart>.6?1.7:3))aimed=true}
