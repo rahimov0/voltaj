@@ -1,0 +1,11 @@
+// Araçların plaka yerlerini modellerden ölçer: node uretim/plaka.mjs  → src/plakayer.js. Araç modeli değişince yeniden çalıştır (test/plaka.test.mjs hatırlatır).
+// Her plaka: [yön (1 ön, -1 arka), x0, x1, y0, y1, alt kenarın z'si, üst kenarın z'si]
+import {MeshoptDecoder as D} from 'meshoptimizer';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {CARS} from '../src/sim.js';
+const K=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),U=x=>new Uint8Array(x.buffer,x.byteOffset,x.byteLength),yv=x=>Math.round(x*1e4)/1e4;
+export async function olc(){await D.ready;const b=fs.readFileSync(K+'/public/v/araclar0.bin'),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n)),o=8+n+(4-(8+n)%4)%4,S=CARS.map(()=>({}));
+ for(const h of H.L)if(h.g==='det'&&h.l===0){const al=x=>new Uint8Array(b.subarray(o+x[0],o+x[0]+x[1])),P=new Int16Array(h.v*4),N=new Int8Array(h.v*4),C=new Uint8Array(h.v*4),I=h.v>65535?new Uint32Array(h.i):new Uint16Array(h.i);D.decodeVertexBuffer(U(P),h.v,8,al(h.p));D.decodeVertexBuffer(U(N),h.v,4,al(h.n));D.decodeVertexBuffer(C,h.v,4,al(h.c));D.decodeIndexBuffer(U(I),h.i,h.v>65535?4:2,al(h.x));
+  for(let i=0;i<h.i;i+=3){const t=[I[i],I[i+1],I[i+2]].map(v=>[P[v*4]/1e4,P[v*4+1]/1e4+(h.d||0),P[v*4+2]/1e4]),c=C.subarray(I[i]*4,I[i]*4+3),nz=N[I[i]*4+2],ar=k=>Math.max(...t.map(p=>p[k]))-Math.min(...t.map(p=>p[k]));
+   // plaka levhası: sıcak beyaz, öne ya da arkaya bakan geniş dikdörtgenin yarısı
+   if(Math.min(...c)>120&&c[0]>=c[2]&&c[0]-c[2]<6&&Math.abs(nz)>76&&nz*t[0][2]>0&&ar(0)>.28&&ar(0)<.56&&ar(1)>.06&&ar(1)<.13)(S[h.m][Math.sign(nz)]=S[h.m][Math.sign(nz)]||[]).push(...t)}}
+ return S.map(s=>[1,-1].filter(k=>s[k]).map(k=>{const v=s[k],u=i=>[Math.min(...v.map(p=>p[i])),Math.max(...v.map(p=>p[i]))],[x0,x1]=u(0),[y0,y1]=u(1),z=y=>{const a=v.filter(p=>Math.abs(p[1]-y)<.004);return a.reduce((q,p)=>q+p[2],0)/a.length};return[k,x0,x1,y0,y1,z(y0),z(y1)].map(yv)}))}
+if(process.argv[1]===fileURLToPath(import.meta.url)){const Y=await olc();fs.writeFileSync(K+'/src/plakayer.js','// uretim/plaka.mjs yazar, elle değiştirme. Araç başına plakalar: [yön, x0, x1, y0, y1, alt z, üst z]\nexport const PYER='+JSON.stringify(Y)+';\n');console.log(Y.map((y,i)=>CARS[i].id+' '+y.length).join(', '))}

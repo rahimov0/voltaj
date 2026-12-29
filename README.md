@@ -224,6 +224,12 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, bırakınca durur; iki parmak ya da fare tekerleği yakınlaştırır (`src/garage.js` içinde `tut`, kamera `src/render.js` içinde `Showroom`).
 
+## Plakalar
+
+Plaka yazısı modeldeki küçük harflerle değil, küçültülmüş kopyaları olan bir resimle çizilir (`src/plaka.js`), bu yüzden uzaktan da okunur. Modeldeki eski harfler yüklenirken silinir. Levhaların yeri `src/plakayer.js` içindedir ve `node uretim/plaka.mjs` ile modellerden ölçülür; araç modeli değişince yeniden çalıştırılmalıdır (`test/plaka.test.mjs` hatırlatır). Aracın kendi plakası `PYAZI` listesindedir, yeni araca oradan yazı verilir.
+
+Oyuncu kendi plakasını garajda "Boya ve jant" sayfasında yazar: en çok 10 harf, rakam, boşluk ve tire. Boş bırakırsa aracın kendi plakası kalır. Yazı öteki görünüm ayarlarıyla birlikte saklanır (`voltaj.gorunum`, `plk`) ve arkadaşlara gider.
+
 ## Araç içi ve sürücü
 
 "İçeriden" kamerasında ön panel, göstergeler, direksiyon ve eller `src/kokpit.js` içinde kodla kurulur, indirilen dosyası yoktur. Her aracın ölçüsü `OLCU`, biçimi `BICIM` çizelgesindedir (spor, yarış, geniş, elektrikli, Sovyet, ince direksiyon; altı tür gösterge). Yeni araca iki çizelgede de satır eklenir, `test/kokpit.test.mjs` eksik olanı yakalar.

@@ -110,6 +110,17 @@ await dene('garajda araç elle çevrilir: parmak ve fareyle döner, bırakınca 
     assert.deepEqual(hata,[]);await c.close();
   }
 });
+await dene('plaka garajda yazılır, araçta ve yarışta görünür, saklanır',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL);
+  await p.fill('#ad','Deneme');await p.tap('#kur');await p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined,0,{timeout:90000});
+  await p.evaluate(()=>{document.getElementById('a-ar').click();[...document.querySelectorAll('.gsg button')][1].click()});
+  await p.click('.gpl');await p.keyboard.type('kenan 34!');assert.equal(await p.inputValue('.gpl'),'KENAN 34');await p.keyboard.press('Enter');
+  assert.deepEqual(await p.evaluate(()=>[K.oda.ben.plk,JSON.parse(localStorage.getItem('voltaj.gorunum')).plk]),['KENAN 34','KENAN 34']);
+  await bas(p,'go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.t>1,0,{timeout:90000});
+  assert.deepEqual(await p.evaluate(()=>[K.W.cars.filter(x=>x.plk==='KENAN 34').length,K.W.cars.every(x=>x.plk),!!K.W.plkYok,K.W.plB.length>0]),[1,true,false,true]);
+  assert.deepEqual(hata,[]);await c.close();
+});
+
 await dene('davet linki ve TV adresi: sitede sayfanın kendisi, uygulama kabuğunda verilen site adresi',async()=>{
   const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad="localStorage['voltaj.ad']='Ali';navigator.share=async o=>{window.PAY=o.url};";
   for(const [once,link,tv] of [[ad,U+'kol.html',U.replace(/^http:\/\/|\/$/g,'')],[ad+"window.VOLTAJ_SITE='https://ornek.test/oyun/'",'https://ornek.test/oyun/kol.html','ornek.test/oyun']]){
