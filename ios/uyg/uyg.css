@@ -20,7 +20,7 @@ html:not(.uyg) .giris #giris{visibility:hidden}
 /* ——— giriş */
 #uy-giris,#uy,#uy-ortu{display:none}
 .uyg .giris #uy-giris{display:block;position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden}
-.g-im{position:absolute;left:0;top:0;right:0;bottom:0;background:url(v/o/acilis.jpg) center 62%/cover;transform-origin:0 70%;animation:yaklas 16s ease-out both}
+.g-im{position:absolute;left:-14px;top:-14px;right:-14px;bottom:-14px;background:url(v/o/acilis.jpg) center 62%/cover;transform-origin:0 70%;animation:yaklas 16s ease-out both}
 @keyframes yaklas{from{transform:scale(1.07)}to{transform:scale(1)}}
 #uy-giris::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(9,11,20,.62),rgba(9,11,20,.05) 42%,rgba(9,11,20,.12) 62%,rgba(9,11,20,.88))}
 .g-logo{position:absolute;z-index:1;left:var(--sl);top:calc(var(--us) + 2vh);text-shadow:0 4px 30px rgba(0,0,0,.5)}
