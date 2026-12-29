@@ -49,7 +49,7 @@ html:not(.uyg) .giris #giris{visibility:hidden}
 /* üst şerit */
 #uy-ust{left:var(--sl);top:var(--us);height:48px;display:flex;align-items:center;z-index:2}
 #uy-ust h2{font:italic 800 28px/1 Kanit,sans-serif;margin-left:12px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.uyg .u-geri{width:52px;height:48px;padding:0;background:var(--volt);color:var(--murekkep);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}.u-geri svg{width:28px;height:28px;stroke-width:3.4;display:block;margin:auto}
+.uyg .u-geri{position:relative;width:52px;height:48px;padding:0;background:none;color:var(--murekkep)}.u-geri::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:var(--volt);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}.u-geri::after{content:"";position:absolute;left:-20px;top:-12px;right:-14px;bottom:-10px}.u-geri svg{position:relative;width:28px;height:28px;stroke-width:3.4;display:block;margin:auto}
 .uyg .u-ad{display:flex;align-items:center;padding:0 22px 0 0;height:48px;background:var(--panel);text-align:left;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .uyg #no{font:italic 800 24px/48px Kanit,sans-serif;width:46px;height:48px;margin:0 12px 0 0}.u-yz span,.u-yz small{display:block;line-height:1.15;white-space:nowrap}.u-yz span{font-size:17px;font-weight:700}.u-yz small{font-size:13px;font-weight:500;color:var(--volt)}
 [data-e=ana] .u-geri,[data-e=ana] #uy-ust h2,#uy:not([data-e=ana]) .u-ad{display:none}
