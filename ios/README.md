@@ -4,6 +4,7 @@ Oyunun derlenmiş sayfaları (`../dist`) Capacitor ile uygulamanın içine konur
 
 - `hazirla.mjs`: `dist` klasöründen `www` hazırlar (TV sayfası ve büyük kopyalar girmez).
 - `kabuk.js`: titreşim, davet linkinin site adresi, TV düğmesinin gizlenmesi.
+- `uyg/`: uygulamanın kendi arayüzü (giriş, ana ekran, harita seçimi, garaj, arkadaşlar, ayarlar). Sitedeki çalışan düğmeleri kimlikleriyle alıp yeni ekranlara yerleştirir, oyun koduna dokunmaz. Sitede bir kimlik değişirse burası da değişmeli.
 - `dokunus/`: sanal iPhone'da parmakla basar gibi yapılan deneme (GitHub'daki "iPhone denemesi").
 - `xcode/`: Xcode projesi. Paket kimliği `tr.rahimov.voltaj`, sürüm 1.0, yalnız iPhone.
 

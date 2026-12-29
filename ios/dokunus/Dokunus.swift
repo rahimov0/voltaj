@@ -13,7 +13,7 @@ final class Dokunus: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TIK'")).firstMatch.label
     }
     func bas(_ ad: String, _ kimlik: String) {
-        let d = app.buttons[ad].firstMatch
+        let d = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", ad, ad)).firstMatch
         guard d.waitForExistence(timeout: 20) else { print("[DOKUNUS] YOK \(ad)"); resim("yok-\(kimlik)"); XCTFail("\(ad) düğmesi yok"); return }
         d.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(2)
@@ -25,14 +25,19 @@ final class Dokunus: XCTestCase {
     func testIsimYazipBas() {
         continueAfterFailure = true
         app.launch()
-        let ad = app.textFields.firstMatch
-        XCTAssertTrue(ad.waitForExistence(timeout: 40))
-        sleep(2); resim("acilis")
+        XCTAssertTrue(app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch.waitForExistence(timeout: 40))
+        sleep(2); resim("1-giris")
         print("[DOKUNUS] ekran \(app.windows.firstMatch.frame)")
-        ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); resim("klavye")
-        bas("OYNA", "kur"); sleep(4); resim("lobi")
-        bas("Garaj", "garaj"); bas("Bağlan", "davet"); bas("Yarış", "yaris"); bas("Ayarlar", "ayarb")
-        bas("TAMAM", "durdur"); bas("YARIŞ", "go")
+        app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch.tap(); sleep(1)
+        let ad = app.textFields.firstMatch
+        XCTAssertTrue(ad.waitForExistence(timeout: 10))
+        ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); resim("2-klavye")
+        bas("OYNA", "kur"); sleep(5); resim("3-ana")
+        bas("Garaj", "Garaj"); sleep(2); resim("4-garaj"); bas("Geri", "uy-geri")
+        bas("Arkadaşlar", "Arkadaşlar"); bas("Geri", "uy-geri")
+        bas("Ayarlar", "ayarb"); bas("TAMAM", "durdur")
+        bas("DEĞİŞTİR", "uy-hk"); bas("Sahil Yolu", "Sahil Yolu")
+        bas("YARIŞ", "go")
         sleep(12); resim("yaris-ani")
     }
 }
