@@ -279,7 +279,9 @@ export class Sim{
   c.bo=!!I.n&&c.boost>0&&c.v>4&&!c.done&&c.shock<=0;if(c.bo){c.boost=Math.max(0,c.boost-27*dt);top*=1.17}if(c.nitro>0)top*=1.33;
   const ctl=c.spin>0?.3:1,av=Math.abs(c.v),g=c.nitro>0||c.bo?1:I.g*ctl,want=I.b&&Math.abs(I.st)>.25&&c.v>17&&!c.air&&c.spin<=0&&!(c.bot||c.away||c.done)||c.bdr&&I.b&&c.v>17&&!c.air&&c.spin<=0&&Math.abs(I.st)>.25;
   // drift: fren + direksiyonla başlar, fren basılı kaldıkça sürer
-  if(!c.dd&&want){c.dd=Math.sign(I.st);if(!c.dr){c.da=c.yaw*c.v;c.dq=0}c.dr=1;c.dT=0;c.dP=0}
+  if(!c.dd&&want){c.dd=Math.sign(I.st);if(!c.dr){c.da=c.yaw*c.v;c.dq=0}c.dr=1;c.dT=0;c.dP=0;c.dz=c.dg=0}
+  // FREN basılıyken direksiyon öteki yana kırılıp tutulursa kayış o yana geçer. Kısa ya da hafif karşı direksiyon yalnız açıyı daraltır
+  if(c.dd&&!c.air){c.dz=ST*c.dd<-.35?(c.dz||0)+dt:0;if(c.dz>.12&&c.v>15){c.dd=-c.dd;c.dz=0;c.dg=.55}}c.dg=Math.max(0,(c.dg||0)-dt);
   if(c.dd&&(!I.b||c.v<13||c.spin>0||c.air&&c.airT>.25)){if(c.dT>.5){const p=Math.round(c.dP*4);this.gain(c,0,p);c.st.drift+=c.dT;c.itki=Math.min(5,Math.abs(c.vl)*.35);this.emit('drift',{c:c.n,n:p})}c.dd=0}
   c.drift+=((c.dd?1:0)-c.drift)*Math.min(1,dt*8);const beta=Math.atan2(c.vl,Math.max(6,av));
   if(c.dd&&!c.air){c.dT+=dt;const e=Math.min(1,Math.abs(beta)/.34)*Math.min(1.1,c.v/(50*S.h))*S.dr;c.dP+=e*25*dt;c.boost=Math.min(100,c.boost+e*25*dt);const tier=c.dT>2?2:c.dT>.9?1:0;if(tier>(c.dK||0))this.emit('dtier',{c:c.n,n:tier});c.dK=tier}else c.dK=0;
@@ -295,7 +297,7 @@ export class Sim{
   c.axl+=((c.v-v0)/dt-c.axl)*Math.min(1,dt*9);const Gp=S.grip*(c.yb&&c.yt||!c.yb&&(T.toprak||tozlu(c.s))?S.arazi?.92:.74:1)*(c.cam>0&&!S.arazi?.72:1)*this.zemin(c)*(oil?.42:1)*(c.spin>0?.55:1)*(I.b&&!c.dd?T.kar?.6:.86:1);
   if(c.air){c.dr=c.dd?1:0;c.dq=0;c.da=c.yaw*c.v;const ty=ST*.42*S.hava;c.yaw+=(ty-c.yaw)*Math.min(1,dt*2.5);c.vl+=ST*7*dt;const dh=-c.yaw*dt-(c._e&&c._e.alt?this.KA[c.i]:c.k/Math.max(.4,1-c.k*c.d))*c.v*.92*dt;c.h+=dh;c.vl-=c.v*c.yaw*dt}
   else if(c.dr){// drift: araç hız yönüne göre bir açıya yay gibi yumuşakça oturur; fren bırakılınca aynı yumuşaklıkla düzelir
-   const U=Math.hypot(c.v,c.vl),e=ST*c.dd,kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0,W=(c.dd?4.2:3.6)+S.turn*.17;let b=Math.atan2(-c.vl,Math.max(3,c.v));const bt=c.dd?c.dd*(.27+.15*e)*(.7+.3*S.dr):cl(ST,-1,1)*.05,aT=c.dd?c.dd*Gp*Math.max(.1,.54+.42*e):cl(Gp*(ST*.72+kk*U*U/S.grip*.3)-c.dq*U*.75,-Gp*.92,Gp*.92);
+   const U=Math.hypot(c.v,c.vl),e=ST*c.dd,kk=c._e&&c._e.alt?this.KA[c.i]:c.k||0,W=((c.dd?4.2:3.6)+S.turn*.17)*(c.dg>0?.72:1);let b=Math.atan2(-c.vl,Math.max(3,c.v));const bt=c.dd?c.dd*(.27+.15*e)*(.7+.3*S.dr):cl(ST,-1,1)*.05,aT=c.dd?c.dd*Gp*Math.max(.1,.54+.42*e):cl(Gp*(ST*.72+kk*U*U/S.grip*.3)-c.dq*U*.75,-Gp*.92,Gp*.92);
    c.da+=(aT-c.da)*Math.min(1,dt*7);c.dq+=(W*W*(bt-b)-2*W*c.dq)*dt;b+=c.dq*dt;c.yaw=c.da/Math.max(9,U)+c.dq;c.h-=c.yaw*dt;c.v=U*Math.cos(b);c.vl=-U*Math.sin(b);if(!c.dd&&(Math.abs(b-bt)<.012&&Math.abs(c.dq)<.08||U<9||c.spin>0))c.dr=0}
   else{let st=ST;if(c.human&&!c.away&&c.v>12&&c.spin<=0){const kk=(c._e&&c._e.alt?this.KA[c.i]:c.k||0)*(c.tz0||1);// hızlandıkça direksiyon yumuşar; virajda yolun kıvrımı aradaki farkı kapatır
     const ag=1-.46*cl((c.v-14)/38,0,1),nd=kk*c.v*c.v/(T.kar?Math.max(4,Gp):S.grip);st=cl(ST*ag+nd*(T.kar?ST*nd>0?.55:.55*(1-Math.min(1,Math.abs(ST)*.62)):.33*(ST*nd>0?1:1-Math.min(1,Math.abs(ST)*1.5))),-1,1)}

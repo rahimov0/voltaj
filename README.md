@@ -264,6 +264,7 @@ Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca ka
 
 `src/sim.js` arcade bir modeldir, ama kuralları gerçek araçtan alınır.
 
+- FREN basılı kalırken direksiyon öteki yana kırılıp 0,12 saniye tutulursa drift o yana geçer; kısa ya da hafif karşı direksiyon yalnız açıyı daraltır (`move`, `c.dz`).
 - Direksiyon: araç yolun yönünü kısmen kendiliğinden izler, virajı almak sürücünün işidir. Eller bırakılırsa araç virajda dışa açılır.
 - Viraj hız yer: tutunma sınırına yaklaştıkça hız düşer. Fren kademeli dolar.
 - Drift: tuş bırakılınca burun hızın yönüne yumuşak döner, hız zıplamaz.
