@@ -240,6 +240,10 @@ Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, 
 - `src/audio.js` içinde motor, efekt ve ortam ayrı kollardır. Kendi çarpman ve yakın patlamada motor kısa süre geri çekilir (`cekil`). Sonda bir sıkıştırıcı ve bir taşma sınırlayıcı vardır. Hedef: yarış genelinde yaklaşık -16 LUFS, tepe -1,5 dBFS altında.
 - Ortam sesi haritaya göre değişir (`ORT`). Sesler kulakla değil ölçümle ayarlandı.
 
+## Otomatik kalite
+
+Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca kare süresine bakar: önce çözünürlüğü, işe yararsa ayrıntı basamağını indirir. Telefonun kendi 30 kare sınırı (düşük güç modu, ısınma) yavaşlık sayılmaz: sınır lobide ölçülür, yarışta başlarsa birkaç denemeden sonra anlaşılır ve kalite geri verilir. Kasan bir çözünürlüğe yeniden çıkılmaz. Tuvalin boyu yalnız çizimden hemen önce değişir (`boyla()`, `src/hafif.js`), yoksa ekrana siyah kare çıkar. Testi `test/kalite.test.mjs`.
+
 ## Motor sesleri
 
 26 araç 7 kayıt takımını paylaşır. 22 aracın sesi gerçek araç kaydından gelir: sıra 6 (`gs6`), sıra 4 (`gt4`), V8 (`gv8`), eski yarış arabası (`gyr`) ve V12 (`g12`). V12'nin temiz bir gerçek kaydı bulunamadı; V12 iki sıra altılıdır, bu yüzden Supra kaydının iki katmanından kurulur. Dizel ve elektrikli araçlarınki üretilmiş kayıttır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
@@ -248,7 +252,7 @@ Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, 
 - `public/v/m/<takım>.bin`: her döngünün adı ateşleme perdesidir (`G68`, `G105`… Hz). Devir kesicide en üst döngünün perdesi `f` katı çalınır, aşağı devirler `(devir/kesici)^0,8` ile iner. Yalnız dinlenen araçların takımı indirilir.
 - Seste her benzinli ve dizel araç 5 viteslidir (`VITES`). Vites büyüyünce devir sınırın yaklaşık %60'ına iner, aynı viteste en az 0,7 saniye kalınır. Bu yalnız sestir, fiziğe dokunmaz.
 - Gaz kesilince çekiş döngüleri (`G`) susar, gerçek araçların gazsız yavaşlarken alınmış kayıtları (`K112`, `K132`…) çalar; devir bir iki saniyede yaklaşık dörtte bir düşer. Dizel ve elektriklide bu kayıt yoktur, aynı döngü boğuklaşır. Perde ve güç düzensiz titrer: eşit aralıklı titreşim ve asılı kalan tek perde robotik duyuluyordu.
-- Egzoz patlaması: kararı `patla()` (`src/motor.js`) verir. En az yarım saniye gaza basılmış ve devir yüksekse gaz kesilince kısa bir dizi, sert vites büyütmede tek patlama. Aynı liste hem sesi (`patir`, `src/audio.js`) hem egzoz ucundaki 0,07-0,11 saniyelik ateşi (`egzAt`, `src/render.js`) sürer, ikisi hep aynı anda olur. Testi `test/patla.test.mjs`.
+- Egzoz patlaması: kararı `patla()` (`src/motor.js`) verir. En az yarım saniye gaza basılmış ve devir yüksekse gaz kesilince kısa bir dizi, sert vites büyütmede tek patlama. Aynı liste hem sesi (`patir`, `src/audio.js`) hem egzoz ucundaki 0,07-0,11 saniyelik ateşi (`egzAt`, `src/render.js`) sürer, ikisi hep aynı anda olur. Frende en çok iki patlama olur ve 3 saniye yinelenmez. Dört ayrı kayıt (`pat.1`-`pat.4`) sırayla değişir. Vites düşerken tıkırtı çalınmaz. Testi `test/patla.test.mjs`.
 - En yakın üç rakibin motoru da duyulur; yönü ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
 - Üretim: `python uretim/motor/cekis.py <çekiş kayıtları klasörü> [çıktı klasörü] [takım,takım]`; gerçek kayıtlar o klasörün yanındaki `gercek-motor/` içinde durur. Listede kullanılmayan takımlar da var, yalnız `src/motor.js` içinde geçenler yayımlanır. Betik ateşleme perdesini izler, kaydı sabit devre getirir ve rastgele dilimlerle tekrarı duyulmayan döngü kurar. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
 - `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.

@@ -42,6 +42,6 @@ export function patla(s,c,m,dt,h=1,rs=Math.random){
  s.bs=i.b&&!(c.drift>.3)?(s.bs||0)+dt:0;const on=(i.g||c.bo||c.nitro>0)&&!(s.bs>.16)?1:0;s.g=s.g||1;s.vt=(s.vt||0)+dt;s.ara=(s.ara||0)-dt;let L=null;
  if(!olu&&!c.air){if(v>VITES[s.g]&&s.g<5&&s.vt>.7){s.g++;s.vt=0;if(m.pat>.6&&on&&s.gs>.5)L=[{t:.02,k:.55}]}else if(s.g>1&&v<VITES[s.g]*.62&&v<VITES[s.g-1]*.9&&s.vt>.4){s.g--;s.vt=0}}
  const dev=Math.min(1,.97*Math.pow(v/VITES[s.g],1.35));
- // yalnız en az yarım saniye gaza basılmışsa ve devir yüksekse; art arda kısa basışlar her seferinde patlatmaz
- if(!on&&s.on&&!olu&&s.gs>.5&&s.ara<=0&&v>12&&dev>.55){L=[];let t=.05;const n=Math.max(1,Math.round((1+rs()*4)*m.pat*dev*1.6));for(let j=0;j<n;j++){L.push({t,k:j?.3+rs()*.45:.7+rs()*.3});t+=.05+rs()*.13}s.ara=1.1}
+ // yalnız en az yarım saniye gaza basılmışsa ve devir yüksekse; art arda kısa basışlar her seferinde patlatmaz. Frene basınca en çok iki patlama olur ve 3 saniye yinelenmez: telefonda gaz kendiliğinden basılıdır, her fren dokunuşu patlatıyordu
+ if(!on&&s.on&&!olu&&s.gs>.5&&s.ara<=0&&v>12&&dev>.55){L=[];let t=.05;const n=i.b?1+Math.round(rs()):Math.max(1,Math.round((1+rs()*4)*m.pat*dev*1.6));for(let j=0;j<n;j++){L.push({t,k:j?.3+rs()*.45:.7+rs()*.3});t+=.05+rs()*.13}s.ara=i.b?3:1.1}
  s.gs=on?(s.on?s.gs||0:0)+dt:0;s.on=on;return L}
