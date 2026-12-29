@@ -71,9 +71,13 @@ S['kirik']=(yumusat(kes(H['kirik'],.8,.3)),'s');S['surt']=(yumusat(kes(H['surt']
 S['inis']=(yumusat(kat((kes(H['inis'],.5,.2),1),(kes(sr('hit_terrain4'),.6,.3),.6))),'s')
 S['surtun']=(dongu(duz(yumusat(perde(H['surtun3'][int(.3*K):int(2.6*K)],.72),1.3),.1),1.8,.4),'l')
 # ---- lastik, yol, vites, egzoz. Lastik çığlığı kalınlaştırılır, altına lastiğin asfaltta sürtünmesi konur
+# Kayıt yavaşlatılmaz: %60 hızda çalınınca gıcırtı sabit iki tona dönüşüyor, robot gibi duyuluyordu
 def lastik():
-    n=int(3.1*K);a=np.tile(perde(stk('skid'),.6),2)[:n];b=np.tile(H['kayma3'][int(.3*K):int(4.5*K)],2)[:n];a=suz(a,180,1500);b=suz(b,120,1400);return a/a.std()+b/b.std()*.9
-S['lastik']=(dongu(duz(lastik(),.3),2.6,.35),'l')
+    n=int(3.3*K);a=np.tile(H['kayma3'][int(.3*K):int(4.6*K)],2)[:n];b=np.tile(suz(H['toprak2'],250,2400),2)[int(.2*K):int(.2*K)+n];a=suz(a,170,1700);return a/a.std()+b/b.std()*.75
+def gicir():
+    x=perde(stk('skid'),.86);return ton(suz(x,320,2300),f300=-4,f700=0,f1400=-2,f2300=-8)
+S['lastik']=(dongu(duz(lastik(),.25),2.7,.5),'l')
+S['gicir']=(dongu(duz(gicir(),.4),2.45,.55),'l')
 S['yol']=(dongu(duz(ton(H['yol3'][int(.9*K):int(4.7*K)],f60=-8,f150=-3,f400=0,f1000=0,f3000=-3,f8000=-10),.4),3.,.5),'l')
 S['toprak']=(dongu(suz(H['toprak2'],50,3500),2.4,.4),'l')
 S['vites.1']=(kat((kes(sr('engines_gear_shift1'),.19,.08),1)),'s');S['vites.2']=(kat((kes(sr('engines_gear_shift4a'),.17,.07),1)),'s')
