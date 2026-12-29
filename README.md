@@ -146,7 +146,7 @@ Bilgisayarda klavye: Shift nitro, Boşluk korna, T ters yöne dön, Esc harita v
 
 Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
 
-Yan sokaklar: Şuşa'da 17 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucunda ekran bir an kararır ve araç aynı sokakta geri döner. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
+Yan sokaklar: Şuşa'da 16 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucunda ekran bir an kararır ve araç aynı sokakta geri döner. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
 
 Yan sokaklarda da hayat vardır (yalnız serbest gezintide): sokağın kenarında yürüyen insanlar (`H.yin`) ve yarısı kaldırımda park etmiş araçlar (`H.ypark`). İkisini de `uretim/yan.mjs` yerleştirir; park eden araç sürülen şeridi daraltır ama kapatmaz. Şuşa'nın sokaklarını `uretim/sokak.py` serer: ağızlar ana yolun kenarına kadar iner, %27'den dik, havada kalan, üst üste binen ya da hiçbir yere bağlanmayan parçalar çizilmez.
 
@@ -206,6 +206,8 @@ Eski Sovyet araçlarının oranları ve yüz ayrıntıları (`uretim/yeni.mjs`) 
 Telefondaki yarış motoru (`src/hafif.js`) camı, farın camını ve stop camını gökyüzünden sonra ayrı ve saydam bir geçişte çizer; içerisi ve lambanın içi bu yüzden görünür.
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
+
+Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, bırakınca durur; iki parmak ya da fare tekerleği yakınlaştırır (`src/garage.js` içinde `tut`, kamera `src/render.js` içinde `Showroom`).
 
 ## Araç içi ve sürücü
 

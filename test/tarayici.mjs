@@ -89,6 +89,25 @@ await dene('lobide ayar değişince ve garajda araç seçince sayfa yerinde kal�
   assert.deepEqual(hata,[]);await c.close();
 });
 
+await dene('garajda araç elle çevrilir: parmak ve fareyle döner, bırakınca durur, iki parmak ve tekerlek yakınlaştırır',async()=>{
+  for(const [ad,o] of [['telefon-dik',{...TEL,viewport:{width:390,height:760}}],['telefon-yatay',TEL],['bilgisayar',{viewport:{width:1280,height:720}}]]){
+    const pc=ad==='bilgisayar',{c,p,hata}=await sayfa('kol.html?'+(pc?'pc&':'')+ARACI,o);
+    await p.fill('#ad','A');await p.click('#kur');await p.waitForSelector('#go',{state:'visible'});await p.click('[data-sek=garaj]');
+    await p.waitForFunction(()=>K.gar.cizdi&&K.gar.sr.g,0,{timeout:90000});
+    const al=()=>p.evaluate(()=>{const s=K.gar.sr;return {a:s.a,e:s.e,z:s.z,y:scrollY,don:s.don}}),r=await p.locator('.gcv').boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2,g=Math.min(120,r.width/3);
+    const cek=(t='.jpg')=>process.env.RESIM&&p.screenshot({path:process.env.RESIM+'/garaj-'+ad+t,quality:85,type:'jpeg'});
+    const k0=await al();await p.waitForTimeout(400);assert.ok((await al()).a>k0.a,'dokunmadan önce dönmüyor');await cek('-1.jpg');
+    const m=pc?null:await c.newCDPSession(p),dok=(t,...n)=>m.send('Input.dispatchTouchEvent',{type:t,touchPoints:n.map(([x,y],id)=>({x,y,id}))});
+    const bas=()=>pc?p.mouse.move(x-g,y).then(()=>p.mouse.down()):dok('touchStart',[x-g,y]),git=(X,Y)=>pc?p.mouse.move(X,Y):dok('touchMove',[X,Y]),birak=()=>pc?p.mouse.up():dok('touchEnd');
+    await bas();const a=await al();for(let i=1;i<=6;i++)await git(x-g+g*i/3,y+i*5);const b1=await al();
+    assert.ok(b1.a<a.a-.5,ad+': sağa sürükleyince dönmedi '+JSON.stringify([a,b1]));assert.ok(b1.e>a.e+.05,ad+': aşağı sürükleyince üstten görünmedi');
+    await p.waitForTimeout(250);await birak();const b2=await al();await p.waitForTimeout(500);const b3=await al();assert.equal(b3.a,b2.a,ad+': bırakınca durmadı');assert.equal(b3.y,k0.y,'sayfa kaydı');assert.equal(await p.locator('.gip').count(),0);
+    if(pc){await p.mouse.wheel(0,-400)}else{await dok('touchStart',[x-20,y],[x+20,y]);await dok('touchMove',[x-60,y],[x+60,y]);await dok('touchEnd')}
+    await p.waitForTimeout(100);assert.ok((await al()).z<.95,ad+': yakınlaşmadı');await cek('-2.jpg');
+    await p.click('.gp.r');await p.waitForTimeout(200);assert.equal((await al()).a,b3.a,'araç değişince açı bozuldu');
+    assert.deepEqual(hata,[]);await c.close();
+  }
+});
 await dene('modlar arasında link açmadan geçilir: telefon, TV, arkadaş; yenilenen ve kapanıp açılan ekran aynı odada sürer',async()=>{
   const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad=i=>`localStorage['voltaj.ad']='${i}'`,W={timeout:40000};
   const mod=(q,m)=>q.p.waitForFunction(m=>document.body.classList.contains('lobi')&&document.getElementById('s-davet').dataset.suren===m,m,W);

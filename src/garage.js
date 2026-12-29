@@ -12,7 +12,15 @@ export class Garage{
   this.v.append(h('div','gh',h('div','ga',this.sn,this.nm),this.tg,this.kl),btn('‹',()=>this.nav(-1),'Önceki araç','gp'),btn('›',()=>this.nav(1),'Sonraki araç','gp r'));
   // telefonda iki sayfa: araç seçimi ve görünüm. TV'de ikisi birden görünür
   const sy=(k,t)=>{const b=btn(t,()=>say(k),t);b._k=k;return b},gsg=h('div','gsg',sy('arac','Araçlar'),sy('boya','Boya ve jant')),say=k=>{root.dataset.g=k;for(const b of gsg.children){b.classList.toggle('on',b._k===k);b.setAttribute('aria-pressed',b._k===k)}};say('arac');
-  root.replaceChildren(this.v,gsg,this.bas,this.list,this.cm,h('div','gs',...this.sws,...this.ops));this.see=o.car;this.draw()}
+  root.replaceChildren(this.v,gsg,this.bas,this.list,this.cm,h('div','gs',...this.sws,...this.ops));this.see=o.car;this.tut();this.draw()}
+ // araç elle çevrilir: sürükle döner, bırak durur, iki parmak ya da tekerlek yakınlaştırır. İlk dokunuştan sonra kendi kendine dönmez
+ tut(){const cv=this.cv,P=new Map();let ara=0,son=0;const sr=()=>this.sr,ip=h('span','gip','Çevirmek için sürükle');this.v.append(ip);cv.style.touchAction='none';cv.style.cursor='grab';this.v.style.webkitUserSelect=this.v.style.userSelect='none';
+  const ac=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1},dur=()=>{const s=sr();s.don=0;s.va=0;ip.remove()},yak=k=>{const s=sr();s.z=Math.max(.55,Math.min(1.25,s.z*k))};
+  cv.addEventListener('pointerdown',e=>{if(!sr()||e.button>0||P.size>1)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});dur();sr().el=1;if(P.size>1)ara=ac();son=e.timeStamp;cv.style.cursor='grabbing';try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId),s=sr();if(!p||!s)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(P.size>1){const y=ac();yak(ara/y);ara=y;return}
+   const k=3.6/Math.max(260,Math.min(720,cv.clientWidth)),dt=Math.max(.004,(e.timeStamp-son)/1000);son=e.timeStamp;s.a-=dx*k;s.e+=dy*k*.6;s.va=Math.max(-7,Math.min(7,s.va*.5-dx*k/dt*.5))});
+  const bit=e=>{if(!P.delete(e.pointerId))return;cv.style.cursor='grab';if(sr()&&(P.size||e.type!=='pointerup'||e.timeStamp-son>70))sr().va=0;if(sr())sr().el=P.size;son=e.timeStamp};for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,bit);
+  cv.addEventListener('wheel',e=>{if(!sr())return;e.preventDefault();dur();yak(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.0022))},{passive:false})}
  open(i){return this.xp()>=CARS[i].xp}
  // gösterilen araçlar: haritanınkiler ya da sınıf sınıf hepsi
  hangi(){const y=this.yaris();return y&&!y.serbest?filo(y.pist,y.sinif):SINIF.flatMap(s=>CARS.map((c,i)=>i).filter(i=>CARS[i].sn===s.k))}
