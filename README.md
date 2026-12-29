@@ -30,11 +30,14 @@ Telefonda **Bağlan** sayfası nerede oynandığını gösterir ve değiştirir:
 ### Yarışta yazılar, ipuçları, rekor
 
 - Olay sözleri tek yerdedir: `src/hud.js` `olayYaz`. TV, telefon ve bilgisayar aynı sözleri kullanır.
-- İlk yarışta ipuçları yalnız gereken anda bir kez çıkar (`src/kol.js` `ipucu`), sözleri klavye, dokunma ve eğime göre değişir. Hiç puanı olmayan oyuncu Kolay'da başlar.
+- İlk yarışta ipuçları yalnız gereken anda bir kez çıkar (`src/kol.js` `ipucu`), sözleri klavye, dokunma ve eğime göre değişir. Hiç puanı olmayan oyuncu Acemi zorlukta, C sınıfında başlar.
 - Durdurunca "Yeniden başla" vardır, devam edince üçten geri sayılır. Geri tuşu yarışı bitirmez, durdurma ekranını açar.
 - En iyi süre pist, sınıf ve tur sayısına göre bu cihazda saklanır.
 - Birinci bitirdikten sonra ötekilere 90 saniye kalır (`SON`), son 45 saniye üstte yazar.
-- Botların zorluğu `src/sim.js` `DIFF`: `ya` en zayıf botun becerisi, `es` insanı çok geçen botun ne kadar yavaşlayacağı (Zor'da yok).
+- Botların zorluğu `src/sim.js` `DIFF`: `ya` en zayıf botun becerisi, `es` insanı çok geçen botun ne kadar yavaşlayacağı (Zor'da yok). Çok geride kalan bot en çok %5 daha iyi sürer, bu yardım yarışın son beşte birinde biter. Sıra ve adlar `ZORLUK` listesindedir: Acemi (`kolay`), Kolay (`ara`), Orta, Zor.
+- Güç kutusu 0,8 saniyede yeniden açılır; türü, alan aracın arkasındakine göre seçilir (`pickType`): lidere daha çok savunma, geridekilere yetişme gücü.
+- Güdümlü füze 30 metreye (`KIR`, `src/hud.js`) girince ekranda "ŞİMDİ KIR!" yazar; o an sertçe kıran kaçar.
+- Puan `Sim.puan`: derece (uzunluk ve rakip sayısına göre) ile yarış içi hareketler, zorluğun katıyla. Harita madalyası, zorluk ve sınıf önerisi `src/kol.js` `sonra`. Bu kuralların denemesi `test/denge.test.mjs`.
 - Duvara sürekli yaslanan oyuncu yavaşlar; direksiyonsuz gitmek kazandırmaz.
 
 ### Telefonda izleme

@@ -208,7 +208,7 @@ await dene('yarış ne olduğunu söyler: ipucu, olay yazıları, geri tuşu, ge
   await p.evaluate(()=>history.back());await bekle(()=>K.oda.dur);assert.equal(await p.locator('#dur-ad').textContent(),'','tek kişiyken durduranın adı yazılmaz');const t=await p.evaluate(()=>K.oda.sim.t);await p.click('.du [data-durdur="0"]');await bekle(()=>/^[123]$/.test(document.getElementById('soz').textContent));assert.ok(await p.evaluate(t=>K.oda.sim.t-t,t)<.2,'devam edince sayılmadan aktı');await bekle(t=>K.oda.sim.t>t+.2,t);
   await p.evaluate(()=>{window.W0=K.W;K.W.gl.getExtension('WEBGL_lose_context').loseContext()});await bekle(()=>K.oda.dur&&K.W&&K.W!==W0);
   await p.click('#d-yeni');await p.click('#d-yeni');await bekle(()=>K.oda.no===2&&K.oda.mode==='yaris'&&!K.oda.dur);
-  await p.evaluate(()=>{const s=K.oda.sim;s.t=100;for(const c of s.cars)s.finis(c)});await bekle(()=>document.body.classList.contains('son'));assert.match(await yaz('#r-re'),/İlk süren kaydedildi: 1:40/);assert.match(await yaz('#r-ha'),/Sıradaki araç: /);assert.ok(await p.evaluate(()=>/^\{"0\.3\.3":\[100/.test(localStorage['voltaj.rekor'])));
+  await p.evaluate(()=>{const s=K.oda.sim;s.t=100;for(const c of s.cars)s.finis(c)});await bekle(()=>document.body.classList.contains('son'));assert.match(await yaz('#r-re'),/İlk süren kaydedildi: 1:40/);assert.match(await yaz('#r-ha'),/Sıradaki araç: /);assert.ok(await p.evaluate(()=>/^\{"0\.1\.3":\[100/.test(localStorage['voltaj.rekor'])));
   assert.deepEqual(hata,[]);await c.close();
 });
 
