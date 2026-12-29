@@ -49,7 +49,7 @@ export const TRACKS=[
  engebe:[[1272,1312,.045,.5,9],[2590,2632,.028],[3358,3398,.045,-9,-.5]],
  rows:[190,440,760,1080,1400,1660,1960,2300,2470,2960,3200,3560,3860,4260,4560,4860,5060,5330,5640]},
 // Erzurum: gerçek Doğu Anadolu Gözlemevi Yolu, tepeden Konaklı'ya iniş (uretim/erzurum). kar: zemin kaygandır, bütün araçlar kendiliğinden kayar
-{id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Lastikler kızak gibi kayar, erken fren yap.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows,
+{id:'erzurum',name:'Erzurum Karı',info:'Gerçek dağ yolu, tek yön, 9,6 km. 3100 metredeki gözlemevinden Konaklı kayak merkezine karlı ve buzlu iniş. Yol baştan başa kar: virajdan önce fren yap, kenardaki derin kara girme. Yalnız kara uygun araçlar çıkar.',theme:'kar',dosya:'p6',kar:1,vitrin:4040,nokta:ERZ.N,bas:0,bitis:ERZ.bitis,w:ERZ.w,ramps:ERZ.ramps,solids:ERZ.solids,hazards:ERZ.hazards,kabart:ERZ.kabart,engebe:ERZ.engebe,buz:ERZ.buz,rows:ERZ.rows,
  // bariyersiz yamaçlar (track.js ucurum): gerçekte de vadiye bakan yerler
  ucurum:[[584,698,-1,1.5],[2590,2915,-1,1.6],[3085,3170,-1,1.6],[3965,4112,-1,1.5],[4548,4650,1,1.5],[5424,5536,1,1.5]]},
 // Şuşa: gerçek Gəncə qapısından şehre, Cıdır düzünün uçurum kıyısından geçip dolambaçlı dağ yoluyla Daşaltı deresine (uretim/susa)

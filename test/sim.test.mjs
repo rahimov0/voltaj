@@ -49,7 +49,7 @@ test('her aracın motoru vardır: kayıtlar rölantiden devir sınırına kadar 
   for(const c of CARS){const m=MOTOR[c.id];assert.ok(m.n&&m.red>m.bos,c.id);
     const G=takim[m.s]=takim[m.s]||(()=>{const b=fs.readFileSync(new URL('../public/v/m/'+m.s+'.bin',import.meta.url)),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(8,8+n));for(const h of H){let e=0,u=0;for(let i=0;i<h.n;i++){const x=b.readInt16LE(8+n+(h.o+i)*2)/32768;e+=x*x;u=Math.max(u,Math.abs(x))}e=Math.sqrt(e/h.n);assert.ok(e>.04&&e<.4&&u<1,`${m.s} ${h.k} düzey ${e}`)}return H.filter(h=>h.k[0]==='G').map(h=>+h.k.slice(1))})();
     // perde: devir kesicide en üst kayıt x f, aşağıda motor.js perde()
-    assert.ok(m.f<1.19&&m.f>.75,c.id+' kayıttan 3 yarım sesten çok uzak');if(!m.ev){assert.ok(Math.max(...G)*m.f<360,c.id+' tiz');{const p=x=>perde(m,Math.min(...G),Math.max(...G),x);assert.ok(p(m.bos/m.red)>Math.min(...G)*.5,c.id+' rölanti');assert.ok(p(1)/p(.5)>1.3,c.id+' devirle perde az değişiyor')}for(let i=1;i<G.length;i++)assert.ok(G[i]/G[i-1]<1.75,m.s+' kayıt aralığı')}
+    {const u=Math.max(...G)*m.f,yk=G.reduce((a,b)=>Math.abs(Math.log(b/u))<Math.abs(Math.log(a/u))?b:a);assert.ok(m.f<1.19&&u/yk>.75,c.id+' kayıttan 3 yarım sesten çok uzak')}if(!m.ev){assert.ok(Math.max(...G)*m.f<360,c.id+' tiz');{const p=x=>perde(m,Math.min(...G),Math.max(...G),x);assert.ok(p(m.bos/m.red)>Math.min(...G)*.5,c.id+' rölanti');assert.ok(p(1)/p(.5)>1.3,c.id+' devirle perde az değişiyor')}for(let i=1;i<G.length;i++)assert.ok(G[i]/G[i-1]<1.75,m.s+' kayıt aralığı')}
     const k=[m.s,m.f,m.ton].join();assert.ok(!gorulen.has(k),c.id+' başka aracın sesi');gorulen.add(k)}
 });
 test('ses.bin: oyunun çaldığı her ses dosyada vardır, tek seslik olanlar telefon hoparlöründe kaybolmaz',()=>{

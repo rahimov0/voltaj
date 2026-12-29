@@ -21,6 +21,7 @@ function iceriGirenler(b){
     // rampa ve blok oyunun kendi engelidir; ağaç yaprağı saydam karttır, yola sarkabilir
     // yola taşan gevşek kar yığını da oyunun kendi engelidir: içinden geçilir, yavaşlatır
     if(/^(rampa|blok|agac|palm|yigin)/.test(ad))continue;
+    const sinir=ad==='yol'&&X.T.kar?.65:.3;// karlı yolun kendi yüzeyi: kenardaki derin kar 30 cm kabarır, içinden geçilir
     const {v:[vo],i:[io]}=H.bl[p.b],[o,s]=H.bolge[p.z],nokta=k=>[0,1,2].map(e=>b.readInt16LE(bas+vo+k*16+e*2)/32768*s[e]+o[e]);
     for(let t=p.o;t<p.o+p.n;t+=3){
       const [A,B,C]=[0,1,2].map(e=>nokta(b.readUInt16LE(bas+io+(t+e)*2)));bakilan++;
@@ -32,7 +33,7 @@ function iceriGirenler(b){
         const [x,y,z]=[0,1,2].map(e=>A[e]+(B[e]-A[e])*u/m+(C[e]-A[e])*w/m),i=yakin(x,z);if(i<0)continue;
         const d=(x-X.px[i])*-X.tz[i]+(z-X.pz[i])*X.tx[i],al=(x-X.px[i])*X.tx[i]+(z-X.pz[i])*X.tz[i],h=y-X.py[i]-al*(X.py[(i+1)%X.N]-X.py[(i-1+X.N)%X.N])/(2*X.DS);// dik yolda eğim düşülür
        
-        if(Math.abs(al)<X.DS*1.5&&Math.abs(d)<X.W[i]-.15&&h>.3&&h<5&&!X.T.ramps.some(r=>i*X.DS>r.s-3&&i*X.DS<r.s+r.l+3&&Math.abs(d-r.d)<r.w+.6)){const k=ad+' '+Math.round(i*X.DS/10)*10+'. metre';R.set(k,(R.get(k)||0)+1);break ara}
+        if(Math.abs(al)<X.DS*1.5&&Math.abs(d)<X.W[i]-.15&&h>sinir&&h<5&&!X.T.ramps.some(r=>i*X.DS>r.s-3&&i*X.DS<r.s+r.l+3&&Math.abs(d-r.d)<r.w+.6)){const k=ad+' '+Math.round(i*X.DS/10)*10+'. metre';R.set(k,(R.get(k)||0)+1);break ara}
       }
     }
   }

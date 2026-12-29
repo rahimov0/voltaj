@@ -7,7 +7,7 @@ import numpy as np
 from scipy.signal import butter,sosfilt,sosfiltfilt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from iz import oku,sirt,SR
-KL=sys.argv[1];CIK=sys.argv[2] if len(sys.argv)>2 else 'public/v/m';YAL=sys.argv[3].split(',') if len(sys.argv)>3 else 0
+KL=sys.argv[1] if len(sys.argv)>1 else '.';CIK=sys.argv[2] if len(sys.argv)>2 else 'public/v/m';YAL=sys.argv[3].split(',') if len(sys.argv)>3 else 0
 G_='../gercek-motor/'
 # takım: [(kayıt, izleme aralığı sn, perde alt/üst, bağ anı, bağ perdesi)], döngü perdeleri [(kayıt sırası, Hz)]
 TAKIM={
@@ -76,8 +76,14 @@ def kapa(d,n):
 if __name__=='__main__':
     # elektrikli araç: sabit motor uğultusu kaydı (p4.mp3, 'elek') kalınlaştırılır
     e=oku(KL+'/../p4.mp3')[int(29.95*SR):int(33.55*SR)];L=[];G=b''
+    ek=int(.2*SR);ew=np.linspace(0,np.pi/2,ek);eb=e[:-ek].copy();eb[:ek]=e[:ek]*np.sin(ew)+e[-ek:]*np.cos(ew)# kaydın başı sonuna bağlanır
+    kat=lambda k,N:np.interp(np.arange(N)*k%len(eb),np.arange(len(eb)+1),np.r_[eb,eb[:1]])
     for k in(.24,.42):
-        n=int(len(e)/k);y=np.interp(np.arange(n)*k,np.arange(len(e)),e);g=int(.3*SR);N=int(2.7*SR);w=np.linspace(0,np.pi/2,g);d=y[:N].copy();d[:g]=y[:g]*np.sin(w)+y[N:N+g]*np.cos(w);d=d/guc(d)*.1;b=(np.clip(d,-1,1)*32000).astype('<i2').tobytes();L.append({'k':'G'+str(round(547*k)),'o':len(G)//2,'n':len(b)//2});G+=b
+        # tek çizgi org gibi duyuluyordu: yarım, bir buçuk ve iki kat devirde dönen dişli ve sargı uğultuları eklenir, ana çizgi sesin en çok %22'si olur
+        g=int(.3*SR);N=int(2.7*SR);y=kat(k,N+g)+.6*kat(k*.5,N+g)+.5*kat(k*1.503,N+g)+.4*kat(k*2.02,N+g);w=np.linspace(0,np.pi/2,g);d=y[:N].copy();d[:g]=y[:g]*np.sin(w)+y[N:N+g]*np.cos(w)
+        R=np.fft.rfft(d);f=np.fft.rfftfreq(len(d),1/SR);P=abs(R)**2
+        for fc in(547*k*.5,547*k,547*k*1.503,547*k*2.02):pay=P[abs(f-fc)<8].sum()/P.sum();R*=1-(1-min(1,(.2/max(pay,.01))**.5))*np.exp(-((f-fc)/14)**2)
+        d=np.fft.irfft(R,len(d));d=d/guc(d)*.1;b=(np.clip(d,-1,1)*32000).astype('<i2').tobytes();L.append({'k':'G'+str(round(547*k)),'o':len(G)//2,'n':len(b)//2});G+=b;print('vol',round(547*k),[round(bant(d,a,c)) for a,c in((0,120),(120,250),(250,500),(500,1000),(1000,2000),(2000,4000))])
     h=json.dumps(L).encode();h+=b' '*((4-(8+len(h))%4)%4);open(f'{CIK}/vol.bin','wb').write(struct.pack('<II',len(h),SR)+h+G)
     for ad,(kay,dev) in TAKIM.items():
         if YAL and ad not in YAL:continue

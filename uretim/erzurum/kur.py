@@ -355,13 +355,14 @@ def dalga(z):
         i=np.clip(S-a,0,len(h)-1.001)[:,None];j=np.clip(d+10,0,19.999);i0,j0=i.astype(int),j.astype(int);u,w=i-i0,j-j0;al=lambda q:(q[i0,j0]*(1-w)+q[i0,j0+1]*w)*(1-u)+(q[i0+1,j0]*(1-w)+q[i0+1,j0+1]*w)*u;e=al(h);return e,np.clip(1+e*1.5,.7,1.2)
     return f
 s0=float(-ON)
+DK=.30;kabar=lambda d,S:DK*np.clip((np.abs(d)-W(S)[:,None]+2.9)/2.9,0,1)# yol kenarındaki derin kar: teker içine gömülü görünür
 for z in H0['engebe']+[None]:
-    serit('yol',adimlar(s0,float(z['a']) if z else SON),lambda s:K7*(float(W(s))+.3),lambda x,y,z,d,S:y,(K7+1)/2,boy,YR)
-    if z:serit('yol',np.arange(z['a'],z['b']+.1,1.),lambda s:D17*(float(W(s))+.3),lambda x,y,z,d,S:y,(D17+1)/2,boy,YR,bicim=dalga(z));s0=float(z['b'])
+    serit('yol',adimlar(s0,float(z['a']) if z else SON),lambda s:K7*(float(W(s))+.3),lambda x,y,z,d,S:y+kabar(d,S),(K7+1)/2,boy,YR)
+    if z:serit('yol',np.arange(z['a'],z['b']+.1,1.),lambda s:D17*(float(W(s))+.3),lambda x,y,z,d,S:y+kabar(d,S),(D17+1)/2,boy,YR,bicim=dalga(z));s0=float(z['b'])
 KE=[.0,.35,.9,1.6,2.6,4.2,7.2,10.8]
 for q in(-1,1):
     of=[q*e for e in(KE if q>0 else KE[::-1])]
-    def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;kk=(1-.62*np.interp(S,SS,KORK[q])[:,None])*(1-u);return (y-UCD*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+yigin(e,S[:,None],q)*kk+(nz2(x/1.7,z/1.7)-.5)*.34*sm(.2,1.2,e)*(1-sm(2,6,e))
+    def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;kk=(1-.62*np.interp(S,SS,KORK[q])[:,None])*(1-u);return (y-UCD*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05+DK*(1-sm(0,2.2,e))-np.where(e>10,.35,0)+yigin(e,S[:,None],q)*kk+(nz2(x/1.7,z/1.7)-.5)*.34*sm(.2,1.2,e)*(1-sm(2,6,e))
     serit('kar',adimlar(-float(ON),SON),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z:(x/9-np.round(x.mean()/9),z/9-np.round(z.mean()/9)),9,(1.02,1.02,1.02))
 # yolun tepedeki ve aşağıdaki ucunu kar yığını kapatır
 for s in(-ON+1.,SON-1.):
