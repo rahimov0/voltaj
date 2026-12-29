@@ -28,6 +28,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.racing-games</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Telefonu sağa sola eğerek arabaya yön vermek için kullanılır.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Aynı Wi-Fi ağındaki arkadaşlarınla doğrudan bağlanıp birlikte yarışmak için kullanılır.</string>
 	<key>LSRequiresIPhoneOS</key>
