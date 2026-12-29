@@ -1,0 +1,55 @@
+# iPhone uygulamasını benzetimcide derler, açar, bir yarış başlatır. Apple anahtarı gerekmez.
+name: iPhone denemesi
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/iphone-deneme.yml']
+permissions:
+  contents: read
+concurrency:
+  group: iphone-deneme-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  deneme:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Oyunu hazırla
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          cd ios
+          npm ci --no-audit --no-fund
+          node hazirla.mjs --dene
+          npx cap sync ios
+      - name: Benzetimci için derle
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ios/xcode/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; tail -30 "$RUNNER_TEMP/derleme.log"; exit 1; }
+          du -sh "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Aç ve yarış başlat
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];p=[x for x in l if 'Pro' in x['name'] and 'Max' not in x['name']] or l;print(p[-1]['udid'])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          mkdir -p resim
+          (xcrun simctl launch --console-pty "$ID" tr.rahimov.voltaj > uygulama.log 2>&1 &)
+          for i in $(seq 1 48); do sleep 5; if [ $((i % 6)) = 0 ]; then xcrun simctl io "$ID" screenshot "resim/$i.png" >/dev/null 2>&1 || true; fi; grep -q "DENE\] BİTTİ" uygulama.log && break; done
+          xcrun simctl io "$ID" screenshot resim/son.png || true
+          grep "DENE\]" uygulama.log || { echo "::error::Uygulama hiç yazmadı"; tail -40 uygulama.log; exit 1; }
+          grep -q "tamam yarış" uygulama.log || { echo "::error::Yarış başlamadı"; tail -60 uygulama.log; exit 1; }
+          if grep "DENE\] HATA" uygulama.log; then echo "::error::Oyun hata yazdı"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-deneme
+          path: |
+            resim
+            uygulama.log
+          if-no-files-found: ignore

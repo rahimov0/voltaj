@@ -1,0 +1,20 @@
+{
+  "appId": "tr.rahimov.voltaj",
+  "appName": "VOLTAJ",
+  "webDir": "www",
+  "backgroundColor": "#0e1012",
+  "ios": {
+    "path": "xcode",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#0e1012",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "animation": "NONE"
+    }
+  }
+}

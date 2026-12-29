@@ -1,0 +1,17 @@
+{
+  "name": "voltaj-ios",
+  "private": true,
+  "description": "VOLTAJ iPhone uygulaması: oyunun derlenmiş sayfalarını (../dist) uygulamanın içine koyan Capacitor kabuğu",
+  "type": "module",
+  "scripts": {
+    "hazirla": "node hazirla.mjs && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

@@ -1,0 +1,92 @@
+# iPhone uygulamasını derler, imzalar ve TestFlight'a gönderir.
+# Çalıştırmak: GitHub > Actions > "iPhone TestFlight" > Run workflow
+#
+# Gereken gizli değerler (Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID   10 karakterlik Team ID (developer.apple.com > Membership)
+#   ASC_KEY_ID      App Store Connect API anahtarının Key ID'si
+#   ASC_ISSUER_ID   Issuer ID
+#   ASC_KEY_P8      AuthKey_XXXX.p8 dosyasının içindeki yazının tamamı
+name: iPhone TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-testflight
+  cancel-in-progress: false
+jobs:
+  gonder:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      PAKET: tr.rahimov.voltaj
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gizli değerler var mı
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          eksik=""
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!v}" ] || eksik="$eksik $v"; done
+          [ -z "$eksik" ] || { echo "::error::Eksik gizli değer:$eksik"; exit 1; }
+          case "$ASC_KEY_P8" in *"BEGIN PRIVATE KEY"*) ;; *) echo "::error::ASC_KEY_P8 bir .p8 anahtarına benzemiyor, dosyanın tamamını yapıştır"; exit 1;; esac
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Oyunu hazırla
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          cd ios
+          npm ci --no-audit --no-fund
+          npm run hazirla
+      - name: Anahtarı yaz
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/anahtar"
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/anahtar/key.p8")
+      - name: Derle ve imzala
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -version
+          xcodebuild archive -project ios/xcode/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Voltaj.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/anahtar/key.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; exit 1; }
+      - name: TestFlight'a gönder
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/secenek.plist" <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Voltaj.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/secenek.plist" -exportPath "$RUNNER_TEMP/cikti" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/anahtar/key.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Derleme 1.0 (${{ github.run_number }}) App Store Connect'e gönderildi. Apple işledikten sonra (genelde 5-30 dakika) TestFlight'ta görünür." >> "$GITHUB_STEP_SUMMARY"
+      - name: Anahtarı sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/anahtar"
