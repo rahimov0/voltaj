@@ -1,14 +1,12 @@
 import {yanAg} from './yan.js';import './poly.js';
 import {CARS,SINIF,filo,COLS,POW,Remote} from './sim.js';import {World3D,Chase,shake,VIEWS} from './render.js';import {Phone,MQ} from './net.js';import {kimlikAl} from './kimlik.js';import {Audio3} from './audio.js';import {iconURL} from './icons.js';import {h,set,MiniMap,turYaz} from './hud.js';import {TRACKS,uzunluk,cizgi,setTrack,T as TRK,N as TN,DS as TDS,pistTasi} from './track.js';import {loadWorld,ilerleme,adres,yalnizPist,boyu,binH} from './assets.js';import {Hafif,loadHafif,yakinArac,pistDosya} from './hafif.js';import {Oda} from './oda.js';import {evOda} from './evoda.js';import qrcode from 'qrcode-generator';import {Garage,kucuk,clean as look} from './garage.js';
-const qs=new URLSearchParams(location.search),$=i=>document.getElementById(i),B=document.body;const mem={get(k){try{return localStorage.getItem('voltaj.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('voltaj.'+k,v)}catch(e){}}};pistTasi(mem);
-// serbest gezinti isteği adresten okunur ve silinir: sayfa yenilenince yeniden başlamaz
-const gezAd=qs.has('gezinti')?new URLSearchParams(qs):null;if(gezAd){for(const k of['gezinti','sinif','serbest'])qs.delete(k);try{history.replaceState(null,'',location.pathname+(String(qs)?'?'+qs:'')+location.hash)}catch(e){}}
+const PC=!!window.PC,BU=PC?'bilgisayar':'telefon',qs=new URLSearchParams(location.search),$=i=>document.getElementById(i),B=document.body;const mem={get(k){try{return localStorage.getItem('voltaj.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('voltaj.'+k,v)}catch(e){}}};pistTasi(mem);
 const HX=location.hash.slice(1).toUpperCase().split('.');let room=HX[0].replace(/[^A-Z0-9]/g,''),tv=Math.max(-1,Math.min(3,+HX[1]||0)),tasindi=0,aday=null,ev=null,tvler=[0],net=null,st={st:0,g:0,b:0,n:0},lastS='',lastT=0,cfgc=null,R=null,W=null,ch=null,me=null,raf=0,evs=[],aud=new Audio3(),view=false,racing=false,tel=false,oda=null,map=null,meta=null,lost=false;
 // kimlik (gizli anahtar) telefonda kalıcı: sayfa yenilense de aynı oyuncu olarak dönülür. TV'nin kimliği QR'dan gelir, elle kod yazılırsa ilk bağlantıda öğrenilip oturum boyunca hatırlanır
 let ben=null;const kimlik=()=>ben=ben||kimlikAl({oku:()=>mem.get('kimlik'),yaz:v=>mem.set('kimlik',v)});for(const k of['id','key'])try{localStorage.removeItem('voltaj.'+k)}catch(e){}
 const evs_={oku(r){try{return sessionStorage.getItem('voltaj.ev.'+r)||''}catch(e){return''}},yaz(r,v){try{sessionStorage.setItem('voltaj.ev.'+r,v)}catch(e){}}};let evK=/^[A-Z2-9]{16}$/.test(HX[2]||'')?HX[2]:'';
 const xp=()=>+(mem.get('xp')||0);
-let sv={};try{sv=JSON.parse(mem.get('gorunum')||'{"col":1}')}catch(e){}
+let sv={};try{sv=JSON.parse(mem.get('gorunum')||mem.get('kb')||'{"col":1}')}catch(e){}
 const P={name:mem.get('ad')||'',...look(sv),oto:mem.get('oto')!=='0',tilt:false,inv:mem.get('ters')==='1',ph:mem.get('telekran')==='1'};if(CARS[P.car].xp>xp())P.car=0;
 // oyuna kendiliğinden dönüldüyse ses ilk dokunuşta açılır
 for(const n of['pointerdown','touchend','keydown'])addEventListener(n,()=>{if(aud.x)aud.uyan();else if(net)aud.start()},{passive:true});setInterval(()=>{if(racing&&view)aud.uyan()},2000);
@@ -30,7 +28,7 @@ $('sinifl').replaceChildren(...SINIF.map((c,i)=>{const b=h('button','',h('i','sn
 const sec=(e,n)=>{[...e.children].forEach((b,i)=>{const o=i===n;if(b.classList.contains('on')!==o||!b.hasAttribute('aria-pressed')){b.classList.toggle('on',o);b.setAttribute('aria-pressed',o);if(o&&e.scrollWidth>e.clientWidth)e.scrollTo({left:b.offsetLeft-e.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}})};
 const hi=(n=net,t=tv,g=tasindi)=>n.send({t:'hi',name:P.name,...look(P),xp:xp(),tv:t,ph:P.ph?1:0,tasindi:g});
 // tam ekran, yan çevirme kilidi, uyumayan ekran: tarayıcı izin verdiği kadar
-const ekranAl=()=>{try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;const q=f&&f.call(e);q&&q.catch&&q.catch(()=>{})}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+const ekranAl=()=>{if(!PC)try{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;const q=f&&f.call(e);q&&q.catch&&q.catch(()=>{})}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
 const adAl=()=>{P.name=$('ad').value.trim()||'Oyuncu';mem.set('ad',P.name);aud.start()};
 // ——— modlar: kendi oyunu (bu telefon kurar), TV'nin oyunu, arkadaşın oyunu. Biri sürerken ötekine doğrudan geçilir
 const suren={oku(){try{return sessionStorage.getItem('voltaj.suren')}catch(e){return null}},yaz(v){try{v?sessionStorage.setItem('voltaj.suren',v):sessionStorage.removeItem('voltaj.suren')}catch(e){}}};
@@ -67,8 +65,8 @@ const davet=(k,f)=>{const u=location.href.split(/[?#]/)[0]+(MQ?'?mq='+encodeURIC
 // "Bağlan" sayfası: sürmekte olan mod işaretlidir, ötekine dokununca oraya nasıl geçileceği görünür
 const modu=()=>oda?'kendi':tel?'ark':'tv';let modS='kendi',modO='';function modSec(m){modS=m;modUi()}
 function modUi(){const m=modu();if(m!==modO){modO=m;modS=m}for(const b of document.querySelectorAll('[data-m]')){b.classList.toggle('on',b.dataset.m===modS);b.classList.toggle('su',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===modS)}const s=modS===m;$('s-davet').dataset.g=s?'suren':modS;$('s-davet').dataset.suren=m;
- set($('md-b'),!s?'':m==='kendi'?'Yarış bu telefonda':m==='tv'?'TV\'ye bağlısın':'Kuran: '+(cfgc&&cfgc.pl[0]?cfgc.pl[0][0]:'arkadaşın'));set($('dv-b'),m==='tv'?'Arkadaşını bu TV\'ye çağır':'Arkadaşlarını çağır');set($('b-kl'),modS==='tv'?'TV\'de görünen kod':'Arkadaşının kodu')}
-for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>modSec(b.dataset.m);set($('tv-adr'),(location.host+location.pathname).replace(/kol\.html$/,'').replace(/\/$/,''));for(const i of['tva','b-tv','anae'])$(i).href='index.html?tv'+(MQ?'&mq='+encodeURIComponent(MQ):'');
+ set($('md-b'),!s?'':m==='kendi'?'Yarış bu '+BU+'da':m==='tv'?'TV\'ye bağlısın':'Kuran: '+(cfgc&&cfgc.pl[0]?cfgc.pl[0][0]:'arkadaşın'));set($('dv-b'),m==='tv'?'Arkadaşını bu TV\'ye çağır':'Arkadaşlarını çağır');set($('b-kl'),modS==='tv'?'TV\'de görünen kod':'Arkadaşının kodu')}
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>modSec(b.dataset.m);set($('tv-adr'),(location.host+location.pathname).replace(/kol\.html$/,'').replace(/\/$/,''));for(const i of['tva','b-tv'])$(i).href='index.html?tv'+(MQ?'&mq='+encodeURIComponent(MQ):'');
 // giriş ekranındaki "son oyuna dön" düğmesi
 const sonUi=()=>{const s=sonOyun(),v=!!s&&!B.classList.contains('davetli');$('sonb').style.display=v?'':'none';if(v)set($('sonb'),s.ad+' oyununa dön ('+s.room+')')};
 const dur=(on,ad)=>{B.classList.toggle('durdu',!!on);if(on){if(meta&&meta.gez)gezCiz();set($('dur-ad'),ad?ad+' oyunu durdurdu':'Oyun durdu');aud.engines([]);B.classList.remove('ayarac')}};
@@ -99,7 +97,7 @@ let bak=0,bakY=0,bakT=null,vm=+(mem.get('kamera')||0),bk=false,snap=1;const hass
 const GFX=['oto','yuksek','orta','dusuk'],gfx=()=>GFX.includes(mem.get('telgfx'))?mem.get('telgfx'):'oto',iki=(()=>{try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return 0;const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext();return 1}catch(e){return 0}})(),basamak=()=>({yuksek:2,orta:1,dusuk:0}[gfx()]??(iki?2:1));
 let motor=qs.get('gfx')==='dusuk'?'dusuk':'hafif',sira=Promise.resolve(),istek=-1;
 function sahne(i){istek=i;if(motor==='hafif'){yalnizPist(pistDosya(i));binH(pistDosya(i)).catch(()=>{})}return sira=sira.catch(()=>{}).then(async()=>{if(istek!==i)return;if(!W&&motor==='hafif'){await loadHafif();if(istek!==i)return;setTrack(i);try{const w=new Hafif($('c'),basamak(),iki);w.load(i);w.dene();W=w;setTimeout(()=>yakinArac().catch(()=>{}),3000)}catch(e){console.warn('hafif',e);motor='dusuk';const c=h('canvas');c.id='c';$('c').replaceWith(c)}}
-  if(!W){await loadWorld('dusuk');if(istek!==i)return;W=new World3D($('c'),'dusuk')}W.load(i);if(W.hazir)await W.hazir})}
+  if(!W){await loadWorld('dusuk');if(istek!==i)return;W=new World3D($('c'),'dusuk')}if(PC&&W.yakinK)W.yakinK=1.7;W.load(i);if(W.hazir)await W.hazir})}
 // lobide beklerken seçili pist indirilir, yarış herkeste aynı anda başlasın diye odaya haber verilir
 let hzT=0,hzP=-1,hzO=-1,yuU=0,yuE='';function hazirla(i,bilinen){if(hzP===i){if(hzO===i&&bilinen!==i)net.send({t:'hz',p:i});return}hzO=-1;hzP=i;yuU=0;yuE='';clearTimeout(hzT);
  const dene=()=>{ilerleme.f=(d,u)=>{if(d===pistDosya(i)&&hzP===i){yuU=u;yuE='';yukCiz()}};yukCiz();sahne(i).then(()=>{if(hzP!==i)return;hzO=i;yuE='';yukCiz();if(net)net.send({t:'hz',p:i})}).catch(e=>{if(hzP!==i)return;if(e&&e.surum&&yenile())return;yuE='İnternet zayıf, yeniden deneniyor…';yukCiz();hzT=setTimeout(dene,2500)})};hzT=setTimeout(dene,W?250:0)}
@@ -124,7 +122,7 @@ async function startView(o,tekrar){try{aud.h=(SINIF[o.sinif]||SINIF[3]).h;if(hzO
   yukAc(false);if(oda||tel){racing=false;ayril('Oyun açılamadı. OYNA\'ya basıp yeniden dene.');return}view=false;scr('yaris')}}
 function stop(){cancelAnimationFrame(raf);yukAc(false);aud.engines([]);if(aud.x){aud.ambient(TRK.theme,0);aud.halk(0)}R=null}
 let sayT;function say(t,k){const m=$('soz');m.textContent=t;m.className='on'+(k?' '+k:'');clearTimeout(sayT);sayT=setTimeout(()=>m.className='',900)}
-function layout(){if(W){W.qs=W.qs||(motor==='hafif'?1:.8);const m=Math.min(devicePixelRatio||1,basamak()>1?2.5:2),w=innerWidth*m,hh=innerHeight*m,k=Math.min(1,(motor==='hafif'?basamak()>1?2200:1600:1280)/Math.max(w,hh));W.resize(w*k,hh*k,W.qs)}}
+function layout(){if(W){W.qs=W.qs||(motor==='hafif'?1:.8);const m=PC&&basamak()>1?Math.max(1.25,Math.min(devicePixelRatio||1,2)):Math.min(devicePixelRatio||1,basamak()>1?2.5:2),w=innerWidth*m,hh=innerHeight*m,k=Math.min(1,(motor==='hafif'?basamak()>1?PC?2560:2200:1600:1280)/Math.max(w,hh));W.resize(w*k,hh*k,W.qs)}}
 addEventListener('resize',()=>setTimeout(layout,80));
 // ——— serbest gezinti: boş yere sürükleyince etrafa bakılır, durunca haritada dokunulan yere gidilir
 $('oyun').addEventListener('pointerdown',e=>{if(e.target!==$('oyun')||!meta||!meta.gez)return;bakT={id:e.pointerId,x:e.clientX,b:bak};try{$('oyun').setPointerCapture(e.pointerId)}catch(_){}});
@@ -136,7 +134,6 @@ let gezCiz=()=>{};const TRL=()=>TN*TDS;
 // ——— kumanda
 let gz=0;
 // bilgisayarda klavye: ilk sürüş tuşunda dokunmatik tuşlar gizlenir, ekrana parmak değince geri gelir. Faresi olan bilgisayar baştan klavyeyle açılır
-const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/Android|iPhone|iPad|iPod|Mobi/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));B.classList.toggle('pc',PC);
 let kb={},klv=false;const klavye=v=>{if(klv===v)return;klv=v;B.classList.toggle('klavye',v);if(!v)kbSal()},kbSal=()=>{const v=kb;kb={};if(Object.keys(v).length){st.st=st.b=st.n=gz=0;if(bk)geriBak(0)}};
 // Shift ya da Caps Lock basılıyken harfin büyüğü gelir, küçüğe çevrilir
 const tusAd=e=>e.key&&e.key.length===1?e.key.toLowerCase():e.key,SUR=/^(Arrow(Up|Down|Left|Right)|[wasdnxcevrht]| |Shift)$/;
@@ -146,6 +143,10 @@ addEventListener('keydown',e=>{if(!racing||!net||e.ctrlKey||e.metaKey||e.altKey|
  if(k===' ')A(g?'b':'f')(1);else if(k==='x'||k==='h'&&g)A('b')(1);else if(k==='t'&&g)A('f')(1);else if((k==='c'||k==='e')&&!g)A('c')(1);else if(k==='v')kamera();else if(k==='r')geriBak(1)});
 addEventListener('keyup',e=>{const k=tusAd(e);if(!kb[k])return;delete kb[k];kbSur();if(k==='r')geriBak(0)});addEventListener('blur',kbSal);
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&racing)klavye(false)},true);
+// oyun kolu (Xbox, PlayStation): sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB kamera, LB arkaya bak, Start durdur
+let pO=[],pE=0,pI=0;const kolOku=()=>{let p=null;for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.connected&&g.buttons.length>9){p=g;break}if(!p)return;const b=p.buttons.map(x=>x.pressed||x.value>.35),y=i=>b[i]&&!pO[i],d=B.classList.contains('durdu'),x=p.axes[0]||0,a=b[15]?1:b[14]?-1:Math.abs(x)<.12?0:Math.sign(x)*Math.pow((Math.abs(x)-.12)/.88,1.4);
+ if(racing&&net){if(y(9)||d&&y(0))net.send({t:'durdur',on:d?0:1});else if(!d&&view){const el=a||b.some(Boolean);if((el||pE)&&!Object.keys(kb).length){if(el)klavye(true);st.st=a;gz=b[7]?1:0;st.b=b[6]?1:0;st.n=b[0]?1:0}pE=el;const g=meta&&meta.gez;if(y(2))A(g?'b':'f')(1);if(y(1))A(g?'f':'b')(1);if(y(3)&&!g)A('c')(1);if(y(5))kamera();if(y(4))geriBak(1);if(!b[4]&&pO[4])geriBak(0)}}
+ else if(y(9)||y(0))olay('Enter');else if(y(15))olay('ArrowRight');else if(y(14))olay('ArrowLeft');pO=b};addEventListener('gamepadconnected',()=>{pI=pI||setInterval(kolOku,16)});
 const Z=$('dir');let tid=null,ax=0;const kn=$('topuz'),hz=$('halka');
 Z.addEventListener('pointerdown',e=>{if(P.tilt)return;tid=e.pointerId;try{Z.setPointerCapture(tid)}catch(_){}const r=Z.getBoundingClientRect();ax=Math.max(r.left+100,Math.min(r.right-78,e.clientX));hz.style.left=ax-r.left+'px';hz.style.top=e.clientY-r.top+'px';hz.classList.add('on');mv(e)});
 const mv=e=>{if(e.pointerId!==tid)return;const v=Math.max(-1,Math.min(1,(e.clientX-ax)/76));kn.style.transform=`translate(-50%,-50%) translateX(${v*62}px)`;st.st=Math.max(-1,Math.min(1,Math.sign(v)*Math.pow(Math.max(0,Math.abs(v)-.05)/.95,1.45)*[.75,.95,1.2][hassas()]))};
@@ -173,6 +174,11 @@ $('m-duz').onclick=()=>{sifir=Math.abs(sifir)>.01&&Math.abs(hamE-sifir)<.6?0:Mat
 $('m-gfx').onclick=()=>{const a=gfx();mem.set('telgfx',GFX[(GFX.indexOf(a)+1)%4]);qA=qB=qR=qK=0;if(W){W.qs=1;W.kademe&&W.kademe(basamak());layout()}ui()};
 for(const b of document.querySelectorAll('[data-durdur]'))b.onclick=()=>{if(!racing){B.classList.remove('ayarac');return}net&&net.send({t:'durdur',on:+b.dataset.durdur})};for(const b of document.querySelectorAll('[data-ayril]'))onay(b,()=>ayril());for(const b of document.querySelectorAll('[data-bitir]'))onay(b,()=>{dur(0);net&&net.send({t:'lob'})});
 const sesU=()=>{const a=mem.get('telses')!=='0';aud.mute(!a);yz($('m-ses'),(PC?'Ses: ':'Telefon sesi: ')+(a?'açık':'kapalı'))};$('m-ses').onclick=()=>{mem.set('telses',mem.get('telses')==='0'?'1':'0');aud.start();sesU()};sesU();
+// bilgisayar: tam ekran düğmesi ve F tuşu, lobide ok tuşlarıyla pist ya da araç, Enter ile başlat
+const tamE=()=>document.fullscreenElement||document.webkitFullscreenElement,tamUi=()=>yz($('m-tam'),'Tam ekran: '+(tamE()?'açık':'kapalı')),tam=()=>{try{const e=document.documentElement,q=tamE()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(e.requestFullscreen||e.webkitRequestFullscreen).call(e);q&&q.catch&&q.catch(()=>{})}catch(e){}};$('m-tam').onclick=tam;for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,tamUi);tamUi();
+const olay=(k,e)=>{if(B.classList.contains('lobi')&&net&&net.joined){const g=B.dataset.s==='garaj',y=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(y){if(g){const b=$('garaj').querySelectorAll('.gp');b.length>1&&b[y>0?1:0].click()}else if(B.dataset.s==='yaris'&&B.classList.contains('kaptan'))net.send({t:'set',k:'pist',d:y});return 1}if(k==='Enter'&&B.classList.contains('kaptan')){$('go').click();return 1}}if(B.classList.contains('son')&&k==='Enter'){$('k-tek').click();return 1}return 0};
+addEventListener('keydown',e=>{if(!PC||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(tusAd(e)==='f'&&!e.repeat){tam();return}if(racing||e.key==='Enter'&&/^(BUTTON|A|SUMMARY)$/.test(e.target.tagName)&&!e.target.matches('#pistler button,[data-tur],[data-sek],.gc,.gp'))return;if(olay(e.key,e))e.preventDefault()});
+$('ad').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();$(B.classList.contains('davetli')?'katil':'kur').click()}});
 $('ayarb').onclick=()=>B.classList.toggle('ayarac');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.k.split(',');net.send({t:'set',k,d:+d})});for(const b of document.querySelectorAll('[data-tur]'))b.onclick=()=>net.send({t:'set',k:'gez',v:+b.dataset.tur});$('go').onclick=yarisa;$('k-tek').onclick=yarisa;$('k-lobi').onclick=()=>net.send({t:'lob'});
 setInterval(()=>{if(!racing||!net)return;st.g=P.oto&&!klv&&!(meta&&meta.gez)?(st.b&&Math.abs(st.st)<.25?0:1):gz;const v=[Math.round(st.st*100)/100,st.g?1:0,st.b?1:0,st.n?1:0],k=v.join(),n=performance.now();const min=net.direct?0:70,idle=net.direct?120:400;if((k!==lastS&&n-lastT>=min)||n-lastT>idle){lastS=k;lastT=n;v.push(++sq);net.send({t:'in',v},true)}},25);
@@ -180,9 +186,7 @@ let uyku=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(racing&&!(e.target.closest&&e.target.closest('#durp')))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault());
 ui();ekranUi();
 // açılış: linkle ya da kare kodla gelindiyse o oyuna, sayfa yenilendiyse sürmekte olan oyuna dönülür. Adı bilinmeyen oyuncuya önce adı sorulur
-sonUi();if(room.length===6&&P.name)baglan(room,{ev:evK,tv});else if(gezAd!==null&&!room){// bilgisayardaki ana ekranın "Serbest gezinti" düğmesi: araya ekran girmeden seçili haritada sürüş başlar
- const q=x=>{const v=parseInt(gezAd.get(x));return v>=0?v:-1},pi=q('gezinti'),si=q('sinif');kendi();let n=0;const iv=setInterval(()=>{if(++n>80||!oda)return clearInterval(iv);if(!net.joined||!cfgc)return;clearInterval(iv);if(TRACKS[pi])net.send({t:'set',k:'pist',v:pi});if(SINIF[si])net.send({t:'set',k:'sinif',v:si});if(q('serbest')>=0&&q('serbest')!==(cfgc.cfg.serbest?1:0))net.send({t:'set',k:'arac',d:1});net.send({t:'set',k:'gez',v:1});setTimeout(yarisa,250)},50)}
-else if(!room&&suren.oku()==='kur')kendi();if(PC)klavye(true);
+sonUi();if(room.length===6&&P.name)baglan(room,{ev:evK,tv});else if(!room&&suren.oku()==='kur')kendi();if(PC)klavye(true);
 // oyuncu adını yazarken araçlar ve son oynanan harita inmeye başlar (veri tasarrufu açıksa beklenir)
 if(!net&&!aday&&!room&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(net||aday)return;let c={};try{c=JSON.parse(mem.get('telayar')||'{}')}catch(e){}loadHafif().then(()=>{if(!net&&!aday)return binH(pistDosya(TRACKS[c.pist]?c.pist:0))}).catch(()=>{})},600);
 // betik inerken basılan düğme unutulmaz (kol.html içindeki küçük betik not eder)

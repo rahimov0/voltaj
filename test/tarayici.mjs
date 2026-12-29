@@ -144,20 +144,28 @@ await dene('bilgisayarda her araçla, ses açıkken yarış çizilir',async()=>{
   assert.deepEqual(hata,[]);await c.close();
 });
 
-// Kenan 2026-12-29: "serbest mod sadece telefon icinmi ?webde degilmi"
-await dene('bilgisayarda ana ekrandan serbest gezinti açılır, klavyeyle sürülür, durdurulur, ana ekrana dönülür',async()=>{
-  const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&pist=4&'+ARACI,{viewport:{width:1280,height:720}},()=>{localStorage['voltaj.kb']='{"car":12,"col":3}'});
-  await p.waitForFunction(()=>window.V&&!document.getElementById('yuk'),0,{timeout:90000});await p.click('#gezb');
-  await p.waitForURL(/kol\.html/);await p.waitForFunction(()=>window.K&&K.oda&&K.oda.mode==='yaris'&&K.W&&K.oda.sim.gez&&K.oda.sim.t>2.3,0,{timeout:90000});
-  assert.deepEqual(await p.evaluate(()=>[K.oda.cfg.pist,K.oda.sim.cars.find(c=>c.human).car]),[4,12]);assert.ok(!p.url().includes('gezinti'));
+// Kenan 2026-12-29: "serbest mod sadece telefon icinmi ?webde degilmi", "bilgisayarda oynanacak gibi ... guncellemeleri oraya da yap"
+await dene('bilgisayarda oyun sayfası açılır: klavyeyle yarış ve serbest gezinti, oyun kolu, durdurma',async()=>{
+  const {c,p,hata}=await sayfa('index.html?'+ARACI,{viewport:{width:1280,height:720}},()=>{localStorage['voltaj.kb']='{"car":12,"col":3}';localStorage['voltaj.telgfx']='dusuk';window.KL=null;navigator.getGamepads=()=>[window.KL]});
+  await p.waitForURL(/kol\.html/);assert.ok(await p.evaluate(()=>document.body.classList.contains('pc')));
+  const bekle=(f,a)=>p.waitForFunction(f,a,{timeout:90000}),tasma=()=>p.evaluate(()=>[document.documentElement.scrollWidth<=innerWidth,[...document.querySelectorAll('button,a,input')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id)]);
+  assert.deepEqual(await tasma(),[true,[]]);await p.fill('#ad','Deneme');await p.press('#ad','Enter');await bekle(()=>window.K&&K.oda&&K.oda.ben.hz!==undefined);
+  // ok tuşları pisti değiştirir
+  const pist=()=>p.evaluate(()=>K.oda.cfg.pist),a=await pist();await p.keyboard.press('ArrowRight');await bekle(a=>K.oda.cfg.pist===a+1,a);await p.keyboard.press('ArrowLeft');await bekle(a=>K.oda.cfg.pist===a,a);
+  for(const s of['garaj','davet','yaris']){await p.click('[data-sek='+s+']');assert.deepEqual(await tasma(),[true,[]],s)}
+  await p.click('[data-tur="1"]');await bekle(()=>K.oda.cfg.gez);await p.click('#pistler button:nth-child(5)');await bekle(()=>K.oda.cfg.pist===4&&K.oda.ben.hz===4);await p.click('#go');await bekle(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.gez&&K.oda.sim.t>2.3);
   assert.equal(await p.locator('#gaz').isVisible(),false);assert.equal(await p.locator('#tusy').isVisible(),true);
-  const ben=f=>p.evaluate(f=>{const c=K.oda.sim.cars.find(c=>c.human);return{v:c.v,h:c.h,st:c.in.st,g:c.in.g}},f),bekle=(f,a)=>p.waitForFunction(f,a,{timeout:30000});
+  const ben=()=>p.evaluate(()=>{const c=K.oda.sim.cars.find(c=>c.human);return{v:c.v,h:c.h}});
   await new Promise(r=>setTimeout(r,500));assert.ok((await ben()).v<1,'gaza basılmadan yürüdü');
   await p.keyboard.down('ArrowUp');await bekle(()=>K.oda.sim.cars.find(c=>c.human).v>8);await p.keyboard.down('d');await bekle(()=>K.oda.sim.cars.find(c=>c.human).in.st>.5);await p.keyboard.up('d');await p.keyboard.up('ArrowUp');
   await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return!i.g&&!i.st});
   const h=(await ben()).h;await p.keyboard.press('t');await bekle(h=>Math.cos(K.oda.sim.cars.find(c=>c.human).h-h)<-.5,h);
-  await p.keyboard.press('Escape');await bekle(()=>K.oda.dur);await p.keyboard.press('Escape');await bekle(()=>!K.oda.dur);await p.keyboard.press('Escape');await bekle(()=>K.oda.dur);
-  await p.click('#anae');await p.waitForURL(/index\.html/);assert.deepEqual(hata,[]);await c.close();
+  await p.keyboard.press('Escape');await bekle(()=>K.oda.dur);await p.keyboard.press('Escape');await bekle(()=>!K.oda.dur);
+  // oyun kolu: RT gaz, sol çubuk direksiyon, Start durdurur
+  const kol=(x,b)=>p.evaluate(([x,b])=>{KL={connected:true,axes:[x,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:b.includes(i),value:b.includes(i)?1:0}))};dispatchEvent(new Event('gamepadconnected'))},[x,b]);
+  await kol(-1,[7]);await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return i.g&&i.st<-.9});await kol(0,[]);await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return!i.g&&!i.st});await kol(0,[9]);await bekle(()=>K.oda.dur);await kol(0,[]);
+  await p.click('[data-bitir]');await p.click('[data-bitir]');await bekle(()=>K.oda.mode==='lobi');await p.click('[data-tur="0"]');await bekle(()=>!K.oda.cfg.gez);await kol(0,[9]);await bekle(()=>K.oda.mode==='yaris'&&K.oda.sim.t>-3);await kol(0,[]);
+  assert.deepEqual(hata,[]);await c.close();
 });
 
 await dene('TV sayfası açılır, kare kod çizilir, hata yok',async()=>{
