@@ -1,6 +1,6 @@
 // TV'siz oyun: odayı kuran telefon yarışı hesaplar, arkadaşlar kendi telefonundan bağlanır.
 // Kuran oyuncu da diğerleri gibi mesajla konuşur; yalnız araya ağ girmez (this.tel), sahneyi doğrudan sim'den çizer.
-import {Sim,CARS,SINIF,aracSec,pack,hudOf} from './sim.js';import {tm} from './hud.js';import {TRACKS} from './track.js';import {Host} from './net.js';import {clean as look} from './garage.js';
+import {Sim,CARS,SINIF,aracSec,pack,hudOf,SON} from './sim.js';import {tm} from './hud.js';import {TRACKS} from './track.js';import {Host} from './net.js';import {clean as look} from './garage.js';
 export const EN_COK=6;
 const ad=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12)||'Oyuncu',sinir=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ZOR=['kolay','orta','zor'],YAKIN=/^(hit|boom|near|jumpok|dtier|block|fall|land)$/;
@@ -29,7 +29,7 @@ export class Oda{
   if(t==='hz'){p.hz=o.p;return}
   if(t==='ayril'){if(kur)return this.kapat();p.c.on=p.c.known=false;p.on=false;if(p.sc)p.sc.away=true;if(this.mode==='lobi')this.pl.splice(this.pl.indexOf(p),1);return this.it()}
   if(!kur)return;
-  if(t==='set'&&this.mode!=='yaris')this.ayar(o.k,o.d>0?1:-1,o.v);else if(t==='go'&&this.mode!=='yaris')this.hazirla();else if(t==='lob'&&this.mode!=='lobi')this.lobi()}
+  if(t==='set'&&this.mode!=='yaris')this.ayar(o.k,o.d>0?1:-1,o.v);else if(t==='go'&&this.mode!=='yaris')this.hazirla();else if(t==='yeni'&&this.mode==='yaris'&&!this.sim.gez){this.durdur(false,'',1);this.basla()}else if(t==='lob'&&this.mode!=='lobi')this.lobi()}
  // v: doğrudan seçilen değer (pist ve sınıf kartları), yoksa d kadar ilerler
  ayar(k,d,v){const c=this.cfg;if(Number.isInteger(v)&&(k==='pist'&&TRACKS[v]||k==='sinif'&&SINIF[v])){c[k]=v;d=0}if(k==='gez')c.gez=v?1:0;if(k==='arac')c.serbest=c.serbest?0:1;if(k==='bot')c.bots=sinir(Math.min(c.bots,this.botSinir())+d,0,this.botSinir());if(k==='zor')c.diff=ZOR[(ZOR.indexOf(c.diff)+d+3)%3];if(k==='sinif')c.sinif=(c.sinif+d+SINIF.length)%SINIF.length;if(k==='tur')c.laps=sinir(c.laps+d,1,9);if(k==='pist')c.pist=(c.pist+d+TRACKS.length)%TRACKS.length;for(const p of this.pl)aracSec(p,c,p.xp||0);this.it()}
  it(){const cfg={...this.cfg,bots:Math.min(this.cfg.bots,this.botSinir())},pl=this.pl.map(q=>[q.name,q.car,q.col,q.on?1:0]);for(const p of this.canli())this.ver(p,{t:'lob',tel:1,me:{n:this.pl.indexOf(p)+1,name:p.name,tv:-1,ph:1,hz:p.hz,...look(p)},cap:p===this.ben,mode:this.mode,cfg,tvs:[],pl})}
@@ -38,25 +38,26 @@ export class Oda{
  // kuran telefon yükleme ekranından vazgeçti
  vazgec(){if(!this.bT)return;clearInterval(this.bT);this.bT=0;this.bilgi('')}
  bilgi(m){if(m!==this.bM){this.bM=m;for(const p of this.canli())this.ver(p,{t:'bilgi',m})}}
- basla(){const a=this.canli();this.mode='yaris';this.dur=false;this.no++;this.son=0;this.q=[];
+ basla(){const a=this.canli();this.mode='yaris';this.dur=false;this.bek=0;this.no++;this.son=0;this.q=[];
   this.sim=new Sim(a.map(p=>({id:p.id,name:p.name,...look(p)})),{track:this.cfg.pist,gez:!!this.cfg.gez,trafik:Math.min(8,this.botSinir()),bots:this.cfg.gez?0:Math.min(this.cfg.bots,this.botSinir()),diff:this.cfg.diff,laps:this.cfg.laps,sinif:this.cfg.sinif,serbest:!!this.cfg.serbest});
   a.forEach((p,i)=>{p.sc=this.sim.car(p.id);p.sc.in=p.in={st:0,g:0,b:0,n:0};p.sc.num=a.length>1?i+1:0;p.rc=this.no});for(const p of a)this.ver(p,this.basMsg(p));this.it()}
  basMsg(p){return{t:'start',view:true,cars:this.sim.cars.map(c=>({n:c.n,...look(c),col:c.col,name:c.name,human:c.human,num:c.num||0})),me:p.sc.n,laps:this.cfg.laps,track:this.cfg.pist,sinif:this.cfg.sinif,gez:this.sim.gez?1:0,no:this.no}}
  surdur(p){if(this.mode==='yaris'&&this.yarista(p)){this.ver(p,this.basMsg(p));if(this.dur)this.ver(p,{t:'dur',on:1,ad:this.durAd})}}
- durdur(v,ad){v=v&&this.mode==='yaris';if(v===this.dur)return;this.dur=v;this.durAd=v?ad:'';for(const p of this.canli())this.ver(p,{t:'dur',on:v?1:0,ad:this.durAd})}
+ // devam edince yarış hemen akmaz: üçten geri sayılır (gezintide sayım yok)
+ durdur(v,ad,hemen){v=v&&this.mode==='yaris';if(v===this.dur)return;this.dur=v;this.durAd=v&&!this.yalniz()?ad:'';this.bek=v||hemen||this.sim&&(this.sim.gez||this.sim.t<0||this.sim.over)?0:1.35;this.bekN=0;for(const p of this.canli())this.ver(p,{t:'dur',on:v?1:0,ad:this.durAd})}
  lobi(){this.durdur(false);this.mode='lobi';this.sim=null;this.pl=this.pl.filter(p=>p.on);this.it()}
  // nereye {room,ev}: kuran telefon başka bir oyuna geçti, arkadaşları da oraya çağrılır
  kapat(nereye){clearInterval(this.bT);this.bT=0;for(const p of this.canli())if(!p.yerel)this.ver(p,nereye?{t:'tasi',room:nereye.room,tv:0,ev:nereye.ev}:{t:'kapandi',ad:this.ben.name});this.mode='lobi';this.sim=null;this.pl=[];const n=this.net;this.net=null;if(n)setTimeout(()=>n.stop(),500)}
  yalniz(){return this.canli().length<2}
  // kuran telefon her karede çağırır; çizilecek sahneyi döndürür
- adim(dt){const S=this.sim;if(!S||this.mode!=='yaris'||this.dur)return S;const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n;i++)S.step(dt/n);const ev=S.ev;S.ev=[];if(ev.length)this.h.msg({t:'e',e:ev});this.yay(dt,ev);if(S.over&&(this.son+=dt)>2.6)this.bitir();return S}
+ adim(dt){const S=this.sim;if(!S||this.mode!=='yaris'||this.dur)return S;if(this.bek>0){const k=Math.ceil(this.bek/.45);if(k!==this.bekN){this.bekN=k;for(const p of this.canli())if(this.yarista(p))this.ver(p,{t:'e',e:[{t:'beep',n:k}]})}this.bek-=dt;return S}const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n;i++)S.step(dt/n);const ev=S.ev;S.ev=[];if(ev.length)this.h.msg({t:'e',e:ev});this.yay(dt,ev);if(S.over&&(this.son+=dt)>2.6)this.bitir();return S}
  yay(dt,ev){const U=this.canli().filter(p=>!p.yerel&&this.yarista(p));this.hT+=dt;this.sT+=dt;
   if(this.hT>.066){this.hT=0;this.hN++;if(this.yarista(this.ben))this.ver(this.ben,{t:'h',...this.gosterge(this.ben.sc)});for(const p of U)if(this.hN%(this.net.direct(p.c)?2:5)===0)this.ver(p,{t:'h',...this.gosterge(p.sc)})}
   if(!U.length)return;for(const e of ev){const o={};for(const k in e)o[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k];this.q.push(o)}
   if(this.sT<=(U.length>3?.049:.033))return;this.sT=0;const Q=this.q,s=pack(this.sim);this.q=[];
   for(const p of U){const c=p.c;if(this.net.direct(c)){this.ver(p,{t:'s',s},true);if(Q.length)this.ver(p,{t:'e',e:Q})}else{c.eq=(c.eq||[]).concat(Q).slice(-60);if((c.sk=(c.sk||0)+1)%4===0){this.ver(p,{t:'s',s});if(c.eq.length){this.ver(p,{t:'e',e:c.eq});c.eq=[]}}}}}
- gosterge(c){return hudOf(c,this.cfg.laps,this.sim.cars.length)}
+ gosterge(c){const S=this.sim,o=hudOf(c,this.cfg.laps,S.cars.length),k=S.firstDone&&!c.done?Math.ceil(SON-S.t+S.firstDone):99;if(k<=45)o.kal=Math.max(0,k);return o}
  bitir(){const S=this.sim;if(S.cars.every(c=>!c.human||c.done))for(let i=0;i<1500&&!S.cars.every(c=>c.done);i++){S.step(1/30);S.ev=[]}
   const res=[...S.cars].sort((a,b)=>a.pos-b.pos).map(c=>[c.name,c.col,c.done?tm(c.done):'—',c.human?1:0,c.n]);this.mode='sonuc';
-  for(const p of this.canli())this.ver(p,{t:'res',res,pos:this.yarista(p)?p.sc.pos:0,pts:this.yarista(p)?p.sc.pts:0,id:this.room+this.no+Math.round(S.t*100)});this.it()}
+  for(const p of this.canli())this.ver(p,{t:'res',res,pos:this.yarista(p)?p.sc.pos:0,pts:this.yarista(p)?p.sc.pts:0,...(this.yarista(p)?{sure:p.sc.done||0,tur:p.sc.best||0,kir:p.sc.kills,rk:this.cfg.pist+'.'+this.cfg.sinif+'.'+(TRACKS[this.cfg.pist].bitis?1:this.cfg.laps)}:{}),id:this.room+this.no+Math.round(S.t*100)});this.it()}
 }

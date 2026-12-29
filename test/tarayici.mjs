@@ -168,6 +168,17 @@ await dene('bilgisayarda oyun sayfası açılır: klavyeyle yarış ve serbest g
   assert.deepEqual(hata,[]);await c.close();
 });
 
+await dene('yarış ne olduğunu söyler: ipucu, olay yazıları, geri tuşu, geri sayımla devam, yeniden başla, rekor ve sıradaki araç; ekran belleği gidince sahne yeniden kurulur',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,()=>{localStorage['voltaj.telgfx']='dusuk'});const bekle=(f,a)=>p.waitForFunction(f,a,{timeout:60000}),yaz=i=>p.locator(i).textContent();
+  await p.click('#kur');await bekle(()=>K.oda&&K.oda.ben.hz!==undefined);assert.equal(await p.evaluate(()=>K.oda.cfg.diff),'kolay','ilk kez oynayan kolayda başlar');await p.click('#go');await bekle(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.t>1.4);await bekle(()=>document.getElementById('ipucu').className==='on');assert.match(await yaz('#ipucu'),/parmağını/);
+  await p.evaluate(()=>{const s=K.oda.sim,c=s.cars.find(c=>c.human);s.ev.push({t:'near',c:c.n,n:40},{t:'hit',c:c.n,o:0,x:c.x,y:c.y,z:c.z,p:1})});await bekle(()=>/Yakın geçiş/.test(document.getElementById('akis').textContent)&&/seni vurdu/.test(document.getElementById('akis').textContent));
+  await p.evaluate(()=>history.back());await bekle(()=>K.oda.dur);assert.equal(await p.locator('#dur-ad').textContent(),'','tek kişiyken durduranın adı yazılmaz');const t=await p.evaluate(()=>K.oda.sim.t);await p.click('.du [data-durdur="0"]');await bekle(()=>/^[123]$/.test(document.getElementById('soz').textContent));assert.ok(await p.evaluate(t=>K.oda.sim.t-t,t)<.2,'devam edince sayılmadan aktı');await bekle(t=>K.oda.sim.t>t+.2,t);
+  await p.evaluate(()=>{window.W0=K.W;K.W.gl.getExtension('WEBGL_lose_context').loseContext()});await bekle(()=>K.oda.dur&&K.W&&K.W!==W0);
+  await p.click('#d-yeni');await p.click('#d-yeni');await bekle(()=>K.oda.no===2&&K.oda.mode==='yaris'&&!K.oda.dur);
+  await p.evaluate(()=>{const s=K.oda.sim;s.t=100;for(const c of s.cars)s.finis(c)});await bekle(()=>document.body.classList.contains('son'));assert.match(await yaz('#r-re'),/İlk süren kaydedildi: 1:40/);assert.match(await yaz('#r-ha'),/Sıradaki araç: /);assert.ok(await p.evaluate(()=>/^\{"0\.3\.3":\[100/.test(localStorage['voltaj.rekor'])));
+  assert.deepEqual(hata,[]);await c.close();
+});
+
 await dene('TV sayfası açılır, kare kod çizilir, hata yok',async()=>{
   const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&'+ARACI,{viewport:{width:1280,height:720}});
   await p.waitForFunction(()=>window.V&&document.getElementById('kod').textContent.trim().length===6,0,{timeout:30000});

@@ -27,6 +27,16 @@ Telefonda **Bağlan** sayfası nerede oynandığını gösterir ve değiştirir:
 - Sayfa yenilenir, telefon uyur ya da TV kapanıp açılırsa aynı oda sürer ve telefonlar kendiliğinden döner. Oda kodu 12 saat saklanır (`src/evoda.js`), aynı anda açılan ikinci sekme yeni kod alır.
 - Telefon TV ekranı olarak açıldıysa üstteki **Telefon moduna dön** geri götürür.
 
+### Yarışta yazılar, ipuçları, rekor
+
+- Olay sözleri tek yerdedir: `src/hud.js` `olayYaz`. TV, telefon ve bilgisayar aynı sözleri kullanır.
+- İlk yarışta ipuçları yalnız gereken anda bir kez çıkar (`src/kol.js` `ipucu`), sözleri klavye, dokunma ve eğime göre değişir. Hiç puanı olmayan oyuncu Kolay'da başlar.
+- Durdurunca "Yeniden başla" vardır, devam edince üçten geri sayılır. Geri tuşu yarışı bitirmez, durdurma ekranını açar.
+- En iyi süre pist, sınıf ve tur sayısına göre bu cihazda saklanır.
+- Birinci bitirdikten sonra ötekilere 90 saniye kalır (`SON`), son 45 saniye üstte yazar.
+- Botların zorluğu `src/sim.js` `DIFF`: `ya` en zayıf botun becerisi, `es` insanı çok geçen botun ne kadar yavaşlayacağı (Zor'da yok).
+- Duvara sürekli yaslanan oyuncu yavaşlar; direksiyonsuz gitmek kazandırmaz.
+
 ### Telefonda izleme
 
 Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış ❚❚ ile durdurulunca açılan ayarlardaki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
