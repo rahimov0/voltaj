@@ -7,9 +7,9 @@ import {yerAtlas,yerKur,koni} from './yer.js';import {gunduz,buildWorld,bakeSky,
 import {buildCar,bodyMats,bodyGroup,paintMat,detMat,glassMat,jant} from './cars.js';import {Flip,Sparks,Debris,Scorch,shieldMat,shockMat,padMeshes} from './fx.js';import {A} from './assets.js';
 import {yaylan,CARS,COLS,POW,PK,NEONS,NITS} from './sim.js';
 import {at,setTrack,trackIndex,T as TR,project,bozuk,buzlu,idx,slope,tx,tz} from './track.js';
-import {icon} from './icons.js';
+import {icon} from './icons.js';import {MOTOR,patla} from './motor.js';
 const C=h=>new T.Color(h),lerp=(a,b,u)=>a+(b-a)*u,rnd=(a,b)=>a+Math.random()*(b-a);
-const C0=C('#000');const PC={};for(const k of PK)PC[k]=C(POW[k].col);
+const C0=C('#000'),PATC=C('#ffb45a');const PC={};for(const k of PK)PC[k]=C(POW[k].col);
 // tek çizimle yüzlerce ışıklı kare
 class Sprites{constructor(tex,n){this.n=n;const g=new T.InstancedBufferGeometry(),q=new T.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);const A=(k)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*k),k);a.setUsage(T.DynamicDrawUsage);return a};
   this.p=A(4);this.c=A(4);this.k=A(3);g.setAttribute('ip',this.p);g.setAttribute('ic',this.c);g.setAttribute('ik',this.k);
@@ -81,6 +81,17 @@ export class World3D{
    al(.05,e[3]*3.4*k,1.05*g,.98*g,.9*g,0,0,0)});
   // yerde ve tamponda ateşin ışığı
   const o=E[0],p=P(0,o[1]*.6,o[2]-.45);sp.add(p[0],p[1],p[2],2.1*m,R*.13*g,Ge*.10*g,Bl*.10*g,0,2,0);}
+ // Egzoz patlaması: patla() listesindeki her patlama için egzoz ucunda 0,07-0,11 saniyelik ateş topu. Ses aynı listeyi çalar.
+ // Dipte beyaz, ortada sarı, kenarda turuncu; dibinde mavi iz, yerde ışık, ardından ince duman
+ egzAt(i,c,v,G,P,fx,fz,dt){const sp=this.sp,E=G.egz,g=this.std?1.5:1;for(let q=0;q<v.pt.length;q++){const o=v.pt[q];o.t-=dt;if(o.t>0)continue;const L=.07+.045*o.k;
+   if(!o.b){o.b=1;o.j=o.k>.68||E.length<2?-1:Math.floor(Math.random()*E.length);o.r=rnd(0,6.28);o.n=Math.floor(rnd(0,4));o.e=0;const e=E[Math.max(0,o.j)],p=P(e[0],e[1],e[2]-.25);
+    for(let s=0;s<(this.std?5:2);s++)this.spk.add(p[0],p[1],p[2],fx*(c.v*.9-rnd(1,5))+rnd(-1.6,1.6),rnd(.2,2),fz*(c.v*.9-rnd(1,5))+rnd(-1.6,1.6),rnd(.08,.2),c.y,.013,.8,PATC);
+    if(o.k>.5)this.flip.add({gy:c.y-.2,x:p[0],y:p[1],z:p[2],vx:fx*c.v*.55,vz:fz*c.v*.55,vy:rnd(.3,.8),dr:1.4,L:rnd(.3,.5),s0:.25,s1:rnd(.8,1.2),f0:23,f1:35,h:0,r:.3,g:.29,b:.28,a:.2,rot:rnd(0,6)})}
+   else o.e+=dt;const u=o.e/L;if(u>=1){v.pt.splice(q--,1);continue}
+   // ilk karede en parlak, sonra büyürken söner
+   const I=(1-u*u)*g*.8,b=.4+.8*Math.sqrt(u+.06);E.forEach((e,j)=>{if(o.j>=0&&j!==o.j)return;const dik=e[1]>2?1:0,S=(.18+e[3]*1.6)*(.55+.6*o.k),A=(z,s,r,gg,bl,al,cn,ro)=>{const p=P(e[0],e[1]+(dik?z*S:z*S*.06),e[2]-(dik?0:z*S));sp.add(p[0],p[1],p[2],s*S,r,gg,bl,al,cn,ro)};
+    A(.15,1.3*b,.10*I,.18*I,.55*I,0,0,0);A(.8*b+.1,1.7*b,1.0*I,.47*I,.10*I,.3*(1-u),28+o.n,o.r);A(1.7*b+.1,2.1*b,.92*I,.29*I,.035*I,.35*(1-u),28+(o.n+1)%4,o.r+2.1);A(2.8*b,1.6*b,.62*I,.15*I,.015*I,.35*(1-u),28+(o.n+2)%4,o.r+4);A(.5*b,1.0*b,1.2*I,.95*I,.6*I,0,0,0)});
+   const e=E[Math.max(0,o.j)],p=P(o.j<0?0:e[0],.06,e[2]-.6);sp.add(p[0],p[1],p[2],2*(.7+.5*o.k),.34*I,.16*I,.035*I,0,2,0)}}
  // pisti değiştir: eski çevrenin belleği boşaltılır
  // yola serilen su, bozuk asfalt, kum, kasis ve koniler (yer.js)
  yerEkle(){const G=this.world.g,Y=yerKur();if(Y.P.length){const t=new T.CanvasTexture(yerAtlas());t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=8;const v=new T.InterleavedBuffer(Y.P,7),n=new Float32Array(Y.P.length/7*3);for(let i=1;i<n.length;i+=3)n[i]=1;const ek=(I,m)=>{if(!I.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.InterleavedBufferAttribute(v,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(v,2,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setIndex(new T.BufferAttribute(I,1));const o=new T.Mesh(g,m);o.receiveShadow=true;o.renderOrder=1;o.frustumCulled=false;G.add(o)},O={map:t,transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},M=this.std?T.MeshStandardMaterial:T.MeshLambertMaterial;ek(Y.I,new M(this.std?{...O,roughness:.9}:O));ek(Y.S,new M(this.std?{...O,roughness:.08,metalness:.1,envMap:this.envT&&this.envT.texture,envMapIntensity:.62}:O))}
@@ -175,6 +186,8 @@ export class World3D{
    const hl=near[i]?1:0;o.scale.set(12*sx*hl,1,20*sx*hl*(c.air?.6:1));o.position.x+=fx*11.8;o.position.z+=fz*11.8;o.position.y-=Math.sin(sg)*11.8-.02;o.rotation.y=c.h+Math.PI;o.rotation.x=-sg;o.updateMatrix();this.dHL.setMatrixAt(i,gunduz()?this.ze:o.matrix);
    // teker: yakındaki araçta ayrıntılı, uzakta sade
    v.wi.length=0;if(vis){let nr=1e9;for(const q of this.views){const p=q.cam.position;nr=Math.min(nr,(p.x-c.x)**2+(p.z-c.z)**2)}const M=this.wm[v.wm][nr<(this.views.length>2?120:380)?0:1];v.g.updateMatrix();for(let q=0;q<4;q++){if(W&&q!==1)continue;const f=q<2,sd=q%2?1:-1,r=f?G.wr:G.wrr;w.position.set(sd*G.tr[f?0:1],r-(v.sark||0),G.wb[f?0:1]);w.rotation.order='YXZ';const sp_=(f?v.spin:v.spinA||0)%6.283;w.rotation.set(sd>0?sp_:-sp_,(f?-(v.aci||0):0)+(sd>0?0:Math.PI),0);w.scale.setScalar(r);w.updateMatrix();this.mm.multiplyMatrices(W?v.g.matrix:bm,w.matrix);if(M.count<64){M.setMatrixAt(M.count,this.mm);v.wi.push(M,M.count++)}}}
+   // egzoz patlaması: c.pt sesin de okuduğu liste (audio.js), v.pt çizilmeyi bekleyenler
+   {const L=c.npc?null:patla(v.ps||(v.ps={}),c,MOTOR[CARS[c.car].id],dt,this.sh||1);if(L){c.pt=L;v.pt=(v.pt||[]).concat(L.map(q=>({...q})))}if(v.pt&&v.pt.length&&(!vis||W))v.pt.length=0}
    if(!vis||W)return;const P=(x,y,z)=>[c.x-fz*x+fx*z,c.y+y-z*Math.sin(c.pitch),c.z+fx*x+fz*z];
    for(const q of[1,-1]){let p=P(q*G.tl[0],G.tl[1],G.zb-.05);if(c.in.b||c.dur)sp.add(p[0],p[1],p[2],.75,.62,.03,.02,0,0);if(!gunduz()){p=P(q*G.hl[0],G.hl[1],G.hl[2]+.04);sp.add(p[0],p[1],p[2],.62,.34,.36,.36,0,0)}}
    // sinyal: sağ 1, sol 2, dörtlü 3
@@ -182,6 +195,7 @@ export class World3D{
    if(v.num)sp.add(c.x,c.y+G.top+1.45,c.z,1,v.col.r*1.2+.12,v.col.g*1.2+.12,v.col.b*1.2+.12,.9,15+v.num,0,-2-i);
    if(c.lock>=0&&S.cars[c.lock]&&!(c.dead>0)){const q=S.cars[c.lock],k=Math.min(1,c.lockT/.5),z=3.2+(1-k)*4;sp.add(q.x,q.y+.8,q.z,z,2.4,k<1?1.6:.25,k<1?.5:.15,0,k<1?5:6,k<1?t*3:0,i)}
    if(dt>0){const eq=dt*60;if(c.nitro>0||c.bo)this.alev(i,c,v,G,t,P,near[i]);
+    if(v.pt&&v.pt.length)this.egzAt(i,c,v,G,P,fx,fz,dt);
     const sl=!c.air&&(c.drift>.3?Math.min(1,Math.abs(c.vl||0)/9):TR.kar?Math.min(1,Math.max(Math.abs(c.vl||0)/6,c.in.b&&c.v>8?.45:0)):c.in.b&&c.v>24?.28:Math.abs(c.vl||0)>4.2?.3:0);for(const q of[0,1]){const p=P((q?1:-1)*G.tr[1],.2,G.wb[1]);this.skid(i,q,p,c.y+.028,TR.kar?c.air||Math.abs(c.v)<2?0:buzlu(c.s,c.d)>.5?.15+sl*.25:.34+sl*.4:sl*.7,fx,fz);if(sl>.12&&Math.random()<(this.std?.36:.18)*eq*Math.min(1,sl+.25)){const w=TR.theme==='sanayi'?.72:.86;if(!TR.toprak&&!TR.kar)this.flip.add({gy:c.y,x:p[0],y:p[1]+.1,z:p[2],vx:fx*c.v*.3+rnd(-1,1),vz:fz*c.v*.3+rnd(-1,1),vy:rnd(.5,1.7),dr:1.1,L:rnd(.8,1.7),s0:.6,s1:rnd(2.2,3.9),f0:24,f1:35,h:0,r:w,g:w*.99,b:w*.97,a:.3*sl+.03,rot:rnd(0,6),vr:rnd(-.6,.6)})}
      // toprak yolda her araç hızına göre toz kaldırır, kayarken daha çok; çamurda koyu sıçratır
      if(!c.air&&c.v>9&&(TR.toprak||TR.kar||vis&&(q?v.zem:v.zem=this.zemin(S,c)))&&Math.random()<(TR.toprak?1:TR.kar?2+sl*1.6:1.9)*(this.std?.34:S.cars.length>6?.13:.2)*eq*Math.min(1,c.v/42+sl)){const su=TR.toprak?this.suda(S,c):v.zem===1,m=c.cam>0&&TR.toprak,k=m?.42:v.zem===3?.6:1;if(TR.kar){const z=buzlu(c.s,c.d)>.5?.4:1,y=Math.sign(c.vl||0)*Math.min(1,Math.abs(c.vl||0)/7);this.flip.add({gy:c.y-.2,x:p[0]+rnd(-.25,.25),y:p[1]+.05,z:p[2]+rnd(-.25,.25),vx:fx*c.v*.22-fz*y*-5*sl+rnd(-1.6,1.6),vz:fz*c.v*.22+fx*y*-5*sl+rnd(-1.6,1.6),vy:rnd(.8,2.4)+sl*rnd(.5,3.5),dr:1.1,L:rnd(.5,1.25),s0:.5,s1:rnd(1.7,3.2+sl*2.4),f0:23,f1:35,h:0,r:.80,g:.86,b:.94,a:Math.min(.85,(.34+Math.abs(c.v)*.008+sl*.45)*z),rot:rnd(0,6),vr:rnd(-.6,.6)})}else if(su)this.flip.add({gy:c.y-.3,x:p[0]+rnd(-.3,.3),y:p[1]+.1,z:p[2]+rnd(-.3,.3),vx:fx*c.v*.35+rnd(-3,3),vz:fz*c.v*.35+rnd(-3,3),vy:rnd(1.5,5),dr:1.1,L:rnd(.4,.8),s0:.4,s1:rnd(1.4,2.6),f0:22,f1:35,h:0,r:.78,g:.86,b:.92,a:.6,rot:rnd(0,6)});else this.flip.add({gy:c.y,x:p[0]+rnd(-.2,.2),y:p[1]+.12,z:p[2]+rnd(-.2,.2),vx:fx*c.v*.16+rnd(-1.4,1.4),vz:fz*c.v*.16+rnd(-1.4,1.4),vy:rnd(.6,2.1),dr:.9,L:rnd(.7,1.6),s0:.55,s1:rnd(2.2,4.2),f0:24,f1:35,h:0,r:.95*k,g:(v.zem===3?.93:.73)*k,b:(v.zem===3?.9:.47)*k,a:Math.min(.5,.16+c.v*.004+sl*.2),rot:rnd(0,6),vr:rnd(-.6,.6)})}}

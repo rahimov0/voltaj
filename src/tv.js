@@ -172,7 +172,7 @@ function tick(dt){if(paused){aud.engines([]);return}
   aud.events(ev,e=>{if(!mine.length){const c=S.cars[tvc.id];return c&&e.x!==undefined?Math.max(0,.85*(1-Math.hypot(e.x-c.x,e.z-c.z)/90)):e.c===undefined?.5:.3}let b=0;for(const c of mine){if(e.c===c.n)return 1;if(e.x!==undefined)b=Math.max(b,1-Math.hypot(e.x-c.x,e.z-c.z)/80)}return b*.7});mine.length?aud.engines(mine,1,mine.length===1?aud.rakip(S,mine[0]):null):aud.engines([S.cars[tvc.id]].filter(Boolean),.55);{const w=mine.filter(c=>c.warn).map(c=>c.warnD);if(w.length)aud.alarm(Math.min(...w))}
   if(!G&&sim.over){ended+=dt;if(ended>2.6)results()}}
  else{aud.engines([])}
- aud.h=SINIF[cfg.sinif].h;aud.ambient(TRK.theme,mode==='yaris'?1:.7,TRK);if(mode!=='yaris'||!own.length||own.length===3)tvc.update(S,dt);if(mode!=='yaris'&&views[0].cam!==tvc.cam)views=[{cam:tvc.cam,rect:[0,0,1,1]}];world.draw(views)}
+ aud.h=world.sh=SINIF[cfg.sinif].h;aud.ambient(TRK.theme,mode==='yaris'?1:.7,TRK);if(mode!=='yaris'||!own.length||own.length===3)tvc.update(S,dt);if(mode!=='yaris'&&views[0].cam!==tvc.cam)views=[{cam:tvc.cam,rect:[0,0,1,1]}];world.draw(views)}
 window.V.tick=tick;if(PREVIEW)document.body.dataset.p=1;
 // Açılış bekçisi: önceki açılış yarıda kaldıysa (sekme çöktü, TV dondu) bu kez bir basamak hafifiyle başla
 const hataGoster=m=>{$('hata').textContent=m;$('hata').style.display='flex'};

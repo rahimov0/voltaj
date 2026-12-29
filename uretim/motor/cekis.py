@@ -23,7 +23,17 @@ TAKIM={
  'gs6':([(G_+'supra-dinamometre-496171',18.3,25.4,150,430,22,265),(G_+'supra-dinamometre-496171',2.4,4.1,90,225,3.8,200)],[(1,125),(1,165),(0,205),(0,255),(0,315)]),
  'gt4':([(G_+'mini-vites-669623',4.1,9.1,75,225,8,195),(G_+'mini-vites-669623',1.0,3.6,38,130,2.6,85)],[(1,62),(0,90),(0,115),(0,150),(0,185),(0,210)]),
  'gv8':([(G_+'maserati-kalkis-585215',8.1,9.7,80,225,9.4,212),(G_+'maserati-kalkis-585215',10,12.2,150,220,11,190)],[(0,115),(0,150),(0,182),(0,214)]),
- 'gyr':([(G_+'eski-yaris-arabasi-472610',26,32,70,165,31,155)],[(0,88),(0,105),(0,128),(0,152)])}
+ 'gyr':([(G_+'eski-yaris-arabasi-472610',26,32,70,165,31,155)],[(0,88),(0,105),(0,128),(0,152)]),
+ # V12 iki sıra altılıdır: üstte bütün silindirlerin perdesi, altında tek sıranın yarı perdesi (ALT)
+ 'g12':([(G_+'supra-dinamometre-496171',18.3,25.4,150,430,22,265),(G_+'supra-dinamometre-496171',2.4,4.1,90,225,3.8,200)],[(1,125),(1,165),(0,205),(0,255),(0,315)])}
+ALT={'g12':(1,.62)}
+# gaz kesilince çalan döngüler (K<Hz>): aynı ya da akraba aracın gazsız yavaşlarken alınmış gerçek kaydı
+SUP=(G_+'supra-dinamometre-496171',25.8,29.2,95,420,26.6,290)
+KES={'gs6':([SUP],[(0,130),(0,180),(0,245),(0,320)]),
+ 'g12':([SUP],[(0,130),(0,180),(0,245),(0,320)]),
+ 'gt4':([(G_+'mini-vites-669623',44.3,50.7,90,200,45,172)],[(0,115),(0,140),(0,168)]),
+ 'gv8':([(G_+'amg-s63-gaz-505321',4.0,6.1,60,190,5.4,125)],[(0,85),(0,112),(0,145)]),
+ 'gyr':([(G_+'eski-yaris-arabasi-472610',31.8,35.2,85,180,33.5,135)],[(0,112),(0,132),(0,152)])}
 kw=butter(2,170,'hp',fs=SR,output='sos');guc=lambda x:float(np.sqrt((sosfilt(kw,np.tile(x,2))[len(x):]**2).mean()))
 def bant(x,a,b):P=abs(np.fft.rfft(x))**2;f=np.fft.rfftfreq(len(x),1/SR);return 10*np.log10(P[(f>=a)&(f<b)].sum()/P.sum()+1e-9)
 def uzat(o,per,sure,rng=np.random.default_rng(3)):
@@ -60,6 +70,9 @@ def dongu(x,t,q,fk):
     r,N=en;o=uzat(o,SR/fk,2.7);n=len(o);N=n-g
     M=max(range(N-int(SR/fk*8),N+1),key=lambda M:float(np.dot(o[:g],o[M:M+g])/(1e-9+np.linalg.norm(o[M:M+g]))));N=M;r=float(np.corrcoef(o[:g],o[N:N+g])[0,1])
     w=np.linspace(0,np.pi/2,g);d=o[:N].copy();r=max(0,r);a,b=np.sin(w),np.cos(w);k=1/np.sqrt(a*a+b*b+2*r*a*b);d[:g]=(o[:g]*a+o[N:N+g]*b)*k;return d,r,N/SR
+def kapa(d,n):
+    """döngüyü n örneğe uzatır ya da kısaltır, dikişini yeniden kapatır"""
+    g=int(.2*SR);y=d[np.arange(n+g)%len(d)];w=np.linspace(0,np.pi/2,g);o=y[:n].copy();o[:g]=y[:g]*np.sin(w)+y[n:]*np.cos(w);return o
 if __name__=='__main__':
     # elektrikli araç: sabit motor uğultusu kaydı (p4.mp3, 'elek') kalınlaştırılır
     e=oku(KL+'/../p4.mp3')[int(29.95*SR):int(33.55*SR)];L=[];G=b''
@@ -68,16 +81,24 @@ if __name__=='__main__':
     h=json.dumps(L).encode();h+=b' '*((4-(8+len(h))%4)%4);open(f'{CIK}/vol.bin','wb').write(struct.pack('<II',len(h),SR)+h+G)
     for ad,(kay,dev) in TAKIM.items():
         if YAL and ad not in YAL:continue
-        Z=[(oku(f'{KL}/{k[0]}.mp3'),)for k in kay];Z=[(z[0],*sirt(z[0],*k[1:]))for z,k in zip(Z,kay)];L=[];G=b'';F=[]
+        iz_=lambda kay:[(x:=oku(f'{KL}/{k[0]}.mp3'),*sirt(x,*k[1:]))for k in kay];Z=iz_(kay);L=[];G=b'';F=[]
         for i,fk in dev:
-            d,r,s=dongu(*Z[i],fk);F.append((fk,d,r,s))
-        for fk,d,r,s in F:
-            P=np.fft.rfft(d);f=np.fft.rfftfreq(len(d),1/SR);P*=(f/45)**2/(1+(f/45)**4)**.5/(1+(f/(3800 if ad[0]=='g' else 7000))**4)**.5
+            d,r,s=dongu(*Z[i],fk)
+            if ad in ALT and fk>=160:a=dongu(*Z[ALT[ad][0]],fk/2)[0];d=d/guc(d)+kapa(a/guc(a),len(d))*ALT[ad][1]
+            F.append((fk,'G',d,r,s))
+        if ad in KES:
+            Z=iz_(KES[ad][0])
+            for i,fk in KES[ad][1]:d,r,s=dongu(*Z[i],fk);F.append((fk,'K',d,r,s))
+        for fk,tu,d,r,s in F:
+            P=np.fft.rfft(d);f=np.fft.rfftfreq(len(d),1/SR);us=1000 if tu=='K' and ad in('gs6','g12') else 850 if tu=='K' and ad=='gyr' else 3800 if ad[0]=='g' else 7000;P*=(f/45)**2/(1+(f/45)**4)**.5/(1+(f/us)**4)**.5 # gazsız bölümde dinamometrenin hışırtısı ve eski arabanın gıcırtısı öne çıkar, kesilir
             # döngülerin rengi birbirine yaklaşsın: orta bant gövdeye göre en çok -14, en az -4 dB
             d=np.fft.irfft(P,len(d));o=bant(d,400,2500);h=float(np.clip(o,-9,-6 if ad[0]=='g' else -4)-o);h=float(np.clip(h,-6,12));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(h*np.clip(np.log2(np.maximum(f,1)/200)/1.2,0,1)/20),len(d))
             # yalnız dipten gelen motor telefonda duyulmaz: 130 Hz altı en çok 5 dB iner
-            z=float(np.clip(bant(d,0,130)+5,0,5));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(-z*np.clip(np.log2(200/np.maximum(f,1))/.8,0,1)/20),len(d));d=d/guc(d)*.115;t=abs(d).max()
+            z=float(np.clip(bant(d,0,130)+5,0,5));R=np.fft.rfft(d);d=np.fft.irfft(R*10**(-z*np.clip(np.log2(200/np.maximum(f,1))/.8,0,1)/20),len(d));R=np.fft.rfft(d);P2=abs(R)**2;pay=P2[abs(f-fk)<8].sum()/P2.sum()
+            # gazsız kayıtta tek çizgi sesin en çok %22'si olur: tek perde uzayınca org gibi duyuluyor
+            if tu=='K' and pay>.22:R*=1-(1-max(.35,(.22/.78*(1-pay)/pay)**.5))*np.exp(-((f-fk)/14)**2);d=np.fft.irfft(R,len(d))
+            d=d/guc(d)*.115;t=abs(d).max()
             if t>.9:d=np.tanh(d/t*1.3)*.9/np.tanh(1.3)
-            b=(d*32000).astype('<i2').tobytes();L.append({'k':'G'+str(fk),'o':len(G)//2,'n':len(b)//2});G+=b
-            print(ad.ljust(4),fk,f'{s:.2f}s benzerlik {r:.2f} tepe {t:.2f} eş {h:+.1f}','bant',[round(bant(d,a,c)) for a,c in((0,120),(120,250),(250,500),(500,1000),(1000,2000),(2000,4000),(4000,11000))])
+            b=(d*32000).astype('<i2').tobytes();L.append({'k':tu+str(fk),'o':len(G)//2,'n':len(b)//2});G+=b
+            print(ad.ljust(4),tu,fk,f'{s:.2f}s benzerlik {r:.2f} tepe {t:.2f} eş {h:+.1f}','bant',[round(bant(d,a,c)) for a,c in((0,120),(120,250),(250,500),(500,1000),(1000,2000),(2000,4000),(4000,11000))])
         h=json.dumps(L).encode();h+=b' '*((4-(8+len(h))%4)%4);open(f'{CIK}/{ad}.bin','wb').write(struct.pack('<II',len(h),SR)+h+G)

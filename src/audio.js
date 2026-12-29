@@ -22,7 +22,7 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  // turbo soluğu: motorun devriyle açılan hava sesi, içinde düdük yok
  uret(){const R=22050,a=this.x.createBuffer(1,R*2,R),d=a.getChannelData(0);let l=0,m=0;for(let i=0;i<d.length;i++){const n=Math.random()*2-1;l+=.22*(n-l);m+=.07*(l-m);d[i]=(l-m)*1.1}this.B.islik=a}
  // takımın döngüleri: G<ateşleme Hz>. Yalnız dinlenen araçlarınki indirilir
- motor(id){const s=MOTOR[id].s,M=this.M=this.M||{};return M[s]=M[s]||(M[s]={},loadMotor(s).then(b=>{const B=this.ac(b);M[s].o=Object.keys(B).filter(k=>k[0]==='G').map(k=>[+k.slice(1),B[k]]).sort((a,b)=>a[0]-b[0])}).catch(()=>{setTimeout(()=>delete M[s],4000)}),M[s])}
+ motor(id){const s=MOTOR[id].s,M=this.M=this.M||{};return M[s]=M[s]||(M[s]={},loadMotor(s).then(b=>{const B=this.ac(b);const al=h=>Object.keys(B).filter(k=>k[0]===h).map(k=>[+k.slice(1),B[k]]).sort((a,b)=>a[0]-b[0]);M[s].k=al('K');M[s].o=al('G')}).catch(()=>{setTimeout(()=>delete M[s],4000)}),M[s])}
  vol(m,e){if(m!==undefined)this.v.motor=m;if(e!==undefined)this.v.efekt=e;if(this.x){this.mo.gain.value=this.v.motor*this.v.motor*MOTORG;this.fx.gain.value=this.or.gain.value=this.v.efekt*this.v.efekt*EFEKTG}}
  mute(m){this.on=!m;if(this.x)this.g.gain.value=m?0:1}
  // büyük olayda motor ile ortam dB kadar kısılır, s saniye sonra döner
@@ -32,16 +32,18 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  play(k,v=1,r=1,pan=0,lp=0){const C=this.B&&this.C[k];if(!C||v<.02)return;const x=this.x,n=x.currentTime;if(this.last[k]&&n-this.last[k]<.045)return;this.last[k]=n;let c=Math.floor(Math.random()*C.length);if(C.length>1&&c===this.son[k])c=(c+1)%C.length;this.son[k]=c;
   const s=x.createBufferSource(),g=x.createGain();s.buffer=C[c];s.playbackRate.value=r*(TINI[k]?1:.94+Math.random()*.12);g.gain.value=Math.min(1.5,v);let e=s;if(lp){const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;e.connect(f);e=f}if(pan&&x.createStereoPanner){const p=x.createStereoPanner();p.pan.value=cl(pan,-.8,.8);e.connect(p);e=p}e.connect(g);g.connect(this.fx);s.start()}
  dg(b,to,bas=0){const s=this.x.createBufferSource(),g=this.x.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(to);s.start(0,bas);return{s,g}}
- mk(id,uzak){const x=this.x,m=MOTOR[id],f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=1500;f.Q.value=.4;g.gain.value=0;f.connect(g);const e={id,m,f,g,gir:f,G:null,rpm:m.bos,gear:1,cut:0,ld:0,sp:0,on:0,uzak,vt:0,fz:Math.random()*9};if(m.ton){const b=x.createBiquadFilter();b.type='peaking';b.frequency.value=m.ton[0];b.gain.value=m.ton[1];b.Q.value=.8;b.connect(f);e.gir=b}
+ mk(id,uzak){const x=this.x,m=MOTOR[id],f=x.createBiquadFilter(),g=x.createGain();f.type='lowpass';f.frequency.value=1500;f.Q.value=.4;g.gain.value=0;f.connect(g);const po=x.createGain();po.gain.value=0;po.connect(g);const e={id,m,f,g,po,gir:f,G:null,rpm:m.bos,gear:1,cut:0,ld:0,sp:0,on:0,uzak,vt:0,fz:Math.random()*9};if(m.ton){const b=x.createBiquadFilter();b.type='peaking';b.frequency.value=m.ton[0];b.gain.value=m.ton[1];b.Q.value=.8;b.connect(f);e.gir=b}
   let c=g;if(uzak&&x.createStereoPanner){e.pn=x.createStereoPanner();g.connect(e.pn);c=e.pn}c.connect(this.mo);
   if(!uzak){e.sk=this.loop('lastik',this.fx);if(this.B.gicir)e.gc=this.loop('gicir',this.fx);e.wi=this.loop('ruzgar',this.fx);e.ro=this.loop('yol',this.fx);e.to=this.loop('toprak',this.fx);e.su=this.loop('surtun',this.fx);if(m.tur)e.tu=this.loop('islik',g)}return e}
  // döngüler aynı anda başlar: hepsi aynı krank hızıyla döndüğü için geçişte dalgalanma olmaz. Uzak araçta her ikinci kayıt yeter
- bagla(e){const o=this.motor(e.id).o;if(!o)return;e.G=(e.uzak===1?o.filter((_,i)=>i%2===1||i===o.length-1):o).map(([r,b])=>({r,...this.dg(b,e.gir)}))}
- kill(e){for(const l of[...e.G||[],e.sk,e.gc,e.wi,e.ro,e.to,e.su,e.tu])if(l){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect();e.pn&&e.pn.disconnect()}
+ // G gaza basılı, K gaz kesilmiş gerçek kayıtlardır; ikisi ayrı koldan çalar, gaz kesilince biri ötekine geçer
+ bagla(e){const{o,k}=this.motor(e.id);if(!o)return;const kol=v=>{const g=this.x.createGain();g.gain.value=v;g.connect(e.gir);return g},on=e.ga=kol(1);if(k&&k.length&&e.uzak!==1){e.ka=kol(0);e.K=k.map(([r,b])=>({r,...this.dg(b,e.ka)}))}e.G=(e.uzak===1?o.filter((_,i)=>i%2===1||i===o.length-1):o).map(([r,b])=>({r,...this.dg(b,on)}))}
+ kill(e){for(const l of[...e.G||[],...e.K||[],e.sk,e.gc,e.wi,e.ro,e.to,e.su,e.tu])if(l){try{l.s.stop()}catch(_){}l.g.disconnect()}e.g.disconnect();e.pn&&e.pn.disconnect()}
  // komşu iki devir kaydı arasında geçiş
  cal(L,r,t,dp){let j=0;while(j<L.length-2&&r>L[j+1].r)j++;const a=L[j],b=L[j+1],m=b?cl(Math.log(r/a.r)/Math.log(b.r/a.r),0,1):0;L.forEach((l,n)=>{l.s.playbackRate.setTargetAtTime(cl(r/l.r,.35,2.4)*dp,t,.02);l.g.gain.setTargetAtTime(n===j?Math.cos(m*1.5708):n===j+1?Math.sin(m*1.5708):0,t,.025)})}
  // egzoz patırtısı: gaz kesilince yanmamış yakıt egzozda patlar
- patir(e,n,k){const x=this.x;let t=x.currentTime+.03;for(let i=0;i<n;i++){const s=x.createBufferSource(),g=x.createGain();s.buffer=this.B.pat;s.playbackRate.value=.75+Math.random()*.6;g.gain.value=k*(.2+Math.random()*.45);s.connect(g);g.connect(e.g);s.start(t);t+=.035+Math.random()*.12}}
+ // L: patla() listesi (src/motor.js); aynı liste ateşi de çizer
+ patir(e,L,k){const x=this.x,t=x.currentTime;for(const p of L){const s=x.createBufferSource(),g=x.createGain();s.buffer=this.B.pat;s.playbackRate.value=.75+Math.random()*.5;g.gain.value=k*(.15+.6*p.k);s.connect(g);g.connect(e.po);s.start(t+p.t)}}
  // garajda araç seçilince motorunu iki kez gazlar
  dene(car){if(!this.x||!this.B)return;const c={car,v:0,in:{g:0},bosta:0},id=ID(c),n=this.dn=(this.dn||0)+1,b=performance.now();let t0=0,son=0;this.motor(id);const d=()=>{const t=this.x.currentTime,z=t-t0;if(n!==this.dn||z>2.7&&t0||performance.now()-b>9000){if(n===this.dn&&this.pr){this.kill(this.pr);this.pr=null}return}if(!this.motor(id).o){setTimeout(d,60);return}if(!t0){t0=son=t;setTimeout(d,30);return}c.bosta=z<.35?0:z<.8?.7:z<1.2?.08:z<1.85?1:0;c.in.g=c.bosta>.5?1:0;try{this.pr=this.sur(this.pr,c,z>2.3?Math.max(0,1-(z-2.3)/.35):1,t,cl(t-son,0,.1),{w:1,p:0,d:0,o:1})}catch(e){return}son=t;setTimeout(d,30)};d()}
  // yakındaki en çok üç rakip: S yarış, c dinleyen araç, h kameranın yönü. w yakınlık, p sağ-sol, d yaklaşma hızı
@@ -51,7 +53,7 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
  // list: dinlenen araçlar (TV'de oyuncular, telefonda kendi aracı); komsu: rakip() çıktısı ya da null
  engines(list,kis=1,komsu=null){if(!this.x||!this.B)return;const t=this.x.currentTime,dt=cl(t-(this.te||t),0,.1);this.te=t;while(this.eng.length>list.length)this.kill(this.eng.pop());list.forEach((c,i)=>{this.eng[i]=this.sur(this.eng[i],c,kis/Math.sqrt(list.length),t,dt)});
   this.sr*=Math.exp(-dt*7);const K=list.length&&komsu||[];for(const[k,e]of this.ra)if(!K.some(u=>u.id===k)){this.kill(e);this.ra.delete(k)}for(const u of K)this.ra.set(u.id,this.sur(this.ra.get(u.id),u.c,kis*.55*u.w,t,dt,u))}
- sur(e,c,k,t,dt,u=null){const id=ID(c);if(!e||e.id!==id){if(e)this.kill(e);e=this.mk(id,u?u.o?2:1:0)}if(!e.G)this.bagla(e);const m=e.m,V=VITES;
+ sur(e,c,k,t,dt,u=null){const id=ID(c);if(!e||e.id!==id){if(e)this.kill(e);e=this.mk(id,u?u.o?2:1:0);e.pt=c.pt}if(!e.G)this.bagla(e);const m=e.m,V=VITES;
    if(!isFinite(e.rpm))e.rpm=m.bos;const v=Math.max(0,Math.abs(c.v)||0)/Math.pow(this.h||1,.8),dead=c.dead>0||c.dead===8||!isFinite(c.v);
    // bot ve uzak araçta gaz bilgisi yoksa hızlanmasına bakılır
    // drift frenle başlar: ilk anda gaz kesilmiş sayılıp egzoz patlamasın diye fren kısa bir süre beklenir
@@ -59,13 +61,19 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
    // yavaş ve düzensiz dalgalanma (-1..1): kayan tekerin devri ile lastiğin sesi hiçbir zaman sabit kalmaz, sabit kalınca robot gibi duyuluyordu (Kenan 2026-12-29)
    const T_=t+e.fz*9,dal=(Math.sin(T_*3.1)+Math.sin(T_*5.3+1.7)*.8+Math.sin(T_*8.9+.6)*.6)/2.4,da2=(Math.sin(T_*2.3+4)+Math.sin(T_*4.7+2.2)*.8+Math.sin(T_*7.3)*.6)/2.4;
    // vites: en az 0,7 sn aynı viteste kalır; düşürmede devir kısa bir an yükselir (ara gaz)
-   if(!m.ev&&!dead&&!c.air){if(v>V[e.gear]&&e.gear<5&&e.vt>.7){e.gear++;e.vt=0;e.cut=m.dg;if(!u)this.play('vites',.3*k,m.dg>.13?.85:1.15);if(m.pat>.6&&on)this.patir(e,1,.7*m.pat)}else if(e.gear>1&&v<V[e.gear]*.62&&v<V[e.gear-1]*.9&&e.vt>.4){e.gear--;e.vt=0;e.ara=.16;if(!u)this.play('vites',.2*k)}}
+   if(!m.ev&&!dead&&!c.air){if(v>V[e.gear]&&e.gear<5&&e.vt>.7){e.gear++;e.vt=0;e.cut=m.dg;if(!u)this.play('vites',.3*k,m.dg>.13?.85:1.15)}else if(e.gear>1&&v<V[e.gear]*.62&&v<V[e.gear-1]*.9&&e.vt>.4){e.gear--;e.vt=0;e.ara=.16;if(!u)this.play('vites',.2*k)}}
    const sag=m.red-m.bos;let want=c.bosta!==undefined?(m.ev?m.red*.6*c.bosta:m.bos+sag*c.bosta):m.ev?v/74*m.red:Math.max(m.bos*(on?1.25:1.02),m.red*.97*Math.pow(v/V[e.gear],1.35));if(!m.ev&&e.gear===1&&on&&c.bosta===undefined)want=Math.max(want,m.bos+sag*(v<1.5?.38:.45));if(on&&!m.ev)want*=1+.4*cl(c.pat||0,0,1)*(1-want/m.red);if(kay)want=Math.min(m.red*.95,want*(1.06+.055*dal));if(c.air&&on)want=m.red;if(e.ara>0){e.ara-=dt;want*=1.07}want=Math.min(want,m.red*(m.ev?1.2:1));
-   e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?18:m.red<3200?6:10)));const kes=!m.ev&&on&&e.rpm>m.red*.985&&!kay;e.ld+=((e.cut>0?.1:kes?.8+.16*dal:on?kay?.9+.1*da2:1:0)-e.ld)*(1-Math.exp(-dt*(on?16:9)));const r=Math.max(m.ev?150:m.bos*.9,e.rpm),dev=r/m.red,dp=u?cl(1+u.d/340,.8,1.3):1,ti=t+e.fz;
-   if(e.G)this.cal(e.G,perde(m,e.G[0].r,e.G[e.G.length-1].r,dev)*(1+.004*(Math.sin(ti*41)+Math.sin(ti*53.7))/2),t,dp);
-   if(!on&&e.on&&!dead){if(m.pat&&dev>.55&&(!u||u.o))this.patir(e,Math.round((1+Math.random()*4)*m.pat*dev*1.6),1.3*m.pat);if(m.tur>.25&&e.sp>.55&&(!u||u.o))this.play('bosal',m.tur*.3*k,.8+.4*Math.random())}e.on=on;e.sp+=((on?cl(dev*1.5-.25,0,1):0)-e.sp)*(1-Math.exp(-dt*(on?2.4:5)));
-   // gaz kesilince aynı motor boğuklaşır ve kısılır; son hızda rüzgâra yer açar
-   e.f.frequency.setTargetAtTime((u&&!u.o?600+3400*u.w*u.w:6000)*(.2+.8*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):.4+.42*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
+   // gaz bırakılınca devir düşer: gerçek arabada da kayan araç motoru aşağı çeker. Aynı perdede asılı kalınca ses org gibi duyuluyordu
+   e.of=on?0:(e.of||0)+dt;if(!on&&!m.ev&&c.bosta===undefined){const z=cl((e.of-.15)/1.3,0,1);want=Math.max(m.bos*1.02,want*(1-.26*z*z*(3-2*z)))}
+   e.cut=Math.max(0,e.cut-dt);e.rpm+=(want-e.rpm)*(1-Math.exp(-dt*(e.cut>0?18:m.red<3200?6:10)));const kes=!m.ev&&on&&e.rpm>m.red*.985&&!kay;e.ld+=((e.cut>0?.1:kes?.8+.16*dal:on?kay?.9+.1*da2:1:0)-e.ld)*(1-Math.exp(-dt*(on?16:9)));const r=Math.max(m.ev?150:m.bos*.9,e.rpm),dev=r/m.red,dp=u?cl(1+u.d/340,.8,1.3):1;
+   // perde ve güç gerçek motordaki gibi düzensiz titrer (eşit aralıklı titreşim robotik duyuluyordu)
+   e.j=(e.j||0)*(1-Math.min(1,dt*9))+(Math.random()-.5)*Math.sqrt(dt)*(on?.06:.12);e.ja=(e.ja||0)*(1-Math.min(1,dt*6))+(Math.random()-.5)*Math.sqrt(dt)*2.4;
+   if(e.G){const p=perde(m,e.G[0].r,e.G[e.G.length-1].r,dev)*(1+cl(e.j,-.03,.03)),q=e.K?cl(e.ld*1.15,0,1):1;this.cal(e.G,p,t,dp);if(e.K){this.cal(e.K,p,t,dp);e.ga.gain.setTargetAtTime(Math.sin(q*1.5708),t,.03);e.ka.gain.setTargetAtTime(Math.cos(q*1.5708)*.8*(1+cl(e.ja,-.35,.35)),t,.05)}}
+   if(!on&&e.on&&!dead){if(m.tur>.25&&e.sp>.55&&(!u||u.o))this.play('bosal',m.tur*.3*k,.8+.4*Math.random())}e.on=on;e.sp+=((on?cl(dev*1.5-.25,0,1):0)-e.sp)*(1-Math.exp(-dt*(on?2.4:5)));
+   // patlama kendi kolundan çalar: motor kısılırken o kısılmaz. Ateş çizilmeyen garajda patlama sesi de yoktur
+   e.po.gain.setTargetAtTime(1/(.3+.7*e.ld),t,.03);if(m.pat&&!dead&&(!u||u.o||u.w>.45)){const L=c.pt&&c.pt!==e.pt?c.pt:null;e.pt=c.pt;if(L)this.patir(e,L,1.15*m.pat)}
+   // gaz kesilince gazsız kayda geçer ve kısılır (gazsız kaydı olmayan motor boğuklaşır); son hızda rüzgâra yer açar
+   e.f.frequency.setTargetAtTime((u&&!u.o?600+3400*u.w*u.w:6000)*(e.K?.5+.5*e.ld:.2+.8*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):(e.K?.27:u?.4:.24)+(e.K?.55:u?.42:.58)*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
    if(e.tu){e.tu.g.gain.setTargetAtTime(m.tur*.12*e.sp*e.sp,t,.05);e.tu.s.playbackRate.setTargetAtTime(.6+.7*e.sp*(.6+.4*dev),t,.05)}
    if(u)return e;const boz=this.kar||c.air||dead?0:Math.max(this.tz?this.tz(c.s):0,.7*cl(c.boz||0,0,1)),yan=Math.abs(c.vl||0),sl=dead||c.air?0:c.drift>.3?cl(.35+yan/22,0,1):c.in&&c.in.b&&v>18?.45:yan>3.4?cl(yan/14,.2,.6):0;const sg=sl*(this.kar?.12:.62*(1-.85*boz))*k,ac=cl(yan/16,0,1);
    // lastik iki kattan oluşur: altta asfalta sürtünme, üstünde kayma açısıyla açılan gıcırtı. İkisi de ayrı ayrı dalgalanır

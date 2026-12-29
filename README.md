@@ -88,7 +88,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
-- Motor sesleri (`public/v/m/`): `g` ile başlayan dört takım gerçek araç kaydıdır (Freesound, hepsi CC0): editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610). V12, dizel ve elektrik takımları ElevenLabs ses üretimiyle bu oyun için hazırlandı; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
+- Motor sesleri (`public/v/m/`): `g` ile başlayan beş takım gerçek araç kaydıdır (Freesound, hepsi CC0): editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610). V12 takımı (`g12`) aynı Supra kaydından kurulur. V8'in gazsız sesi marcelweiss (505321, CC0) kaydındandır. Dizel ve elektrik takımları ElevenLabs ses üretimiyle bu oyun için hazırlandı; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
 - Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve tuş sesleri gerçek vuruş kayıtlarından kurulur, hesapla üretilen ses yoktur.
 - Asfalt, cephe, dükkân ve yaprak dokuları bu proje için üretildi. Üretim betikleri `uretim/` klasöründe.
 
@@ -126,9 +126,11 @@ Metropol gece pistidir (`THEMES.neon`, `night:1`). Neonları `src/world.js` içi
 
 `susa` gerçek yolu izler: kale duvarının dışından Gəncə qapısının yanından şehre girer, taş sokaklardan Yuxarı Gövhər Ağa camisinin ve Karvansarayın önünden geçer, Vaqif türbəsinin yanından Cıdır düzünün uçurum kıyısına çıkar, şehrin batısından ana yola iner ve dolambaçlı dağ yoluyla Daşaltı'da biter. 9,5 km, 43 viraj, 17 bariyersiz uçurum, tek yön. Yolun yeri, dağın yüksekliği, 1300'den fazla binanın yeri, kale duvarları, camiler ve elektrik hattı gerçek haritadan gelir. Gəncə qapısının ak ve kara taş örgüsü, kemeri ve üç kademeli burcu [yazılı tarife](https://en.wikipedia.org/wiki/Shusha_fortress) göre çizildi, ölçüleri tahminidir.
 
+Levhalardaki yer adları OpenStreetMap/Overture konumlarıyla karşılaştırıldı (29 Aralık 2026): hepsi Şuşa'dadır. Yol kıyısında olmayan iki yer (Bülbülün ev-muzeyi, Xan sarayı) levhada ok ve uzaklıkla gösterilir. Cıdır düzü'nün gerçek yeri 1860-2110. metrelerin yanıdır; ilerideki çadırlı çayır oyun için kuruldu.
+
 Bilinen sınırlar: yol gerçeğinden geniştir ve en sert yokuşları yumuşatılmıştır. Yükseklik verisi 30 metrelik olduğu için kayalıkların dik yüzü `kur.py` içinde ayrıca biçimlenir. Yola yakın 1344 binanın 245 tanesinin kat sayısı haritadan, 252 tanesininki çevresindeki benzer evlerden gelir; kalanının katı ve bütün cepheler tahminidir (`katlar()`, kur.py). Aşağı Gövhər Ağa camisi geniş yola sığsın diye birkaç metre geri çekildi. Cıdır düzündeki 1,4 kilometre çayır yolu olarak kuruldu. Camilerin tuğla desenleri yazılı kaynaktaki tarife göre çizildi, biçimleri sadeleştirildi. Rampalar, uçurum aralıkları, insanlar, atlar ve çadırlar oyun için eklendi.
 
-Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.80` ile `uretim/baku/1_veri.py segment|building|water|land_use|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/susa/hat.py` (`src/susa.js`), `node uretim/susa/veri.mjs > /tmp/susa.json`, `kur.py` (`public/v/h/p7.bin`) ve en son `node uretim/gorus.mjs 7`.
+Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.80` ile `uretim/baku/1_veri.py segment|building|water|land_use|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/susa/hat.py` (`src/susa.js`), `node uretim/susa/veri.mjs > /tmp/susa.json`, `kur.py` (`public/v/h/p7.bin`) sonra yan sokaklar (`yan.py 7`, `yan.mjs 7`, aşağıda "Yan sokaklar") ve en son `node uretim/gorus.mjs 7`.
 
 ## Kapadokya pisti
 
@@ -136,7 +138,7 @@ Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.8
 
 Bilinen sınırlar: yol gerçeğinden geniştir. Peribacalarının çoğunun haritada tek tek yeri yoktur, tarif edilen kümelere göre yerleştirilir ve biçimleri `kur.py` içindeki profillerden üretilir. Bina yükseklikleri ve cepheleri tahminidir. Rampalar, insanlar, develer, atlar, tezgâhlar ve balonların yeri oyun için eklendi.
 
-Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/1_veri.py` (`segment|building|water|land_use|land|infrastructure`) ve `uretim/baku/2_yukseklik.py`, sonra `uretim/kapadokya/hat.py` (`src/kapadokya.js`), `node uretim/kapadokya/veri.mjs > /tmp/kapadokya.json`, `kur.py` (`public/v/h/p8.bin`) ve en son `node uretim/gorus.mjs 8`.
+Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/1_veri.py` (`segment|building|water|land_use|land|infrastructure`) ve `uretim/baku/2_yukseklik.py`, sonra `uretim/kapadokya/hat.py` (`src/kapadokya.js`), `node uretim/kapadokya/veri.mjs > /tmp/kapadokya.json`, `kur.py` (`public/v/h/p8.bin`) sonra yan sokaklar (`yan.py 8`, `yan.mjs 8`) ve en son `node uretim/gorus.mjs 8`.
 
 ## Trafikte yarış
 
@@ -240,12 +242,13 @@ Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, 
 
 ## Motor sesleri
 
-26 araç 7 kayıt takımını paylaşır. 19 aracın sesi gerçek araç kaydından gelir: sıra 6 (`gs6`), sıra 4 (`gt4`), V8 (`gv8`), eski yarış arabası (`gyr`). V12, dizel ve elektrikli araçların temiz bir gerçek kaydı bulunamadı, onlarınki üretilmiş kayıttır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
+26 araç 7 kayıt takımını paylaşır. 22 aracın sesi gerçek araç kaydından gelir: sıra 6 (`gs6`), sıra 4 (`gt4`), V8 (`gv8`), eski yarış arabası (`gyr`) ve V12 (`g12`). V12'nin temiz bir gerçek kaydı bulunamadı; V12 iki sıra altılıdır, bu yüzden Supra kaydının iki katmanından kurulur. Dizel ve elektrikli araçlarınki üretilmiş kayıttır; perde (`f`) ve gövde rengi (`ton`) her aracı ötekinden ayırır. Kayıtlar gaza basılı, tek vitesli çekişlerdir: pürüz ve egzoz soluğu kayıttan gelir. Motorun gövdesi 100-400 Hz arasında tutulur, telefon için tiz açılmaz.
 
 - `src/motor.js`: motorun garajda görünen adı, rölantisi, devir sınırı, kayıt takımı, turbo soluğu ve egzoz patırtısı.
 - `public/v/m/<takım>.bin`: her döngünün adı ateşleme perdesidir (`G68`, `G105`… Hz). Devir kesicide en üst döngünün perdesi `f` katı çalınır, aşağı devirler `(devir/kesici)^0,8` ile iner. Yalnız dinlenen araçların takımı indirilir.
 - Seste her benzinli ve dizel araç 5 viteslidir (`VITES`). Vites büyüyünce devir sınırın yaklaşık %60'ına iner, aynı viteste en az 0,7 saniye kalınır. Bu yalnız sestir, fiziğe dokunmaz.
-- Gaz kesilince aynı döngü boğuklaşır ve kısılır, egzoz patırtısı eklenir.
+- Gaz kesilince çekiş döngüleri (`G`) susar, gerçek araçların gazsız yavaşlarken alınmış kayıtları (`K112`, `K132`…) çalar; devir bir iki saniyede yaklaşık dörtte bir düşer. Dizel ve elektriklide bu kayıt yoktur, aynı döngü boğuklaşır. Perde ve güç düzensiz titrer: eşit aralıklı titreşim ve asılı kalan tek perde robotik duyuluyordu.
+- Egzoz patlaması: kararı `patla()` (`src/motor.js`) verir. En az yarım saniye gaza basılmış ve devir yüksekse gaz kesilince kısa bir dizi, sert vites büyütmede tek patlama. Aynı liste hem sesi (`patir`, `src/audio.js`) hem egzoz ucundaki 0,07-0,11 saniyelik ateşi (`egzAt`, `src/render.js`) sürer, ikisi hep aynı anda olur. Testi `test/patla.test.mjs`.
 - En yakın üç rakibin motoru da duyulur; yönü ve yaklaşırken incelen sesi hesaba katılır. Garajda araç seçilince motoru iki kez gazlanır.
 - Üretim: `python uretim/motor/cekis.py <çekiş kayıtları klasörü> [çıktı klasörü] [takım,takım]`; gerçek kayıtlar o klasörün yanındaki `gercek-motor/` içinde durur. Listede kullanılmayan takımlar da var, yalnız `src/motor.js` içinde geçenler yayımlanır. Betik ateşleme perdesini izler, kaydı sabit devre getirir ve rastgele dilimlerle tekrarı duyulmayan döngü kurar. Yeni araç eklerken `src/motor.js` listesine satır ekleyin; test eksik olanı ve başka araçla aynı ses vereni yakalar.
 - `coz.py`, lisansı uygun gerçek bir motor kaydından sabit devirli döngü kesmek için durur.

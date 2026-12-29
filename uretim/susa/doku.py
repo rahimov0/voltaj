@@ -236,7 +236,7 @@ def levhalar():
     x,y=kutu(5,(112,70,36));yaz(x+256,y+88,'GÖVHƏR AĞA',70,b);yaz(x+256,y+172,'MƏSCİDİ',70,b)
     x,y=kutu(6,(150,24,30));yaz(x+256,y+90,'DAŞ',84,b);yaz(x+256,y+176,'DÜŞƏ BİLƏR',66,b)
     x,y=kutu(7,(112,70,36));yaz(x+256,y+88,'GƏNCƏ QAPISI',84,b);yaz(x+256,y+174,'ŞUŞA QALASI 1751',56,(255,214,110))
-    for i,(p,q) in enumerate((('SAATLI','MƏSCİDİ'),('VAQİF','TÜRBƏSİ'),('KARVANSARAY','XVIII ƏSR'),('XARIBÜLBÜL','CIDIR DÜZÜ'),('TOPXANA','MEŞƏSİ'),('BÜLBÜLÜN','EV-MUZEYİ'),('AŞAĞI GÖVHƏR AĞA','MƏSCİDİ'),('XAN SARAYI','PƏNAHƏLİ XAN')),8):x,y=kutu(i,(112,70,36));yaz(x+256,y+88,p,78,b);yaz(x+256,y+172,q,62,(255,214,110))
+    for i,(p,q) in enumerate((('SAATLI','MƏSCİDİ'),('VAQİF','TÜRBƏSİ'),('KARVANSARAY','XVIII ƏSR'),('XARIBÜLBÜL','CIDIR DÜZÜ'),('TOPXANA','MEŞƏSİ'),('BÜLBÜLÜN EV-MUZEYİ','← 450 m'),('AŞAĞI GÖVHƏR AĞA','MƏSCİDİ'),('XAN SARAYI','← 270 m')),8):x,y=kutu(i,(112,70,36));yaz(x+256,y+88,p,78,b);yaz(x+256,y+172,q,62,(255,214,110))
     return im
 if __name__=='__main__':
     import importlib.util as iu;CD=iu.module_from_spec(sp:=iu.spec_from_file_location('ciftdoku',os.path.join(os.path.dirname(os.path.realpath(__file__)),'..','ciftlik','doku.py')));sp.loader.exec_module(CD)
