@@ -279,7 +279,7 @@ Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca ka
 
 ### Direksiyon biçimleri ve hassasiyet
 
-Ayarlarda üç biçim vardır: parmakla kaydırma, yeri sabit sağ sol tuşları, telefonu eğme (`src/kol.js` `yonSec`, kayıt `voltaj.yon`). Eğriler `src/direksiyon.js` içindedir. Her hassasiyette direksiyon sonuna kadar döner: kaydırmada 96, 74, 56 piksel, eğimde yaklaşık 40, 28, 20 derece. Denemesi `test/direksiyon.test.mjs`.
+Ayarlarda üç biçim vardır: parmakla kaydırma, yeri sabit sağ sol tuşları, telefonu eğme (`src/kol.js` `yonSec`, kayıt `voltaj.yon`). Eğriler `src/direksiyon.js` içindedir. Her hassasiyette direksiyon sonuna kadar döner: kaydırmada 100, 82, 62 piksel, eğimde yaklaşık 40, 28, 20 derece. Denemesi `test/direksiyon.test.mjs`.
 
 ## Yol fiziği ve çarpışma
 
