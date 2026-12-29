@@ -144,7 +144,7 @@ export class World3D{
   // far ışığı yola yalnızca en yakın birkaç araç için düşer
   const near={};{const D=S.cars.map((c,i)=>{let d=1e9;for(const q of this.views){const p=q.cam.position;d=Math.min(d,(p.x-c.x)**2+(p.z-c.z)**2)}return[d,i]}).sort((a,b)=>a[0]-b[0]);for(let k=0;k<Math.min(D.length,this.q==='yuksek'?6:this.views.length>1?4:3);k++)if(D[k][0]<3600)near[D[k][1]]=1}
   if(dt>0)this.fl.begin(t);
-  S.cars.forEach((c,i)=>{const v=this.cars[i];if(!v)return;const dead=c.dead>0&&!c.uc,W=dead&&v.wk,vis=!!W||!dead&&!(c.ghost>0&&Math.floor(t*14)%2);v.g.visible=vis;const G=v.G;const ay=c.air?c.ry:c.y,ah=Math.max(0,c.y-ay),fx=Math.sin(c.h),fz=Math.cos(c.h);
+  S.cars.forEach((c,i)=>{const v=this.cars[i];if(!v)return;const dead=c.dead>0&&!c.uc,W=dead&&v.wk,vis=!!W||!dead&&!(c.ghost>0&&!this.gezi&&Math.floor(t*14)%2);v.g.visible=vis;const G=v.G;const ay=c.air?c.ry:c.y,ah=Math.max(0,c.y-ay),fx=Math.sin(c.h),fz=Math.cos(c.h);
    if(dt>0){v.ax+=((c.v-v.pv)/dt-v.ax)*Math.min(1,dt*7);v.pv=c.v}const yy=CARS[c.car].yay||(CARS[c.car].arazi?1.35:1),ys=v.ys||(v.ys={p:{x:0,v:0},r:{x:0,v:0}});
    // ağırlık geçişi: kalkışta arkasına oturur, frende burnunu eğer, virajda yatar. yay: yumuşak eski araç çok ve sallanarak, süper araba az ve sert
    if(dt>0){const d=Math.min(dt,.05);yaylan(ys.p,dead?0:Math.max(-.04,Math.min(.052,-v.ax*.00125))*yy,d,2.1/Math.sqrt(yy),.42);yaylan(ys.r,dead?0:Math.max(-.12,Math.min(.12,c.roll*(yy-.35))),d,2.3/Math.sqrt(yy),.4)}const sq=ys.p.x;

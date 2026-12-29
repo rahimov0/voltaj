@@ -140,7 +140,9 @@ Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: r
 
 Bilgisayarda klavye: Shift nitro, Boşluk korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
 
-Yan sokaklar: Şuşa'da 19 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucundan ana yola çıkılır. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
+Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
+
+Yan sokaklar: Şuşa'da 19 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucunda ekran bir an kararır ve araç aynı sokakta geri döner. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
 
 ## Yaşayan sokak
 

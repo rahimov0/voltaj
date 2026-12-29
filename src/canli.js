@@ -49,9 +49,11 @@ export class Canli{
  // kaydı kişiye çevirir: huyu, rengi, boyu numarasından gelir, her gelişte aynı kişi olur
  kisi(i){const r=this.K[i],o=project(r[0],r[2],-1,{}),h=hs(i,1),uz=r[4]+r[5],kad=hs(i,2)<.48,ya=hs(i,3);
   // yürüyenler uzun kaldırımda; kalanlar yola bakar, telefonla çeker, el sallar, sohbet eder
-  const yur=uz>9&&h<.62,hal=yur?'yuru':h<.70?'cek':h<.80?'salla':h<.90?'alkis':'dur';
+  const yur=uz>9&&h<.62,hal=yur?'yuru':this.gezi?h<.68?'cek':'dur':h<.70?'cek':h<.80?'salla':h<.90?'alkis':'dur';
   const p={i,r,s:o.s,s0:o.s,d:o.d,d0:o.d,q:o.d<0?-1:1,x:r[0],y:r[1],z:r[2],h:r[3],hd:r[3],hal,yon:hs(i,4)<.5?1:-1,hiz:(ya<.2?.95:1.25)+hs(i,5)*.4,v:0,f:hs(i,6)*6.28,a:0,ka:0,kr:0,kl:0,er:.25,el:.25,bek:hs(i,7)*4,kac:0,say:hs(i,8)*9,
    C:[...UST[hs(i,9)*UST.length|0],(kad?.955:1.015)+hs(i,10)*.07],D:[...ALT[hs(i,11)*ALT.length|0]],ten:.90+hs(i,12)*.09,sac:ya<.18?.62:SAC[hs(i,13)*4|0],et:(kad&&hs(i,14)<.5?1:0)+(kad?2:0)};
+  // gezintide yarış seyircisi yoktur: duranlar yanındakiyle konuşur, yola değil birbirine bakar
+  if(this.gezi&&!yur){let m=16,j=-1;for(let k=0;k<this.K.length;k++)if(k!==i){const u=this.X[k*2]-r[0],v=this.X[k*2+1]-r[2],e=u*u+v*v;if(e<m){m=e;j=k}}p.soh=j<0?r[3]+(hs(i,23)-.5)*2.4:Math.atan2(this.X[j*2]-r[0],this.X[j*2+1]-r[2])}
   if(yur){const g=hs(i,15);p.s=p.s0-r[4]+uz*g}return p}
  yer(p){const r=p.r;if(r.length>8){const u=(p.s-p.s0+r[4])/r[7],n=r.length-8,i=cl(Math.floor(u),0,n-1),j=Math.min(n-1,i+1),k=cl(u-i,0,1);p.dy=(r[8+i]*(1-k)+r[8+j]*k)}else p.dy=r[1]-at(p.s0,p.d0).y;const o=at(p.s,p.d,this.o=this.o||{});p.x=o.x;p.z=o.z;const hy=o.y+(Math.abs(p.d)>W[idx(p.s)]+.35?p.dy:Math.min(p.dy,.03));p.y=p.y1===undefined?hy:p.y1+(hy-p.y1)*.35;p.y1=p.y;return o}
  // cp: bakılan yerler [[x,z,bakış x,bakış z]..] (yer kalmazsa önce görüş alanındakiler seçilir), arabalar: {x,z,h,v,s,d}, say: aynı anda en çok kişi
@@ -60,21 +62,23 @@ export class Canli{
   if((this.sr-=dt)<=0){this.sr=.2;const Y=[];for(let i=0;i<n;i++){let d=1e9;for(const c of cp){const u=X[i*2]-c[0],v=X[i*2+1]-c[1];let e=u*u+v*v;if(e<uz*uz&&c.length>2){const o=u*c[2]+v*c[3],b=Math.abs(u*c[3]-v*c[2]);if(o<b*.95)e=e*.2+uz*uz*.8}if(e<d)d=e}if(d<uz*uz)Y.push([d,i])}if(Y.length>say){Y.sort((a,b)=>a[0]-b[0]);Y.length=say}const S=new Set(Y.map(y=>y[1]));for(const k of this.g.keys())if(!S.has(k))this.g.delete(k);for(const k of S)if(!this.g.has(k))this.g.set(k,this.kisi(k));this.L=[...this.g.values()];if(this.olay.length>8)this.olay.length=0;this.yogun=Math.min(1,Y.filter(y=>y[0]<900).length/9)}
   for(const p of this.L){let teh=null,ge=9,yk=1e9;
    for(const c of ar){const dx=c.x-p.x,dz=c.z-p.z,m=dx*dx+dz*dz;if(m<yk)yk=m;if(m>3600||Math.abs(c.v)<4)continue;const vx=Math.sin(c.h)*c.v,vz=Math.cos(c.h)*c.v,v2=c.v*c.v,t=-(dx*vx+dz*vz)/v2;if(t<-.15||t>1.5)continue;const mx=dx+vx*t,mz=dz+vz*t,u=Math.hypot(mx,mz);if(u<2.6+Math.abs(c.v)*.02&&t<ge){ge=t;teh=c}}
-   if(teh&&!(p.kac>0)){if(ge<.75)this.olay.push({t:'kac',x:p.x,y:p.y,z:p.z});p.kac=1.1+hs(p.i,16)*.8;p.kx=1}else if(p.kor>0&&!(p.kac>0)){p.kac=.6;p.kor=0;p.kx=.5}
+   if(teh&&!(p.kac>0)){if(ge<.75)this.olay.push({t:'kac',x:p.x,y:p.y,z:p.z});p.kac=1.1+hs(p.i,16)*.8;p.kx=1}else if(p.kor>0&&!(p.kac>0)){p.kor=0;if(this.gezi)p.sel=2.4+hs(p.i,24);else{p.kac=.6;p.kx=.5}}
    const w=W[idx(p.s)],bos=Math.min(2.2,p.r[6]||0);let hv=0,hd=p.hd,kr=0,kl=0,er=.25,el=.25;
    if(p.kac>0){p.kac-=dt;// yoldan uzağa kaçar, kolları kalkar
     const hedef=p.q*(Math.abs(p.d0)+bos*p.kx),f=hedef-p.d,o=this.yer(p),ad=cl(f,-1,1)*Math.min(Math.abs(f)/dt,4.6);p.d+=ad*dt;hv=Math.abs(ad);if(hv>.6)hd=Math.atan2(-o.tz*ad,o.tx*ad);else if(teh)hd=Math.atan2(teh.x-p.x,teh.z-p.z);kr=kl=hv>.6?.9:1.5;er=el=1.5;if(p.kac<=0)p.bek=1.2+hs(p.i,17)*2}
-   else if(p.hal==='yuru'){const o=this.yer(p);if(p.bek>0){p.bek-=dt;hd=p.hdb===undefined?p.hd:p.hdb;if(yk<900&&Math.sqrt(yk)<22){const c=ar.reduce((a,c)=>{const m=(c.x-p.x)**2+(c.z-p.z)**2;return m<a[0]?[m,c]:a},[1e9,null])[1];hd=Math.atan2(c.x-p.x,c.z-p.z)}}
+   else if(p.hal==='yuru'){const o=this.yer(p);if(p.sel>0)p.bek=Math.max(p.bek,.2);if(p.bek>0){p.bek-=dt;hd=p.hdb===undefined?p.hd:p.hdb;if(!this.gezi&&yk<900&&Math.sqrt(yk)<22){const c=ar.reduce((a,c)=>{const m=(c.x-p.x)**2+(c.z-p.z)**2;return m<a[0]?[m,c]:a},[1e9,null])[1];hd=Math.atan2(c.x-p.x,c.z-p.z)}}
     else{const a=p.s0-p.r[4]+.5,b=p.s0+p.r[5]-.5;p.s+=p.yon*p.hiz*dt;if(p.s>b&&p.yon>0||p.s<a&&p.yon<0){p.yon*=-1;p.bek=.6+hs(p.i+this.t,18)*3}hv=p.hiz;const g=cl(p.d0-p.d,-.6*dt,.6*dt);p.d+=g;hd=o.h+(p.yon<0?PI:0);p.hdb=hd;
      // karşıdan gelene yol verir
      for(const e of this.L)if(e!==p&&Math.abs(e.s-p.s)<1.6&&Math.abs(e.d-p.d)<.55)p.d+=(p.d>=e.d?1:-1)*p.q*p.q*.5*dt*(Math.abs(p.d)>w+.7||p.q*(p.d>=e.d?1:-1)>0?1:0);
      if((p.say-=dt)<0){p.say=7+hs(p.i+this.t,19)*16;if(hs(p.i,this.t)<.35)p.bek=1.5+hs(p.i,20+this.t)*3}}
     if(p.bek>0&&hs(p.i,21)<.4){kr=.75;er=1.75}}// beklerken telefona bakar
-   else{this.yer(p);p.d+=cl(p.d0-p.d,-.9*dt,.9*dt);hv=Math.abs(p.d0-p.d)>.05?.9:0;hd=p.r[3];if(yk<1600){let c=null,m=1e9;for(const a of ar){const e=(a.x-p.x)**2+(a.z-p.z)**2;if(e<m){m=e;c=a}}hd=Math.atan2(c.x-p.x,c.z-p.z)}
+   else{this.yer(p);p.d+=cl(p.d0-p.d,-.9*dt,.9*dt);hv=Math.abs(p.d0-p.d)>.05?.9:0;hd=p.soh===undefined?p.r[3]:p.soh;if(yk<(this.gezi?60:1600)){let c=null,m=1e9;for(const a of ar){const e=(a.x-p.x)**2+(a.z-p.z)**2;if(e<m){m=e;c=a}}hd=Math.atan2(c.x-p.x,c.z-p.z)}
     const yak=yk<2500,T=this.t+hs(p.i,22)*9;if(p.hal==='cek'){kr=kl=1.15;er=el=.75}else if(p.hal==='salla'){if(yak||hs(p.i,Math.floor(T/5))<.3){kr=2.7+.12*Math.sin(T*7);er=.25+.38*Math.sin(T*8.5)}}else if(p.hal==='alkis'){if(yak){kr=kl=.95;er=el=1.05+.22*Math.sin(T*15)}}else{kr=.1+.35*Math.max(0,Math.sin(T*.9));er=.5+.6*Math.max(0,Math.sin(T*.9+.4))}}
+   // korna selamına el sallayarak karşılık verir
+   if(p.sel>0&&!(p.kac>0)){p.sel-=dt;let c=null,m=1e9;for(const a of ar){const e=(a.x-p.x)**2+(a.z-p.z)**2;if(e<m){m=e;c=a}}if(c)hd=Math.atan2(c.x-p.x,c.z-p.z);const T=this.t+hs(p.i,22)*9;kr=2.7+.12*Math.sin(T*7);er=.25+.38*Math.sin(T*8.5);if(hv>0)hv=0}
    const e=1-Math.exp(-dt*9);p.hd=hd;p.h+=ang(hd-p.h)*(1-Math.exp(-dt*(p.kac>0?16:7)));p.v+=(hv-p.v)*e;p.a+=((p.v>.1?Math.min(.95,.30+p.v*.17):0)-p.a)*e;p.f+=dt*(p.v>.1?2.2+p.v*3.1:0);p.kr+=(kr-p.kr)*e;p.kl+=(kl-p.kl)*e;p.er+=(er-p.er)*e;p.el+=(el-p.el)*e}}
- // korna çalınca yakındakiler dönüp kaldırımın içine çekilir
- korna(x,z){for(const p of this.L)if((p.x-x)**2+(p.z-z)**2<18*18)p.kor=1}
+ // korna çalınca yarışta yakındakiler kaldırımın içine çekilir, gezintide dönüp el sallar
+ korna(x,z){const u=this.gezi?26:18;for(const p of this.L)if((p.x-x)**2+(p.z-z)**2<u*u)p.kor=1}
  // görünenleri KUME'lik takımlara doldurur: her takım için cb(kişi sayısı, A,B,C,D,E)
  doldur(gor,cb){const D_=this.D_=this.D_||[0,1,2,3,4].map(()=>new Float32Array(KUME*4)),[A,B,C,D,E]=D_;let k=0;for(const p of this.L){if(!gor(p))continue;const o=k*4;A[o]=p.x;A[o+1]=p.y;A[o+2]=p.z;A[o+3]=p.h;B[o]=p.f;B[o+1]=p.a;B[o+2]=p.kr;B[o+3]=p.kl;C.set(p.C,o);D[o]=p.D[0];D[o+1]=p.D[1];D[o+2]=p.D[2];D[o+3]=p.er;E[o]=p.ten;E[o+1]=p.sac;E[o+2]=p.el;E[o+3]=p.et;if(++k===KUME){cb(k,A,B,C,D,E);k=0}}if(k)cb(k,A,B,C,D,E)}
 }

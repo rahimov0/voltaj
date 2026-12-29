@@ -147,7 +147,7 @@ export class Sim{
  // c.s ve c.d ana yoldaki en yakın yeri göstermeye devam eder (trafik ve harita bunu kullanır)
  yanYol(c,P,fx,fz){const was=c.yb;c.yb=0;if(!yanAg(T.id))return;const E=span(c.s,c.d,this._y0=this._y0||{}),mc=Math.min(c.d-E.lo,E.hi-c.d)-1.15,ust=!was||Math.abs(P.y-c.y)<2.5;if(mc>=0&&ust)return;
   const Y=yanBul(c.x,c.z,c.y,this._yn=this._yn||{});if(!Y||ust&&Y.c<=mc)return;c.yb=1;c.yt=Y.t;c.ye=Y.e;c.k=0;
-  // çıkmaz sokağın ucu: görünmez duvar yerine ana yola çıkılır
+  // çıkmaz sokağın ucu: görünmez duvar yerine ekran bir an kararır, araç aynı sokakta geri döner
   if(Y.uc&&Y.c<1.1&&(fx*Y.tx+fz*Y.tz)*Y.uc*c.v>1.2)this.gec(c,0);
   if(Y.c<0){const l=Math.hypot(c.x-Y.nx,c.z-Y.nz)||1,nx=(c.x-Y.nx)/l,nz=(c.z-Y.nz)/l,a=nz*fx-nx*fz<0?-1:1,d=c.d;c.tx=nz*a;c.tz=-nx*a;this.wall(c,a,-Y.c,d,ang(Math.atan2(c.tx,c.tz)-c.h),fx,fz);c.d=d}
   const q=ust?cl(-mc/2,0,1):1;c.ry=P.y+(Y.y-P.y)*q;c.tx=Y.tx;c.tz=Y.tz;c.sl=Y.sl;if(ust&&q<1&&!was)c.sl=0}
@@ -162,9 +162,9 @@ export class Sim{
  // ——— trafik sürücüsü: sağ şeridini tutar, viraja göre yavaşlar, öndekine çarpmadan durur, yolu tıkayana korna çalar
  // oyuncudan uzaklaşan araç, görünmeyecek kadar ileriye ya da geriye yeniden konur; böylece birkaç araç bütün yolu dolu gösterir
  akisaKoy(c,ilk){const H=this.cars.filter(o=>o.human);if(!H.length)return;const tek=T.id==='istanbul';
-  for(let k=0;k<12;k++){const h=H[zar()*H.length|0],f=h.tz0||1,on=zar()<.72,y=tek?1:zar()<.55?-f:f,u=ilk?rnd(35,240):rnd(170,250);let s=h.s+u*(on||y!==f?f:-f);if(T.bitis){if(h.s>T.bitis+(L-T.bitis)/2&&s>L)s-=L;if(s<14||s>T.bitis+190)continue}else s=wrap(s);
+  for(let k=0;k<12;k++){const h=H[zar()*H.length|0],f=h.tz0||1,on=zar()<.72,y=tek?1:zar()<.55?-f:f,u=ilk?rnd(35,240):rnd(170,268);let s=h.s+u*(on||y!==f?f:-f);if(T.bitis){if(h.s>T.bitis+(L-T.bitis)/2&&s>L)s-=L;if(s<14||s>T.bitis+190)continue}else s=wrap(s);
    if(this.cars.some(o=>o!==c&&(!ilk||!o.npc||o.n<c.n)&&Math.abs(dw(o.s,s))<(o.human?ilk?30:150:26)))continue;const g=T.alt;if(g&&s>g.a-10&&s<g.b+10)continue;
-   this.koy(c,s,y,0);c.yN=y;c.ghost=.1;c.hN=(T.id==='istanbul'?rnd(19,27):rnd(11,16.5));c.vN=c.v=c.hN*.8;c.tgT=0;c.tg=c.d;c.bekN=0;return}
+   if(!ilk){const p=at(s,0);if(this.cars.some(o=>{if(!o.human)return false;const a=p.x-o.x,b=p.z-o.z,m=Math.hypot(a,b);return m<(a*Math.sin(o.h)+b*Math.cos(o.h)>m*.3?215:110)}))continue}this.koy(c,s,y,0);c.yN=y;c.ghost=.1;c.hN=(T.id==='istanbul'?rnd(19,27):rnd(11,16.5));c.vN=c.v=c.hN*.8;c.tgT=0;c.tg=c.d;c.bekN=0;return}
   c.yN=c.yN||1;c.hN=c.hN||13;c.bekN=0}
  surucu(c,dt){const I=c.in,y=c.yN||1,sp=c.spec;I.n=0;I.g=I.b=0;if((c.yok=(c.yok||0)-dt)<0){c.yok=.5;let m=1e9;for(const o of this.cars)if(o.human)m=Math.min(m,Math.abs(dw(o.s,c.s)));if(m>275||T.bitis&&(y>0?c.s>T.bitis+200:c.s<20)){this.akisaKoy(c);return}}
   if((c.tz0||1)!==y&&c.v<3&&!(c.tersN>0))c.tersN=2.5;if(c.tersN>0&&(c.tersN-=dt)<=0&&(c.tz0||1)!==y){this.koy(c,c.s,y,0);c.vN=0}
@@ -173,7 +173,7 @@ export class Sim{
    for(const o of this.solids){if(o.off||o.k==='koni')continue;const g=dw(o.s,c.s)*y;if(g>-3&&g<42&&Math.abs(q-o.d)<(o.w||1)+1.7)k+=30*(1.1-g/45)}for(const o of this.hz){const g=dw(o.s,c.s)*y;if(o.k!=='dere'&&g>0&&g<34&&Math.abs(q-o.d)<o.r+.9)k+=6}
    for(const r of T.ramps){const g=dw(r.s+r.l*(y<0?1:0),c.s)*y;if(g>-r.l-4&&g<48&&Math.abs(q-r.d)<r.w+1.8)k+=26}
    for(const o of this.cars){if(o===c||o.dead||o.uc)continue;const g=dw(o.s,c.s)*y;if(g>-3&&g<34&&Math.abs(o.d-q)<2.3){const ovy=o.v*(o.tz0||1)*y;k+=ovy<-2?40:c.bekN>2.4?16:ovy<2&&c.bekN>.8?9:1}}if(k<en){en=k;c.tg=q}}}
-  for(const o of this.cars){if(o===c||o.dead||o.uc)continue;const g=dw(o.s,c.s)*y-4.6;if(g<-2||g>46)continue;const kay=c.bekN>2?1:Math.min(1,Math.max(0,g)/14),q=c.d+(c.tg-c.d)*kay;if(Math.abs(o.d-q)<2.15){if(g<on){on=g;ov=Math.max(0,o.v*(o.tz0||1)*y);om=o}}}
+  for(const o of this.cars){if(o===c||o.dead||o.uc)continue;const g=dw(o.s,c.s)*y-4.6;if(g<-2||g>46)continue;const kay=(c.solN=c.bekN>2?this.t+5:c.solN||0)>this.t?1:Math.min(1,Math.max(0,g)/14),q=c.d+(c.tg-c.d)*kay;if(Math.abs(o.d-q)<2.3){if(g<on){on=g;ov=Math.max(0,o.v*(o.tz0||1)*y);om=o}}}
   let vt=c.hN||13;for(let q=0;q<46;q+=6){const k=Math.abs(K[idx(c.s+q*y)]);if(k>.004)vt=Math.min(vt,Math.sqrt(5.2*(T.kar?.4:1)/k+9*q))}if(T.kar)vt*=.75;if(on<1e8)vt=Math.min(vt,on<2?0:ov+Math.sqrt(2*5*Math.max(0,on-2.2)));
   c.vN=Math.min(c.vN===undefined?0:c.vN,Math.abs(c.v)+2.5);c.vN+=cl(vt-c.vN,-11*dt,3.6*dt);if(c.vN<.05)c.vN=0;
   // karşı karşıya kalınca: biri geri çekilip yanından geçer, çok sıkışan ve oyuncudan uzak olan başka yere konur
@@ -184,9 +184,9 @@ export class Sim{
   if(c.vN>.3){I.g=1;if(c.v>c.vN)c.v=c.vN}else if(Math.abs(c.v)<6)c.v*=Math.max(0,1-8*dt);else I.b=1;c.dur=vt<c.vN-1||c.vN<.5?1:0}
  // yolun iki ucu: gezintide yol bitmez. Uca yaklaşan araç, ekran bir an kararırken öbür uca geçer ve aynı hızla sürer (Kenan 2026-12-29: "yolun sonu olmadan yol bitti")
  uclar(c){const a=c.s>T.bitis+(L-T.bitis)/2?-1:1,u=a>0?c.s-(T.bitis+185):L-62-c.s;if(u>0&&(c.tz0||1)===a&&Math.abs(c.v)>.5)this.gec(c,a)}
- // y: 1 yolun sonundan başına, -1 başından sonuna, 0 çıkmaz sokaktan ana yola. Ekran kararınca yer değişir
+ // y: 1 yolun sonundan başına, -1 başından sonuna, 0 çıkmaz sokağın ucunda geri dönüş. Ekran kararınca yer değişir
  gec(c,y){if(c.gcT)return;c.gcT=this.t+.34;c.gcY=y;this.emit('yolsonu',{c:c.n,y})}
- gecis(c){if(!c.gcT||this.t<c.gcT)return;c.gcT=0;const y=c.gcY,v=y?Math.min(Math.abs(c.v),c.spec.top*.6):9;let s=c.s,h=y;if(y)s=y>0?L-58:T.bitis+180;else{const p=at(s,0);h=Math.cos(p.h-c.h)>=0?1:-1}this.koy(c,s,h,0);c.v=v;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1})}
+ gecis(c){if(!c.gcT||this.t<c.gcT)return;c.gcT=0;const y=c.gcY;if(!y&&c.yb&&this.yanKoy(c,1)){c.v=6;return}const v=y?Math.min(Math.abs(c.v),c.spec.top*.6):9;let s=c.s,h=y;if(y)s=y>0?L-58:T.bitis+180;else{const p=at(s,0);h=Math.cos(p.h-c.h)>=0?1:-1}this.koy(c,s,h,0);c.v=v;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1})}
  shove(c,nx,nz,p){const fx=Math.sin(c.h),fz=Math.cos(c.h);c.v+=(nx*fx+nz*fz)*p;c.vl+=(-nx*fz+nz*fx)*p}
  // ——— bot: algıla (react aralığıyla), hedef çizgi seç, sür, silah kullan
  bot(c,dt){const I=c.in,D=this.diff,sp=c.spec,A=T.alt;c.tgT-=dt;c.jink-=dt;
