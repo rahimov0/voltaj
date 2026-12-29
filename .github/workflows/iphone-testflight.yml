@@ -9,6 +9,12 @@
 name: iPhone TestFlight
 on:
   workflow_dispatch:
+    inputs:
+      makine:
+        description: macos-26 için sıra uzunsa macos-15 (içinde Xcode 26.3 var)
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 permissions:
   contents: read
 concurrency:
@@ -16,12 +22,17 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gonder:
-    runs-on: macos-26
+    runs-on: ${{ inputs.makine }}
     timeout-minutes: 60
     env:
       PAKET: tr.rahimov.voltaj
     steps:
       - uses: actions/checkout@v4
+      - name: macos-15'te Xcode 26'yı seç
+        if: inputs.makine == 'macos-15'
+        run: |
+          for x in 26.3 26.2; do [ -d /Applications/Xcode_$x.app ] && { sudo xcode-select -s /Applications/Xcode_$x.app; break; }; done
+          xcodebuild -version | grep -q 'Xcode 26'
       - name: Gizli değerler var mı
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
