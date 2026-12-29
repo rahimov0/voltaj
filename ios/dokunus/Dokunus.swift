@@ -36,11 +36,8 @@ final class Dokunus: XCTestCase {
         app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch.tap(); sleep(1)
         let ad = app.textFields.firstMatch
         XCTAssertTrue(ad.waitForExistence(timeout: 10))
-        ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); resim("2-klavye")
+        ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); let yazilan = ad.value as? String ?? ""; print("[DOKUNUS] \(yazilan == "Kenan" ? "tamam" : "YAZILMADI") ad: \(yazilan)"); XCTAssertEqual(yazilan, "Kenan"); resim("2-klavye")
         bas("OYNA", "kur"); sleep(5); resim("3-ana")
-        // yazılan ad gerçekten geçti mi
-        let adVar = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Kenan'")).firstMatch.exists
-        print("[DOKUNUS] \(adVar ? "tamam" : "YAZILMADI") ad: Kenan"); XCTAssertTrue(adVar, "ad kutusuna yazı yazılmadı")
         bas("Garaj", "Garaj"); sleep(2); resim("4-garaj"); bas("Geri", "uy-geri")
         bas("Arkadaşlar", "Arkadaşlar"); bas("Geri", "uy-geri")
         bas("Ayarlar", "ayarb"); bas("TAMAM", "durdur")
