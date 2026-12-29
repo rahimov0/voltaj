@@ -1,12 +1,10 @@
-# iPhone uygulamasını sanal iPhone'da derler, açar ve parmakla basar gibi dener. Apple anahtarı gerekmez.
+# iPhone uygulamasını sanal iPhone'da derler, açar ve parmakla basar gibi dener. Apple anahtarı gerekmez. Yalnız elle başlatılır: GitHub'da boş Mac bulunmadığında düşüp boşuna e-posta atmasın.
 name: iPhone denemesi
 on:
   workflow_dispatch:
     inputs:
       eski:
         description: Karşılaştırılacak eski sürüm (commit), boş bırakılabilir
-  push:
-    paths: ['ios/**', '.github/workflows/iphone-deneme.yml']
 permissions:
   contents: read
 concurrency:
