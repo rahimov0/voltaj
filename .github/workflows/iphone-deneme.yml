@@ -33,13 +33,18 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
             > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; tail -30 "$RUNNER_TEMP/derleme.log"; exit 1; }
           du -sh "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/App.app
-      - name: Aç ve yarış başlat
+      - name: Benzetimciyi aç
+        timeout-minutes: 8
         run: |
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];p=[x for x in l if 'Pro' in x['name'] and 'Max' not in x['name']] or l;print(p[-1]['udid'])")
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
-          xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
-          mkdir -p resim
-          (xcrun simctl launch --console-pty "$ID" tr.rahimov.voltaj > uygulama.log 2>&1 &)
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+      - name: Aç ve yarış başlat
+        timeout-minutes: 9
+        run: |
+          date; xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          date; mkdir -p resim
+          (xcrun simctl launch --console "$ID" tr.rahimov.voltaj > uygulama.log 2>&1 < /dev/null &)
           for i in $(seq 1 48); do sleep 5; if [ $((i % 6)) = 0 ]; then xcrun simctl io "$ID" screenshot "resim/$i.png" >/dev/null 2>&1 || true; fi; grep -q "DENE\] BİTTİ" uygulama.log && break; done
           xcrun simctl io "$ID" screenshot resim/son.png || true
           grep "DENE\]" uygulama.log || { echo "::error::Uygulama hiç yazmadı"; tail -40 uygulama.log; exit 1; }
