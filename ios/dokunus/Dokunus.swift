@@ -13,7 +13,7 @@ final class Dokunus: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TIK'")).firstMatch.label
     }
     func bas(_ ad: String, _ kimlik: String) {
-        let d = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", ad, ad)).firstMatch
+        let d = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", ad, ad)).firstMatch
         guard d.waitForExistence(timeout: 20) else { print("[DOKUNUS] YOK \(ad)"); resim("yok-\(kimlik)"); XCTFail("\(ad) düğmesi yok"); return }
         d.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(2)
