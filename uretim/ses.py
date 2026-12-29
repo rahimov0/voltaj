@@ -81,7 +81,10 @@ S['gicir']=(dongu(duz(gicir(),.4),2.45,.55),'l')
 S['yol']=(dongu(duz(ton(H['yol3'][int(.9*K):int(4.7*K)],f60=-8,f150=-3,f400=0,f1000=0,f3000=-3,f8000=-10),.4),3.,.5),'l')
 S['toprak']=(dongu(suz(H['toprak2'],50,3500),2.4,.4),'l')
 S['vites.1']=(kat((kes(sr('engines_gear_shift1'),.19,.08),1)),'s');S['vites.2']=(kat((kes(sr('engines_gear_shift4a'),.17,.07),1)),'s')
-S['pat']=(yumusat(kat((perde(kes(H['pat2'],.3,.15),.7),1),(kes(vur('Punch_medium_001'),.2,.1),.6)),1.2),'s')
+# egzoz patlaması: patlama kayıtlarının ilk anı, altında vuruş. Dört ayrı çeşit: tek kayıt art arda çalınca, içindeki metal çınlama yüzünden robotik "tık tık" duyuluyordu
+def pat(a,k,sure,v,vk,g):
+    x=perde(kes(H[a],sure*k,sure*k*.8),k);x=x*np.exp(-np.arange(len(x))/K/(sure*.38));return yumusat(kat((suz(x,90,3200),1),(kes(vur(v,vk),.13,.08),g)),1.2)
+for i,z in enumerate((('patlaA',1.5,.2,'Punch_medium_001',.9,.6),('patlaB',1.7,.17,'Punch_medium_003',1,.5),('patla2',1.35,.22,'Punch_heavy_002',1.1,.55),('patlaA',1.95,.15,'Punch_medium_000',1.1,.7)),1):S[f'pat.{i}']=(pat(*z),'s')
 S['bosal']=(suz(perde(kes(H['bosal'],.35,.2),.4),150,1600),'s')
 S['gec']=(yumusat(kes(H['gec'],.75,.3)),'s')
 S['korna']=(suz(perde(kes(H['korna'],.75),.72),150,2200),'s');S['kac']=(yumusat(kes(H['kac'],.8,.2)),'s')

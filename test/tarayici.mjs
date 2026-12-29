@@ -52,6 +52,8 @@ await dene('telefonda tek başına yarış başlar ve ilerler, eksik dosya ve ha
   await p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined,0,{timeout:90000});
   await p.tap('#go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.t>4,0,{timeout:90000});
   assert.ok(await p.evaluate(()=>K.oda.sim.cars[0].v>5),'araba ilerlemedi');
+  // çözünürlük değişince çizilmiş kare silinmez: tuvalin boyu ancak bir sonraki çizimde değişir (yoksa ekrana siyah kare çıkıyordu)
+  {const g=()=>p.evaluate(()=>document.getElementById('c').width),e=await p.evaluate(()=>{const c=document.getElementById('c'),w=c.width;K.W.qs*=.8;dispatchEvent(new Event('resize'));return[w,c.width]});assert.equal(e[0],e[1],'tuval çizim dışında boy değiştirdi');await p.waitForFunction(w=>document.getElementById('c').width<w,e[0]);assert.ok(await g()<e[0])}
   // grafik seçimi: seçilen seviye motora ulaşır ve saklanır
   const G=[];for(let i=0;i<4;i++){await bas(p,'m-gfx');G.push(await p.evaluate(()=>[document.getElementById('m-gfx').textContent.replace('Grafik: ',''),K.W.kd]))}
   assert.deepEqual(Object.fromEntries(G),{'yüksek':2,orta:1,'düşük':0,otomatik:2});
