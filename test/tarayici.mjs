@@ -108,6 +108,14 @@ await dene('garajda araç elle çevrilir: parmak ve fareyle döner, bırakınca 
     assert.deepEqual(hata,[]);await c.close();
   }
 });
+await dene('davet linki ve TV adresi: sitede sayfanın kendisi, uygulama kabuğunda verilen site adresi',async()=>{
+  const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad="localStorage['voltaj.ad']='Ali';navigator.share=async o=>{window.PAY=o.url};";
+  for(const [once,link,tv] of [[ad,U+'kol.html',U.replace(/^http:\/\/|\/$/g,'')],[ad+"window.VOLTAJ_SITE='https://ornek.test/oyun/'",'https://ornek.test/oyun/kol.html','ornek.test/oyun']]){
+    const {c,p,hata}=await sayfa('kol.html?'+M,TEL,once,ag);await p.tap('#kur');await p.waitForFunction(()=>window.K&&K.oda&&K.oda.net.fp,0,{timeout:40000});
+    await p.waitForFunction(()=>{document.getElementById('dv-g').click();return /#\w{6}\.0\../.test(window.PAY||'')},0,{timeout:20000});
+    assert.equal((await p.evaluate(()=>PAY)).split('?')[0],link);assert.equal(await p.textContent('#tv-adr'),tv);assert.deepEqual(hata,[]);await c.close();
+  }
+});
 await dene('modlar arasında link açmadan geçilir: telefon, TV, arkadaş; yenilenen ve kapanıp açılan ekran aynı odada sürer',async()=>{
   const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad=i=>`localStorage['voltaj.ad']='${i}'`,W={timeout:40000};
   const mod=(q,m)=>q.p.waitForFunction(m=>document.body.classList.contains('lobi')&&document.getElementById('s-davet').dataset.suren===m,m,W);
