@@ -61,6 +61,8 @@
   var emk=q('details.emk');if(emk){emk.append(' · Yazı tipi: Kanit, Cadson Demak, SIL OFL 1.1');$('kart').append(emk)}
   // müzik düğmesi (film.js)
   if(window.MUZ){var mz=dugme('','<small>Müzik</small><b></b>',function(){MUZ.degis();mzy()}),mzy=function(){q('b',mz).textContent=['kapalı','kısık','orta','yüksek'][MUZ.duzey]};mzy();$('m-ses').after(mz)}
+  // plaka yazılırken panel başa döner ve araba arkasını gösterir
+  if(K.gar.pl)K.gar.pl.addEventListener('focus',function(){$('garaj').scrollTop=0;var g=q('.gs');if(g)g.scrollTop=0;var s=K.gar.sr;if(s){s.don=0;s.va=0;s.a=Math.PI+.35}});
   K.gar.yerel=true; // araç dosyaları uygulamanın içinde: garajda en ayrıntılı hâli beklenir
   // büyük kartlara büyük resim
   [].forEach.call($('pistler').children,function(b){var u=b.style.backgroundImage;b.style.backgroundImage=u.replace('/k/','/')+','+u;b.append(yap('i'))});

@@ -38,7 +38,11 @@ final class Dokunus: XCTestCase {
         XCTAssertTrue(ad.waitForExistence(timeout: 10))
         ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); let yazilan = ad.value as? String ?? ""; print("[DOKUNUS] \(yazilan == "Kenan" ? "tamam" : "YAZILMADI") ad: \(yazilan)"); XCTAssertEqual(yazilan, "Kenan"); resim("2-klavye")
         bas("OYNA", "kur"); sleep(5); resim("3-ana")
-        bas("Garaj", "Garaj"); sleep(2); resim("4-garaj"); bas("Geri", "uy-geri")
+        bas("Garaj", "Garaj"); sleep(2); resim("4-garaj")
+        bas("Boya ve jant", "Boya ve jant")
+        let plaka = app.textFields["Plakan"].firstMatch
+        if plaka.waitForExistence(timeout: 5) { plaka.tap(); sleep(1); plaka.typeText("KENAN 34"); sleep(1); let p = plaka.value as? String ?? ""; print("[DOKUNUS] \(p == "KENAN 34" ? "tamam" : "YAZILMADI") plaka: \(p) \(plaka.frame)"); resim("5-plaka"); plaka.typeText("\n"); sleep(1) } else { print("[DOKUNUS] YOK plaka") }
+        bas("Geri", "uy-geri")
         bas("Arkadaşlar", "Arkadaşlar"); bas("Geri", "uy-geri")
         bas("Ayarlar", "ayarb"); bas("TAMAM", "durdur")
         bas("DEĞİŞTİR", "uy-hk"); bas("Sahil Yolu", "Sahil Yolu")

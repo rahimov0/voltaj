@@ -142,3 +142,5 @@ html.film #uy-giris,html.film #uy-ortu{visibility:hidden}
 .vurus #uy-giris::before{content:"";position:absolute;z-index:1;left:0;top:0;right:0;bottom:0;background:#fff3b8;pointer-events:none;animation:parla .3s .69s ease-out both;opacity:0;animation-fill-mode:forwards}
 .vurus #uy-bas span{animation:parla .5s 1.3s ease-out reverse both}
 #uy-sahne .gv{background-image:none!important}
+/* plaka kutusu en üstte durur: klavye açılınca kutu da araç da görünür kalır */
+.uyg [data-g=boya] .gs{display:flex;flex-direction:column}.uyg .gs .gpk{order:-1;margin-top:4px}.uyg .gpl{width:min(230px,100%);font-family:Kanit,"Arial Narrow",Arial,sans-serif}
