@@ -126,6 +126,8 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yolun dışındaki yan sokaklara girilmez. TV odasında henüz yoktur.
 
+Bilgisayarda ana ekrandaki "Serbest gezinti" düğmesi `kol.html?gezinti=<harita>` adresini açar ve sürüş hemen başlar. Klavye: oklar veya WASD, Shift nitro, Boşluk korna, T ters yöne dön, V kamera, R arkaya bak, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır. Aynı sayfada yarış da klavyeyle sürülür. Ekrana parmak değince dokunmatik tuşlar geri gelir.
+
 Yan sokaklar: Şuşa'da 19 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
 
 ## Yaşayan sokak

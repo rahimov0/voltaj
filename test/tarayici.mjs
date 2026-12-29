@@ -144,6 +144,22 @@ await dene('bilgisayarda her araçla, ses açıkken yarış çizilir',async()=>{
   assert.deepEqual(hata,[]);await c.close();
 });
 
+// Kenan 2026-12-29: "serbest mod sadece telefon icinmi ?webde degilmi"
+await dene('bilgisayarda ana ekrandan serbest gezinti açılır, klavyeyle sürülür, durdurulur, ana ekrana dönülür',async()=>{
+  const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&pist=4&'+ARACI,{viewport:{width:1280,height:720}},()=>{localStorage['voltaj.kb']='{"car":12,"col":3}'});
+  await p.waitForFunction(()=>window.V&&!document.getElementById('yuk'),0,{timeout:90000});await p.click('#gezb');
+  await p.waitForURL(/kol\.html/);await p.waitForFunction(()=>window.K&&K.oda&&K.oda.mode==='yaris'&&K.W&&K.oda.sim.gez&&K.oda.sim.t>2.3,0,{timeout:90000});
+  assert.deepEqual(await p.evaluate(()=>[K.oda.cfg.pist,K.oda.sim.cars.find(c=>c.human).car]),[4,12]);assert.ok(!p.url().includes('gezinti'));
+  assert.equal(await p.locator('#gaz').isVisible(),false);assert.equal(await p.locator('#tusy').isVisible(),true);
+  const ben=f=>p.evaluate(f=>{const c=K.oda.sim.cars.find(c=>c.human);return{v:c.v,h:c.h,st:c.in.st,g:c.in.g}},f),bekle=(f,a)=>p.waitForFunction(f,a,{timeout:30000});
+  await new Promise(r=>setTimeout(r,500));assert.ok((await ben()).v<1,'gaza basılmadan yürüdü');
+  await p.keyboard.down('ArrowUp');await bekle(()=>K.oda.sim.cars.find(c=>c.human).v>8);await p.keyboard.down('d');await bekle(()=>K.oda.sim.cars.find(c=>c.human).in.st>.5);await p.keyboard.up('d');await p.keyboard.up('ArrowUp');
+  await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return!i.g&&!i.st});
+  const h=(await ben()).h;await p.keyboard.press('t');await bekle(h=>Math.cos(K.oda.sim.cars.find(c=>c.human).h-h)<-.5,h);
+  await p.keyboard.press('Escape');await bekle(()=>K.oda.dur);await p.keyboard.press('Escape');await bekle(()=>!K.oda.dur);await p.keyboard.press('Escape');await bekle(()=>K.oda.dur);
+  await p.click('#anae');await p.waitForURL(/index\.html/);assert.deepEqual(hata,[]);await c.close();
+});
+
 await dene('TV sayfası açılır, kare kod çizilir, hata yok',async()=>{
   const {c,p,hata}=await sayfa('index.html?tv&gfx=hafif&'+ARACI,{viewport:{width:1280,height:720}});
   await p.waitForFunction(()=>window.V&&document.getElementById('kod').textContent.trim().length===6,0,{timeout:30000});

@@ -1,6 +1,8 @@
 import {yanAg} from './yan.js';import './poly.js';
 import {CARS,SINIF,filo,COLS,POW,Remote} from './sim.js';import {World3D,Chase,shake,VIEWS} from './render.js';import {Phone,MQ} from './net.js';import {kimlikAl} from './kimlik.js';import {Audio3} from './audio.js';import {iconURL} from './icons.js';import {h,set,MiniMap,turYaz} from './hud.js';import {TRACKS,uzunluk,cizgi,setTrack,T as TRK,N as TN,DS as TDS,pistTasi} from './track.js';import {loadWorld,ilerleme,adres,yalnizPist,boyu,binH} from './assets.js';import {Hafif,loadHafif,yakinArac,pistDosya} from './hafif.js';import {Oda} from './oda.js';import {evOda} from './evoda.js';import qrcode from 'qrcode-generator';import {Garage,kucuk,clean as look} from './garage.js';
 const qs=new URLSearchParams(location.search),$=i=>document.getElementById(i),B=document.body;const mem={get(k){try{return localStorage.getItem('voltaj.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('voltaj.'+k,v)}catch(e){}}};pistTasi(mem);
+// serbest gezinti isteği adresten okunur ve silinir: sayfa yenilenince yeniden başlamaz
+const gezAd=qs.has('gezinti')?new URLSearchParams(qs):null;if(gezAd){for(const k of['gezinti','sinif','serbest'])qs.delete(k);try{history.replaceState(null,'',location.pathname+(String(qs)?'?'+qs:'')+location.hash)}catch(e){}}
 const HX=location.hash.slice(1).toUpperCase().split('.');let room=HX[0].replace(/[^A-Z0-9]/g,''),tv=Math.max(-1,Math.min(3,+HX[1]||0)),tasindi=0,aday=null,ev=null,tvler=[0],net=null,st={st:0,g:0,b:0,n:0},lastS='',lastT=0,cfgc=null,R=null,W=null,ch=null,me=null,raf=0,evs=[],aud=new Audio3(),view=false,racing=false,tel=false,oda=null,map=null,meta=null,lost=false;
 // kimlik (gizli anahtar) telefonda kalıcı: sayfa yenilense de aynı oyuncu olarak dönülür. TV'nin kimliği QR'dan gelir, elle kod yazılırsa ilk bağlantıda öğrenilip oturum boyunca hatırlanır
 let ben=null;const kimlik=()=>ben=ben||kimlikAl({oku:()=>mem.get('kimlik'),yaz:v=>mem.set('kimlik',v)});for(const k of['id','key'])try{localStorage.removeItem('voltaj.'+k)}catch(e){}
@@ -9,11 +11,11 @@ const xp=()=>+(mem.get('xp')||0);
 let sv={};try{sv=JSON.parse(mem.get('gorunum')||'{"col":1}')}catch(e){}
 const P={name:mem.get('ad')||'',...look(sv),oto:mem.get('oto')!=='0',tilt:false,inv:mem.get('ters')==='1',ph:mem.get('telekran')==='1'};if(CARS[P.car].xp>xp())P.car=0;
 // oyuna kendiliğinden dönüldüyse ses ilk dokunuşta açılır
-for(const n of['pointerdown','touchend'])addEventListener(n,()=>{if(aud.x)aud.uyan();else if(net)aud.start()},{passive:true});setInterval(()=>{if(racing&&view)aud.uyan()},2000);
+for(const n of['pointerdown','touchend','keydown'])addEventListener(n,()=>{if(aud.x)aud.uyan();else if(net)aud.start()},{passive:true});setInterval(()=>{if(racing&&view)aud.uyan()},2000);
 // her düğme dokununca ses verir; yarıştaki sürüş tuşları vermez
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,select,[role=button]');if(b&&!b.disabled)aud.tik(b.classList.contains('ana')?'sec':'tus')},true);
 window.K={get aud(){return aud},get gar(){return gar},get net(){return net},st,get R(){return R},P,get W(){return W},get oda(){return oda}};
-const scr=n=>{const k=['yanc','dogrudan','kopuk','manuel','kaptan','durdu','tel','davetli','kuran','ayarac','gezi','kodlu','ayac','yukler'].filter(c=>B.classList.contains(c));if(n.split(' ')[0]!==B.className.split(' ')[0])window.scrollTo(0,0);B.className=n+' '+k.join(' ')};const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const scr=n=>{const k=['yanc','dogrudan','kopuk','manuel','kaptan','durdu','tel','davetli','kuran','ayarac','gezi','kodlu','ayac','yukler','klavye','pc'].filter(c=>B.classList.contains(c));if(n.split(' ')[0]!==B.className.split(' ')[0])window.scrollTo(0,0);B.className=n+' '+k.join(' ')};const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 $('ad').value=P.name;B.classList.toggle('davetli',!!room);addEventListener('hashchange',()=>location.reload());
 // her haritada son sürülen araç hatırlanır
 let hat={};try{hat=JSON.parse(mem.get('filo')||'{}')||{}}catch(e){}let hatK='';
@@ -66,7 +68,7 @@ const davet=(k,f)=>{const u=location.href.split(/[?#]/)[0]+(MQ?'?mq='+encodeURIC
 const modu=()=>oda?'kendi':tel?'ark':'tv';let modS='kendi',modO='';function modSec(m){modS=m;modUi()}
 function modUi(){const m=modu();if(m!==modO){modO=m;modS=m}for(const b of document.querySelectorAll('[data-m]')){b.classList.toggle('on',b.dataset.m===modS);b.classList.toggle('su',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===modS)}const s=modS===m;$('s-davet').dataset.g=s?'suren':modS;$('s-davet').dataset.suren=m;
  set($('md-b'),!s?'':m==='kendi'?'Yarış bu telefonda':m==='tv'?'TV\'ye bağlısın':'Kuran: '+(cfgc&&cfgc.pl[0]?cfgc.pl[0][0]:'arkadaşın'));set($('dv-b'),m==='tv'?'Arkadaşını bu TV\'ye çağır':'Arkadaşlarını çağır');set($('b-kl'),modS==='tv'?'TV\'de görünen kod':'Arkadaşının kodu')}
-for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>modSec(b.dataset.m);set($('tv-adr'),(location.host+location.pathname).replace(/kol\.html$/,'').replace(/\/$/,''));for(const i of['tva','b-tv'])$(i).href='index.html?tv'+(MQ?'&mq='+encodeURIComponent(MQ):'');
+for(const b of document.querySelectorAll('[data-m]'))b.onclick=()=>modSec(b.dataset.m);set($('tv-adr'),(location.host+location.pathname).replace(/kol\.html$/,'').replace(/\/$/,''));for(const i of['tva','b-tv','anae'])$(i).href='index.html?tv'+(MQ?'&mq='+encodeURIComponent(MQ):'');
 // giriş ekranındaki "son oyuna dön" düğmesi
 const sonUi=()=>{const s=sonOyun(),v=!!s&&!B.classList.contains('davetli');$('sonb').style.display=v?'':'none';if(v)set($('sonb'),s.ad+' oyununa dön ('+s.room+')')};
 const dur=(on,ad)=>{B.classList.toggle('durdu',!!on);if(on){if(meta&&meta.gez)gezCiz();set($('dur-ad'),ad?ad+' oyunu durdurdu':'Oyun durdu');aud.engines([]);B.classList.remove('ayarac')}};
@@ -132,12 +134,24 @@ let gezS=0;function gezHarita(i){const k=$('gz-h'),g=k.getContext('2d'),P=cizgi(
  k.onclick=e=>{const r=k.getBoundingClientRect(),x=(e.clientX-r.left)*k.width/r.width,y=(e.clientY-r.top)*k.height/r.height;let b=1e9,j=0;Q.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;j=i}});if(b<70&&net){snap=1;net.send({t:'git',s:j/(P.length-1)*(T.bitis||TRL())})}}}
 let gezCiz=()=>{};const TRL=()=>TN*TDS;
 // ——— kumanda
+let gz=0;
+// bilgisayarda klavye: ilk sürüş tuşunda dokunmatik tuşlar gizlenir, ekrana parmak değince geri gelir. Faresi olan bilgisayar baştan klavyeyle açılır
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/Android|iPhone|iPad|iPod|Mobi/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));B.classList.toggle('pc',PC);
+let kb={},klv=false;const klavye=v=>{if(klv===v)return;klv=v;B.classList.toggle('klavye',v);if(!v)kbSal()},kbSal=()=>{const v=kb;kb={};if(Object.keys(v).length){st.st=st.b=st.n=gz=0;if(bk)geriBak(0)}};
+// Shift ya da Caps Lock basılıyken harfin büyüğü gelir, küçüğe çevrilir
+const tusAd=e=>e.key&&e.key.length===1?e.key.toLowerCase():e.key,SUR=/^(Arrow(Up|Down|Left|Right)|[wasdnxcevrht]| |Shift)$/;
+const kbSur=()=>{st.st=(kb.ArrowRight||kb.d?1:0)-(kb.ArrowLeft||kb.a?1:0);gz=kb.ArrowUp||kb.w?1:0;st.b=kb.ArrowDown||kb.s?1:0;st.n=kb.Shift||kb.n?1:0};
+addEventListener('keydown',e=>{if(!racing||!net||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;const k=tusAd(e),d=B.classList.contains('durdu');
+ if(k==='Escape'||k==='p'){if(!e.repeat)net.send({t:'durdur',on:d?0:1});e.preventDefault();return}if(d||!view||!SUR.test(k))return;e.preventDefault();klavye(true);if(kb[k])return;kb[k]=1;kbSur();const g=meta&&meta.gez;
+ if(k===' ')A(g?'b':'f')(1);else if(k==='x'||k==='h'&&g)A('b')(1);else if(k==='t'&&g)A('f')(1);else if((k==='c'||k==='e')&&!g)A('c')(1);else if(k==='v')kamera();else if(k==='r')geriBak(1)});
+addEventListener('keyup',e=>{const k=tusAd(e);if(!kb[k])return;delete kb[k];kbSur();if(k==='r')geriBak(0)});addEventListener('blur',kbSal);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&racing)klavye(false)},true);
 const Z=$('dir');let tid=null,ax=0;const kn=$('topuz'),hz=$('halka');
 Z.addEventListener('pointerdown',e=>{if(P.tilt)return;tid=e.pointerId;try{Z.setPointerCapture(tid)}catch(_){}const r=Z.getBoundingClientRect();ax=Math.max(r.left+100,Math.min(r.right-78,e.clientX));hz.style.left=ax-r.left+'px';hz.style.top=e.clientY-r.top+'px';hz.classList.add('on');mv(e)});
 const mv=e=>{if(e.pointerId!==tid)return;const v=Math.max(-1,Math.min(1,(e.clientX-ax)/76));kn.style.transform=`translate(-50%,-50%) translateX(${v*62}px)`;st.st=Math.max(-1,Math.min(1,Math.sign(v)*Math.pow(Math.max(0,Math.abs(v)-.05)/.95,1.45)*[.75,.95,1.2][hassas()]))};
 Z.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==tid)return;tid=null;st.st=0;kn.style.transform='translate(-50%,-50%)';hz.classList.remove('on')};for(const n of['pointerup','pointercancel','lostpointercapture'])Z.addEventListener(n,up);
 const hold=(el,f)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('bas');f(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,()=>{if(!el.classList.contains('bas'))return;el.classList.remove('bas');f(0)})};
-const A=k=>v=>{if(v&&net){net.send({t:'a',k});vib(12)}};hold($('ates'),A('f'));hold($('arka'),A('b'));hold($('slotlar'),A('c'));let gz=0;hold($('gaz'),v=>gz=v);hold($('fren'),v=>st.b=v);hold($('nitro'),v=>st.n=v);hold($('kam'),v=>{if(!v)return;vm=(vm+1)%5;snap=1;mem.set('kamera',vm);if(view)say2(VIEWS[vm]);else net.send({t:'a',k:'v'})});hold($('geri'),v=>{bk=!!v;snap=1;if(!view)net.send({t:'a',k:v?'r':'R0'})});const say2=t=>say(t);let sq=0;
+const A=k=>v=>{if(v&&net){net.send({t:'a',k});vib(12)}};hold($('ates'),A('f'));hold($('arka'),A('b'));hold($('slotlar'),A('c'));hold($('gaz'),v=>gz=v);hold($('fren'),v=>st.b=v);hold($('nitro'),v=>st.n=v);const kamera=()=>{vm=(vm+1)%5;snap=1;mem.set('kamera',vm);if(view)say2(VIEWS[vm]);else net.send({t:'a',k:'v'})},geriBak=v=>{bk=!!v;snap=1;if(!view)net.send({t:'a',k:v?'r':'R0'})};hold($('kam'),v=>v&&kamera());hold($('geri'),geriBak);const say2=t=>say(t);let sq=0;
 let sifir=+(mem.get('sifir')||0),hamE=0,sonE=0;
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function motion(e){if(!P.tilt)return;const g=e.accelerationIncludingGravity;if(!g||g.x===null)return;const o=(screen.orientation&&screen.orientation.angle!==undefined?screen.orientation.angle:window.orientation)||0;let v;sonE=performance.now();const s=IOS?-1:1;if(o===90)v=g.y*s;else if(o===270||o===-90)v=-g.y*s;else v=-g.x*s;hamE=v;const a=Math.max(-1,Math.min(1,(P.inv?-1:1)*(v-sifir)/[8,6.5,5][hassas()]));const d=Math.sign(a)*Math.max(0,Math.abs(a)-.05)/.95;st.st+=(d-st.st)*.45}
@@ -158,15 +172,17 @@ $('m-egim').onclick=async()=>{if(P.tilt)return egim(false);try{if(typeof DeviceM
 $('m-duz').onclick=()=>{sifir=Math.abs(sifir)>.01&&Math.abs(hamE-sifir)<.6?0:Math.max(-5,Math.min(5,hamE));mem.set('sifir',sifir);set($('m-not'),sifir?'Bu tutuş düz kabul edildi.':'Düz tutuş ayarı sıfırlandı.')};
 $('m-gfx').onclick=()=>{const a=gfx();mem.set('telgfx',GFX[(GFX.indexOf(a)+1)%4]);qA=qB=qR=qK=0;if(W){W.qs=1;W.kademe&&W.kademe(basamak());layout()}ui()};
 for(const b of document.querySelectorAll('[data-durdur]'))b.onclick=()=>{if(!racing){B.classList.remove('ayarac');return}net&&net.send({t:'durdur',on:+b.dataset.durdur})};for(const b of document.querySelectorAll('[data-ayril]'))onay(b,()=>ayril());for(const b of document.querySelectorAll('[data-bitir]'))onay(b,()=>{dur(0);net&&net.send({t:'lob'})});
-const sesU=()=>{const a=mem.get('telses')!=='0';aud.mute(!a);yz($('m-ses'),'Telefon sesi: '+(a?'açık':'kapalı'))};$('m-ses').onclick=()=>{mem.set('telses',mem.get('telses')==='0'?'1':'0');aud.start();sesU()};sesU();
+const sesU=()=>{const a=mem.get('telses')!=='0';aud.mute(!a);yz($('m-ses'),(PC?'Ses: ':'Telefon sesi: ')+(a?'açık':'kapalı'))};$('m-ses').onclick=()=>{mem.set('telses',mem.get('telses')==='0'?'1':'0');aud.start();sesU()};sesU();
 $('ayarb').onclick=()=>B.classList.toggle('ayarac');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.k.split(',');net.send({t:'set',k,d:+d})});for(const b of document.querySelectorAll('[data-tur]'))b.onclick=()=>net.send({t:'set',k:'gez',v:+b.dataset.tur});$('go').onclick=yarisa;$('k-tek').onclick=yarisa;$('k-lobi').onclick=()=>net.send({t:'lob'});
-setInterval(()=>{if(!racing||!net)return;st.g=P.oto&&!(meta&&meta.gez)?(st.b&&Math.abs(st.st)<.25?0:1):gz;const v=[Math.round(st.st*100)/100,st.g?1:0,st.b?1:0,st.n?1:0],k=v.join(),n=performance.now();const min=net.direct?0:70,idle=net.direct?120:400;if((k!==lastS&&n-lastT>=min)||n-lastT>idle){lastS=k;lastT=n;v.push(++sq);net.send({t:'in',v},true)}},25);
+setInterval(()=>{if(!racing||!net)return;st.g=P.oto&&!klv&&!(meta&&meta.gez)?(st.b&&Math.abs(st.st)<.25?0:1):gz;const v=[Math.round(st.st*100)/100,st.g?1:0,st.b?1:0,st.n?1:0],k=v.join(),n=performance.now();const min=net.direct?0:70,idle=net.direct?120:400;if((k!==lastS&&n-lastT>=min)||n-lastT>idle){lastS=k;lastT=n;v.push(++sq);net.send({t:'in',v},true)}},25);
 let uyku=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)uyku=Date.now();else if(Date.now()-uyku>8e3){const a=oda?oda.net:net;a&&a.uyan&&a.uyan()}if(document.hidden&&oda&&racing)net.send({t:'durdur',on:1});if(!document.hidden){try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}if(net&&net.joined&&!net.direct){net.tries=0;net.rtc()}}});
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(racing&&!(e.target.closest&&e.target.closest('#durp')))e.preventDefault()},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault());
 ui();ekranUi();
 // açılış: linkle ya da kare kodla gelindiyse o oyuna, sayfa yenilendiyse sürmekte olan oyuna dönülür. Adı bilinmeyen oyuncuya önce adı sorulur
-sonUi();if(room.length===6&&P.name)baglan(room,{ev:evK,tv});else if(!room&&suren.oku()==='kur')kendi();
+sonUi();if(room.length===6&&P.name)baglan(room,{ev:evK,tv});else if(gezAd!==null&&!room){// bilgisayardaki ana ekranın "Serbest gezinti" düğmesi: araya ekran girmeden seçili haritada sürüş başlar
+ const q=x=>{const v=parseInt(gezAd.get(x));return v>=0?v:-1},pi=q('gezinti'),si=q('sinif');kendi();let n=0;const iv=setInterval(()=>{if(++n>80||!oda)return clearInterval(iv);if(!net.joined||!cfgc)return;clearInterval(iv);if(TRACKS[pi])net.send({t:'set',k:'pist',v:pi});if(SINIF[si])net.send({t:'set',k:'sinif',v:si});if(q('serbest')>=0&&q('serbest')!==(cfgc.cfg.serbest?1:0))net.send({t:'set',k:'arac',d:1});net.send({t:'set',k:'gez',v:1});setTimeout(yarisa,250)},50)}
+else if(!room&&suren.oku()==='kur')kendi();if(PC)klavye(true);
 // oyuncu adını yazarken araçlar ve son oynanan harita inmeye başlar (veri tasarrufu açıksa beklenir)
 if(!net&&!aday&&!room&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(net||aday)return;let c={};try{c=JSON.parse(mem.get('telayar')||'{}')}catch(e){}loadHafif().then(()=>{if(!net&&!aday)return binH(pistDosya(TRACKS[c.pist]?c.pist:0))}).catch(()=>{})},600);
 // betik inerken basılan düğme unutulmaz (kol.html içindeki küçük betik not eder)
