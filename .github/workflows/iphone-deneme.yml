@@ -50,6 +50,9 @@ jobs:
           grep "DENE\]" uygulama.log || { echo "::error::Uygulama hiç yazmadı"; tail -40 uygulama.log; exit 1; }
           grep -q "tamam yarış" uygulama.log || { echo "::error::Yarış başlamadı"; tail -60 uygulama.log; exit 1; }
           if grep "DENE\] HATA" uygulama.log; then echo "::error::Oyun hata yazdı"; exit 1; fi
+      - name: Resmi kayda yaz
+        if: always()
+        run: sips -Z 900 -s format jpeg -s formatOptions 60 resim/son.png --out son.jpg >/dev/null && echo "RESIM $(base64 -i son.jpg | tr -d '\n')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
