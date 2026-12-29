@@ -404,7 +404,7 @@ def oklar():
         if abs(k)<.0165 or(kentmi(s) and abs(k)<.03) or(topmu(s) and abs(k)<.024):continue
         q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0)
         if sokakta(x,z,.9):continue
-        y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
+        y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=-1 if k>0 else 1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 oklar()
 # korkuluk: asfaltta çelik bariyer, vadide ahşap. Bariyersiz uçurumda yok
 def korkuluk():

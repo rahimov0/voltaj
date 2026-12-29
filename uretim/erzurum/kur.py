@@ -244,7 +244,7 @@ for s,q,i in((60,-1,5),(H0['buz'][0][0]-60,1,2),(kot(2900),1,3),(kot(2600),-1,4)
 for s in np.arange(-100,SON-10,9.):# viraj okları
     k=kv(s+6)
     if abs(k)<.0165:continue
-    q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0);y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=1 if k>0 else -1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
+    q=-1 if k>0 else 1;x,z,a=yanda(s,q,2.0);y=float(zem(x,z));T=Yer(x,y,z,a+q*.35);yn=-1 if k>0 else 1;p=[T(.75*yn,1.0,0),T(-.75*yn,1.0,0),T(-.75*yn,2.4,0),T(.75*yn,2.4,0)];dort('ok',s+ON,*p,[(0,0),(1,0),(1,1),(0,1)],(1.15,1.12,1.05),T.yon(0,0,-1),cift=1);cubuk('duz',s+ON,T(0,-.7,.08),T(0,2.4,.08),.06,CELIK,kucuk=1)
 # ——— korkuluk: yolun dışı uçurumsa çelik bariyer; yığın orada alçaktır
 KORK={};ucur=lambda s,q:float(yer(*yanda(s,q,20)[:2]))-float(np.interp(s,SS,Y))
 for q in(-1,1):

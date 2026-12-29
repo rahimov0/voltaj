@@ -328,7 +328,7 @@ for q in(-1,1):
 for s in np.arange(0,L,9.):
     k=kv(s+6)
     if abs(k)<.0145 or A0-10<s<A1+10:continue
-    q=-1 if k>0 else 1;x,y,z,tx,tz=[float(v) for v in at(s,q*(float(W(s))+1.9))];T=Yer(x,y,z,math.atan2(tx,tz)+q*.35);u=[(0,0),(1,0),(1,1),(0,1)];yn=1 if k>0 else -1
+    q=-1 if k>0 else 1;x,y,z,tx,tz=[float(v) for v in at(s,q*(float(W(s))+1.9))];T=Yer(x,y,z,math.atan2(tx,tz)+q*.35);u=[(0,0),(1,0),(1,1),(0,1)];yn=-1 if k>0 else 1
     p=[T(-.75*yn*-1,1.75,0),T(.75*yn*-1,1.75,0),T(.75*yn*-1,3.05,0),T(-.75*yn*-1,3.05,0)];dort('ok',s,*p,u,(1.15,1.1,1.0),T.yon(0,0,-1),cift=1);cubuk('kalas',s,T(0,-.4,.1),T(0,3.1,.1),.08,(.8,.62,.45),kucuk=1)
 # elektrik direkleri
 dr=[]
@@ -447,6 +447,10 @@ for q in(-1,1):
     of=[.2,1.6,3.4,5.6,8.,10.6];of=of if q>0 else[-o for o in of[::-1]]
     def yf(x,y,z,d,S,q=q):e=np.abs(d)-W(S)[:,None];k=sm(0,9,e);h=y*(1-k)+yer(x,z)*k-.05-np.where(e>10,.3,0);return h
     serit('cim',0,L,2.,lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z:((x/7-np.round(x.mean()/7)),(z/7-np.round(z.mean()/7))),7,RT['cim'])
+# bozuk yolda yüzey aşağı iner: çim kenarının altı boş kalıp gökyüzü görünmesin diye yarım metrelik etek
+    for z in H0['engebe']:
+        o=[.14,.2] if q>0 else[-.2,-.14]
+        serit('cim',z['a']-1,z['b']+1,2.,lambda s,o=o,q=q:[q*float(W(s))+v for v in o],lambda x,y,z,d,S:y-np.where(np.abs(d)-W(S)[:,None]<.17,.55,.04),lambda x,z:((x/7-np.round(x.mean()/7)),(z/7-np.round(z.mean()/7))),7,RT['cim'])
 # çamur ve su birikintileri
 for h in H0['hazards']:
     if h['k']=='dere':continue

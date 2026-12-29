@@ -73,7 +73,7 @@ export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir 
    // patlama kendi kolundan çalar: motor kısılırken o kısılmaz. Ateş çizilmeyen garajda patlama sesi de yoktur
    e.po.gain.setTargetAtTime(1/(.3+.7*e.ld),t,.03);if(m.pat&&!dead&&(!u||u.o||u.w>.45)){const L=c.pt&&c.pt!==e.pt?c.pt:null;e.pt=c.pt;if(L)this.patir(e,L,1.15*m.pat)}
    // gaz kesilince gazsız kayda geçer ve kısılır (gazsız kaydı olmayan motor boğuklaşır); son hızda rüzgâra yer açar
-   e.f.frequency.setTargetAtTime((u&&!u.o?600+3400*u.w*u.w:6000)*(e.K?.5+.5*e.ld:.2+.8*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):(e.K?.27:u?.4:.24)+(e.K?.55:u?.42:.58)*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
+   e.f.frequency.setTargetAtTime((u&&!u.o?600+3400*u.w*u.w:6000)*(e.K?.5+.5*e.ld:.2+.8*e.ld*e.ld),t,.035);e.g.gain.setTargetAtTime(dead?0:(m.ev?cl(dev*3,.05,1)*(.35+.35*e.ld):(e.K?.4:u?.4:.34)+(e.K?.42:u?.42:.48)*e.ld+.18*dev)*(1-.28*cl((v-48)/24,0,1))*k*m.kz,t,.04);if(e.pn)e.pn.pan.setTargetAtTime(cl(u.p,-.9,.9),t,.06);
    if(e.tu){e.tu.g.gain.setTargetAtTime(m.tur*.12*e.sp*e.sp,t,.05);e.tu.s.playbackRate.setTargetAtTime(.6+.7*e.sp*(.6+.4*dev),t,.05)}
    if(u)return e;const boz=this.kar||c.air||dead?0:Math.max(this.tz?this.tz(c.s):0,.7*cl(c.boz||0,0,1)),yan=Math.abs(c.vl||0),sl=dead||c.air?0:c.drift>.3?cl(.35+yan/22,0,1):c.in&&c.in.b&&v>18?Math.min(.2,.5*e.bs)*cl((v-18)/14,0,1):yan>3.4?cl(yan/14,.2,.6):0;const sg=sl*(this.kar?.12:.62*(1-.85*boz))*k,ac=cl(yan/16,0,1);
    // lastik iki kattan oluşur: altta asfalta sürtünme, üstünde kayma açısıyla açılan gıcırtı. İkisi de ayrı ayrı dalgalanır
