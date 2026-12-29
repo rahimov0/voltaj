@@ -138,6 +138,16 @@ Bilinen sınırlar: yol gerçeğinden geniştir. Peribacalarının çoğunun har
 
 Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/1_veri.py` (`segment|building|water|land_use|land|infrastructure`) ve `uretim/baku/2_yukseklik.py`, sonra `uretim/kapadokya/hat.py` (`src/kapadokya.js`), `node uretim/kapadokya/veri.mjs > /tmp/kapadokya.json`, `kur.py` (`public/v/h/p8.bin`) ve en son `node uretim/gorus.mjs 8`.
 
+## Trafikte yarış
+
+Lobide üçüncü seçenek (`data-tur="2"`, `cfg.trf`). Yarış aynıdır, yolda ayrıca en çok on trafik aracı vardır: otomobiller, otobüs ve kamyon (`c.ag`, modeller `src/agir.js`). İstanbul'da hepsi aynı yöne gider, öteki haritalarda bir bölümü karşıdan gelir.
+
+- Trafik sıraya, tura ve sonuca karışmaz: `S.cars` içinde yarışçılardan sonra gelir, yarışçı sayısı `S.ny`.
+- Füze, atış, mayın, dalga ve şimşek trafiği de vurur. Parçalanan araç ödül verir ama rakip sayılmaz, sonra ileride yeniden yola çıkar. Karşıdan gelenin yanından sıyırmak iki kat puan ve daha çok nitro verir.
+- Sürücü (`surucu`): şerit tutar (`serit`), yavaş kalanı boş şeritten sinyal vererek geçer (`bosMu`), arkadan hızlı gelene yol verir, üstüne gelenden kaçar ve korna çalar, yakındaki patlamada fren yapar, vurulunca kenara çekip dörtlüleri yakar. Aynı sürücü serbest gezintide de çalışır.
+- Uzun araçta çarpışma ve silah gövdenin en yakın noktasına bakar (`uz`, `en`, `uzak`).
+- Denemeler: `test/trafik.test.mjs`.
+
 ## Serbest gezinti
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yol hiçbir yerde kapanmaz: açık uçlu haritada uca varan araç, ekran bir an kararırken öbür uca geçer (`uclar`, `gec`); çıkmaz sokağın ucundan ana yola çıkılır; ters yönden gelinen rampanın yanından kayılarak geçilir. Tezahürat sesi yoktur. TV odasında henüz yoktur.

@@ -6,7 +6,7 @@ const ad=s=>String(s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,12)||'
 const ZOR=['kolay','orta','zor'],YAKIN=/^(hit|boom|near|jumpok|dtier|block|fall|land)$/;
 export class Oda{
  // h.msg: kuran telefona giden mesajlar · h.durum: aracıya bağlantı sayısı (arkadaş çağrılabilir mi)
- constructor(room,h,cfg,ag=true,kim){this.room=room;this.h=h;this.cfg={pist:0,bots:7,diff:'orta',laps:3,sinif:3,serbest:0,gez:0,...cfg};if(!SINIF[this.cfg.sinif])this.cfg.sinif=3;if(!TRACKS[this.cfg.pist])this.cfg.pist=0;this.pl=[];this.sim=null;this.mode='lobi';this.no=0;this.dur=false;this.durAd='';this.q=[];this.sT=this.hT=this.hN=this.son=0;
+ constructor(room,h,cfg,ag=true,kim){this.room=room;this.h=h;this.cfg={pist:0,bots:7,diff:'orta',laps:3,sinif:3,serbest:0,gez:0,trf:0,...cfg};if(!SINIF[this.cfg.sinif])this.cfg.sinif=3;if(!TRACKS[this.cfg.pist])this.cfg.pist=0;this.pl=[];this.sim=null;this.mode='lobi';this.no=0;this.dur=false;this.durAd='';this.q=[];this.sT=this.hT=this.hN=this.son=0;
   const ben=this.ben={id:'ben',on:true,yerel:true,car:0,col:1,in:{st:0,g:0,b:0,n:0}};this.tel={joined:false,direct:true,ping:0,rtc(){},stop(){},send:o=>this.al(ben,o)};
   this.net=ag?new Host(room,{status:n=>h.durum&&h.durum(n),leave:c=>{const p=this.bul(c);if(p){p.on=false;if(p.sc)p.sc.away=true;this.it()}},back:c=>{const p=this.bul(c);if(p){p.on=true;if(p.sc)p.sc.away=false;this.surdur(p);this.it()}},
    msg:(c,o)=>{let p=this.bul(c);if(o.t==='hi'){if(o.ekran||o.cagir)return;// TV'ler bu odaya bağlanmaz
@@ -31,7 +31,7 @@ export class Oda{
   if(!kur)return;
   if(t==='set'&&this.mode!=='yaris')this.ayar(o.k,o.d>0?1:-1,o.v);else if(t==='go'&&this.mode!=='yaris')this.hazirla();else if(t==='yeni'&&this.mode==='yaris'&&!this.sim.gez){this.durdur(false,'',1);this.basla()}else if(t==='lob'&&this.mode!=='lobi')this.lobi()}
  // v: doğrudan seçilen değer (pist ve sınıf kartları), yoksa d kadar ilerler
- ayar(k,d,v){const c=this.cfg;if(Number.isInteger(v)&&(k==='pist'&&TRACKS[v]||k==='sinif'&&SINIF[v])){c[k]=v;d=0}if(k==='gez')c.gez=v?1:0;if(k==='arac')c.serbest=c.serbest?0:1;if(k==='bot')c.bots=sinir(Math.min(c.bots,this.botSinir())+d,0,this.botSinir());if(k==='zor')c.diff=ZOR[(ZOR.indexOf(c.diff)+d+3)%3];if(k==='sinif')c.sinif=(c.sinif+d+SINIF.length)%SINIF.length;if(k==='tur')c.laps=sinir(c.laps+d,1,9);if(k==='pist')c.pist=(c.pist+d+TRACKS.length)%TRACKS.length;for(const p of this.pl)aracSec(p,c,p.xp||0);this.it()}
+ ayar(k,d,v){const c=this.cfg;if(Number.isInteger(v)&&(k==='pist'&&TRACKS[v]||k==='sinif'&&SINIF[v])){c[k]=v;d=0}if(k==='gez'){c.gez=v===1?1:0;c.trf=v===2?1:0}if(k==='arac')c.serbest=c.serbest?0:1;if(k==='bot')c.bots=sinir(Math.min(c.bots,this.botSinir())+d,0,this.botSinir());if(k==='zor')c.diff=ZOR[(ZOR.indexOf(c.diff)+d+3)%3];if(k==='sinif')c.sinif=(c.sinif+d+SINIF.length)%SINIF.length;if(k==='tur')c.laps=sinir(c.laps+d,1,9);if(k==='pist')c.pist=(c.pist+d+TRACKS.length)%TRACKS.length;for(const p of this.pl)aracSec(p,c,p.xp||0);this.it()}
  it(){const cfg={...this.cfg,bots:Math.min(this.cfg.bots,this.botSinir())},pl=this.pl.map(q=>[q.name,q.car,q.col,q.on?1:0]);for(const p of this.canli())this.ver(p,{t:'lob',tel:1,me:{n:this.pl.indexOf(p)+1,name:p.name,tv:-1,ph:1,hz:p.hz,...look(p)},cap:p===this.ben,mode:this.mode,cfg,tvs:[],pl})}
  // herkes pisti indirmeden yarış başlamaz; en çok 20 saniye beklenir. Kuran telefon hazır olmadan hiç başlamaz
  hazirla(){if(this.bT)return;const t0=Date.now(),bak=()=>{const e=this.canli().filter(p=>p.hz!==this.cfg.pist);if(!e.length||!e.includes(this.ben)&&Date.now()-t0>2e4){clearInterval(this.bT);this.bT=0;this.bilgi('');this.basla();return true}this.bilgi(e.includes(this.ben)?'Pist yükleniyor…':e.map(p=>p.name).join(', ')+' pisti yüklüyor…')};if(!bak())this.bT=setInterval(bak,250)}
@@ -39,9 +39,9 @@ export class Oda{
  vazgec(){if(!this.bT)return;clearInterval(this.bT);this.bT=0;this.bilgi('')}
  bilgi(m){if(m!==this.bM){this.bM=m;for(const p of this.canli())this.ver(p,{t:'bilgi',m})}}
  basla(){const a=this.canli();this.mode='yaris';this.dur=false;this.bek=0;this.no++;this.son=0;this.q=[];
-  this.sim=new Sim(a.map(p=>({id:p.id,name:p.name,...look(p)})),{track:this.cfg.pist,gez:!!this.cfg.gez,trafik:Math.min(8,this.botSinir()),bots:this.cfg.gez?0:Math.min(this.cfg.bots,this.botSinir()),diff:this.cfg.diff,laps:this.cfg.laps,sinif:this.cfg.sinif,serbest:!!this.cfg.serbest});
+  this.sim=new Sim(a.map(p=>({id:p.id,name:p.name,...look(p)})),{track:this.cfg.pist,gez:!!this.cfg.gez,trafik:this.cfg.gez?Math.min(8,this.botSinir()):this.cfg.trf?Math.min(a.length>2?8:10,this.botSinir()+2):0,agir:true,bots:this.cfg.gez?0:Math.min(this.cfg.bots,this.botSinir()),diff:this.cfg.diff,laps:this.cfg.laps,sinif:this.cfg.sinif,serbest:!!this.cfg.serbest});
   a.forEach((p,i)=>{p.sc=this.sim.car(p.id);p.sc.in=p.in={st:0,g:0,b:0,n:0};p.sc.num=a.length>1?i+1:0;p.rc=this.no});for(const p of a)this.ver(p,this.basMsg(p));this.it()}
- basMsg(p){return{t:'start',view:true,cars:this.sim.cars.map(c=>({n:c.n,...look(c),col:c.col,name:c.name,human:c.human,num:c.num||0})),me:p.sc.n,laps:this.cfg.laps,track:this.cfg.pist,sinif:this.cfg.sinif,gez:this.sim.gez?1:0,no:this.no}}
+ basMsg(p){return{t:'start',view:true,cars:this.sim.cars.map(c=>({n:c.n,...look(c),col:c.col,name:c.name,human:c.human,num:c.num||0,npc:c.npc,ag:c.ag})),me:p.sc.n,laps:this.cfg.laps,track:this.cfg.pist,sinif:this.cfg.sinif,gez:this.sim.gez?1:0,trf:this.sim.trf?1:0,no:this.no}}
  surdur(p){if(this.mode==='yaris'&&this.yarista(p)){this.ver(p,this.basMsg(p));if(this.dur)this.ver(p,{t:'dur',on:1,ad:this.durAd})}}
  // devam edince yarış hemen akmaz: üçten geri sayılır (gezintide sayım yok)
  durdur(v,ad,hemen){v=v&&this.mode==='yaris';if(v===this.dur)return;this.dur=v;this.durAd=v&&!this.yalniz()?ad:'';this.bek=v||hemen||this.sim&&(this.sim.gez||this.sim.t<0||this.sim.over)?0:1.35;this.bekN=0;for(const p of this.canli())this.ver(p,{t:'dur',on:v?1:0,ad:this.durAd})}
@@ -56,8 +56,8 @@ export class Oda{
   if(!U.length)return;for(const e of ev){const o={};for(const k in e)o[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k];this.q.push(o)}
   if(this.sT<=(U.length>3?.049:.033))return;this.sT=0;const Q=this.q,s=pack(this.sim);this.q=[];
   for(const p of U){const c=p.c;if(this.net.direct(c)){this.ver(p,{t:'s',s},true);if(Q.length)this.ver(p,{t:'e',e:Q})}else{c.eq=(c.eq||[]).concat(Q).slice(-60);if((c.sk=(c.sk||0)+1)%4===0){this.ver(p,{t:'s',s});if(c.eq.length){this.ver(p,{t:'e',e:c.eq});c.eq=[]}}}}}
- gosterge(c){const S=this.sim,o=hudOf(c,this.cfg.laps,S.cars.length),k=S.firstDone&&!c.done?Math.ceil(SON-S.t+S.firstDone):99;if(k<=45)o.kal=Math.max(0,k);return o}
- bitir(){const S=this.sim;if(S.cars.every(c=>!c.human||c.done))for(let i=0;i<1500&&!S.cars.every(c=>c.done);i++){S.step(1/30);S.ev=[]}
+ gosterge(c){const S=this.sim,o=hudOf(c,this.cfg.laps,S.ny),k=S.firstDone&&!c.done?Math.ceil(SON-S.t+S.firstDone):99;if(k<=45)o.kal=Math.max(0,k);return o}
+ bitir(){const S=this.sim;S.cars.length=S.ny;if(S.cars.every(c=>!c.human||c.done))for(let i=0;i<1500&&!S.cars.every(c=>c.done);i++){S.step(1/30);S.ev=[]}
   const res=[...S.cars].sort((a,b)=>a.pos-b.pos).map(c=>[c.name,c.col,c.done?tm(c.done):'—',c.human?1:0,c.n]);this.mode='sonuc';
   for(const p of this.canli())this.ver(p,{t:'res',res,pos:this.yarista(p)?p.sc.pos:0,pts:this.yarista(p)?p.sc.pts:0,...(this.yarista(p)?{sure:p.sc.done||0,tur:p.sc.best||0,kir:p.sc.kills,rk:this.cfg.pist+'.'+this.cfg.sinif+'.'+(TRACKS[this.cfg.pist].bitis?1:this.cfg.laps)}:{}),id:this.room+this.no+Math.round(S.t*100)});this.it()}
 }

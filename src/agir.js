@@ -45,5 +45,9 @@ function kamyon(){const A=new Ag(),X=1.18,k=[[.42,X-.05],[.60,X],[1.25,X],[1.5,X
  for(const a of[1,-1])A.kutu(Math.min(a*.66,a*.93),Math.max(a*.66,a*.93),.74,.92,4.13,4.165,B,3,.5);A.kutu(-.26,.26,.50,.61,4.15,4.17,[.93,.93,.92],0,.2);A.kutu(-.26,.26,.66,.77,z0-.05,z0-.02,[.93,.93,.92],0,.2);const r=.48;A.davlumbaz(X,2.95,r);for(let k=1;k<5;k++)A.teker(k);return A.bit([['Wheel_FL',X+.02,r,2.95],['Wheel_RL',X+.02,r,-2.6]],1.4,4.45,3.4)}
 function tabela(){const A=new Ag();A.kutu(-.34,.34,0,.17,-.11,.11,[1,.93,.62],0,.4);A.kutu(-.22,.22,.045,.125,-.114,.114,[.08,.08,.09],0,.2);return A.bit([['Wheel_FL',0,.01,0],['Wheel_RL',0,.01,0]],0,0,.2)}
 let H=null;
+// boya renkleri (sRGB): otobüs, metrobüs, kamyon
+export const AGR=[[.72,.10,.12],[.84,.86,.88],[.88,.88,.86]];
+// oyun motorunun beklediği ölçüler: G, cars.js buildCar'ın verdiğiyle aynı alanlar
+export const agirG=(k,G)=>{const m=agirAl().m[k-1],a=m.w[0],b=m.w[1],z=m.boy,bus=k<3;return{...G,ag:k,wb:[a[3],b[3]],tr:[a[1],b[1]],wr:a[2],wrr:b[2],top:m.yuk,zf:z-.2,zb:-z+.2,len:2*z-.4,wd:1.2,gen:4.5,hood:[0,1.2,z-1],hl:bus?[.87,.72,z-.22]:[.8,.83,z-.27],tl:bus?[.97,1.16]:[.94,.76],front:[0,.55,z],back:[-z+.2,1],fr:[z-.25,.8]}};
 // sıra: 0 otobüs, 1 metrobüs, 2 kamyon, 3 taksi tabelası
 export const agirAl=()=>H||(H=(()=>{const m=[otobus(12,[3.65,-3.25],null,[.93,.93,.92]),otobus(18.2,[6.4,.5,-5.7],[-1.75,-.45],[.78,.10,.14]),kamyon(),tabela()];return{k:K,m,meta:m}})());
