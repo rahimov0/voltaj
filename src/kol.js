@@ -137,11 +137,11 @@ const YAZ={say:(t,r,d)=>say(t,String(t).length>2?'uz':'',d,r),feed:(t,p,r)=>{if(
 const GUC={gudum:'öndeki rakibe kilitlenen füze',dalga:'çevrendeki herkesi savurur',atis:'düz giden hızlı atış, arka arkaya kullan',simsek:'yarışın önünde yıldırım düşürür',mayin:'arkana bırakılır, takip edeni vurur',nitro:'kısa süre çok hızlanırsın',kalkan:'gelen vuruşu durdurur',tamir:'aracın onarılır'};
 let gord=null,ipT=0,yavT=0;const gor=()=>{if(!gord)try{gord=JSON.parse(mem.get('ipucu')||'{}')||{}}catch(e){gord={}}return gord},ipYaz=(k,t,sn=5)=>{if(k&&gor()[k]||performance.now()<ipT)return;if(k){gord[k]=1;mem.set('ipucu',JSON.stringify(gord))}ipT=performance.now()+sn*1000;const e=$('ipucu');set(e,t);e.className='on';clearTimeout(ipYaz.z);ipYaz.z=setTimeout(()=>e.className='',sn*1000)};
 function ipucu(S,c,ev,dt){if(S.t<-.5||c.done||c.dead>0)return;yavT=c.v<3&&S.t>2&&!c.air?yavT+dt:0;if(yavT>1.6&&(klv||!P.oto)){yavT=0;return ipYaz('',klv?'Gaz: ↑ ya da W tuşu':'Gitmek için GAZ\'a basılı tut',3)}
- for(const e of ev)if(e.t==='pick'&&e.c===me)return ipYaz('g.'+e.k,POW[e.k].name+': '+GUC[e.k]+'. '+(klv?(e.k==='mayin'?'X ile bırak.':'Boşluk ile kullan.'):(e.k==='mayin'?'ARKAYA AT ile bırak.':'Sağdaki yuvarlağa bas.')));
+ for(const e of ev)if(e.t==='pick'&&e.c===me)return ipYaz('g.'+e.k,POW[e.k].name+': '+GUC[e.k]+'. '+(klv?(e.k==='mayin'?'X ile bırak.':'Enter ile kullan.'):(e.k==='mayin'?'ARKAYA AT ile bırak.':'Sağdaki yuvarlağa bas.')));
  if(c.warn)return ipYaz('fuze','Füze geliyor. Son anda sağa ya da sola kır, kalkanın varsa aç.',4);
  if(S.t>1.2&&S.t<9)return ipYaz('yon',klv?'← → ile yön ver, ↑ ile gaz.':P.tilt?'Telefonu sağa sola eğerek yön ver.':'Yön vermek için sol yarıda parmağını sağa sola kaydır.'+(P.oto?' Gaz kendiliğinden basılı.':''));
  if(c.boost>55&&S.t>9)return ipYaz('nitro','Mavi çubuk doldu. Düz yolda '+(klv?'Shift':'NİTRO')+' ile hızlan.');
- if(S.t>16&&c.v>28&&Math.abs(c.k||0)>.011)return ipYaz('drift','Virajda '+(klv?'↓ (fren)':'FREN')+' ve direksiyon birlikte: araç kayar, nitro dolar.')}
+ if(S.t>16&&c.v>28&&Math.abs(c.k||0)>.011)return ipYaz('drift','Virajda '+(klv?'Boşluk':'FREN')+' ve direksiyon birlikte: araç kayar, nitro dolar.')}
 function layout(){if(W){W.qs=W.qs||(motor==='hafif'?1:.8);const m=PC&&basamak()>1?Math.max(1.25,Math.min(devicePixelRatio||1,2)):Math.min(devicePixelRatio||1,basamak()>1?2.5:2),w=innerWidth*m,hh=innerHeight*m,k=Math.min(1,(motor==='hafif'?basamak()>1?PC?2560:2200:1600:1280)/Math.max(w,hh));W.resize(w*k,hh*k,W.qs)}}
 addEventListener('resize',()=>setTimeout(layout,80));
 // ——— serbest gezinti: boş yere sürükleyince etrafa bakılır, durunca haritada dokunulan yere gidilir
@@ -163,11 +163,12 @@ let gz=0;
 // bilgisayarda klavye: ilk sürüş tuşunda dokunmatik tuşlar gizlenir, ekrana parmak değince geri gelir. Faresi olan bilgisayar baştan klavyeyle açılır
 let kb={},klv=false;const klavye=v=>{if(klv===v)return;klv=v;B.classList.toggle('klavye',v);if(!v)kbSal()},kbSal=()=>{const v=kb;kb={};if(Object.keys(v).length){st.st=st.b=st.n=gz=0;if(bk)geriBak(0)}};
 // Shift ya da Caps Lock basılıyken harfin büyüğü gelir, küçüğe çevrilir
-const tusAd=e=>e.key&&e.key.length===1?e.key.toLowerCase():e.key,SUR=/^(Arrow(Up|Down|Left|Right)|[wasdnxcevrht]| |Shift)$/;
-const kbSur=()=>{st.st=(kb.ArrowRight||kb.d?1:0)-(kb.ArrowLeft||kb.a?1:0);gz=kb.ArrowUp||kb.w?1:0;st.b=kb.ArrowDown||kb.s?1:0;st.n=kb.Shift||kb.n?1:0};
+const tusAd=e=>e.key&&e.key.length===1?e.key.toLowerCase():e.key,SUR=/^(Arrow(Up|Down|Left|Right)|[wasdnxcevrht]| |Shift|Enter)$/;
+// Boşluk el freni gibidir: direksiyonla birlikte basınca araç kayar. Enter ateş eder, serbest gezintide korna çalar
+const kbSur=()=>{st.st=(kb.ArrowRight||kb.d?1:0)-(kb.ArrowLeft||kb.a?1:0);gz=kb.ArrowUp||kb.w?1:0;st.b=kb.ArrowDown||kb.s||kb[' ']?1:0;st.n=kb.Shift||kb.n?1:0};
 addEventListener('keydown',e=>{if(!racing||!net||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;const k=tusAd(e),d=B.classList.contains('durdu');
  if(k==='Escape'||k==='p'){if(!e.repeat)net.send({t:'durdur',on:d?0:1});e.preventDefault();return}if(d||!view||!SUR.test(k))return;e.preventDefault();klavye(true);if(kb[k])return;kb[k]=1;kbSur();const g=meta&&meta.gez;
- if(k===' ')A(g?'b':'f')(1);else if(k==='x'||k==='h'&&g)A('b')(1);else if(k==='t'&&g)A('f')(1);else if((k==='c'||k==='e')&&!g)A('c')(1);else if(k==='v')kamera();else if(k==='r')geriBak(1)});
+ if(k==='Enter')A(g?'b':'f')(1);else if(k==='x'||k==='h'&&g)A('b')(1);else if(k==='t'&&g)A('f')(1);else if((k==='c'||k==='e')&&!g)A('c')(1);else if(k==='v')kamera();else if(k==='r')geriBak(1)});
 addEventListener('keyup',e=>{const k=tusAd(e);if(!kb[k])return;delete kb[k];kbSur();if(k==='r')geriBak(0)});addEventListener('blur',kbSal);
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&racing)klavye(false)},true);
 // oyun kolu (Xbox, PlayStation): sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB kamera, LB arkaya bak, Start durdur

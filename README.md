@@ -61,7 +61,7 @@ O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; 
 
 Bilgisayarda site açılınca telefonla aynı oyun (`kol.html`) geniş ekran düzeniyle gelir: `body.pc`, bütün arayüz pencereye göre `--z` katı büyür. Oyun kolu da çalışır (sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB kamera, LB arkaya bak, Start durdur). F tam ekran yapar; lobide oklar pisti değiştirir, Enter başlatır. Ortak ekran ve telefonla kontrol için `index.html?tv`.
 
-Klavye: ok tuşları veya WASD, Boşluk öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak, fren + yön drift. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
+Klavye: ok tuşları veya WASD, Boşluk drift (yön tuşuyla birlikte; fren tuşu da olur), Enter öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
 
 ## Bağlantı ve güvenlik
 
@@ -142,7 +142,7 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yol hiçbir yerde kapanmaz: açık uçlu haritada uca varan araç, ekran bir an kararırken öbür uca geçer (`uclar`, `gec`); çıkmaz sokağın ucundan ana yola çıkılır; ters yönden gelinen rampanın yanından kayılarak geçilir. Tezahürat sesi yoktur. TV odasında henüz yoktur.
 
-Bilgisayarda klavye: Shift nitro, Boşluk korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
+Bilgisayarda klavye: Shift nitro, Boşluk drift, Enter ya da H korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
 
 Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
 
@@ -264,6 +264,7 @@ Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, 
 
 - `src/track.js` pist verisi: eksen, genişlik, ikinci yol, rampa, engel, güç yerleri. Yeni pist buraya eklenir.
 - `src/sim.js` fizik, silahlar, botlar, puan. Çizimden bağımsızdır.
+- `src/agir.js` otobüs, metrobüs, kamyon (dosyası yok, açılışta kurulur); nitro alevinin çıktığı egzoz uçları `src/cars.js` içindeki `EGZ` tablosunda
 - `src/world.js` çevre, `src/cars.js` araç modelleri ve boya, `src/render.js` görüntü ve kamera, `src/fx.js` ateş, duman, kıvılcım, parça
 - `src/garage.js` garaj, `src/audio.js` ses, `src/hud.js` ekran bilgileri
 - `src/net.js` bağlantı, `src/kimlik.js` şifreleme ve cihaz kimliği, `src/tv.js` TV ekranı, `src/kol.js` telefon
