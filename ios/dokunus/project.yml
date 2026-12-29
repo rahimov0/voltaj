@@ -1,0 +1,18 @@
+# Gerçek dokunuş denemesi (xcodegen): sanal iPhone'daki uygulamaya parmakla basar gibi basar.
+name: Dokunus
+options: {bundleIdPrefix: tr.rahimov.deneme, deploymentTarget: {iOS: "15.0"}}
+settings: {CODE_SIGNING_ALLOWED: NO, GENERATE_INFOPLIST_FILE: YES}
+targets:
+  Bos:
+    type: application
+    platform: iOS
+    sources: [Bos.swift]
+  Dokunus:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Dokunus.swift]
+    dependencies: [{target: Bos}]
+schemes:
+  Dokunus:
+    build: {targets: {Bos: all, Dokunus: [test]}}
+    test: {targets: [Dokunus]}

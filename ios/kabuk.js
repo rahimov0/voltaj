@@ -2,6 +2,15 @@
 (function(){
   // davet linki ve QR uygulamanın iç adresini değil siteyi göstersin
   window.VOLTAJ_SITE='https://rahimov0.github.io/voltaj/';
+  // Uygulama zaten tam ekrandır. Sayfa ayrıca tam ekran isterse iOS onu başka bir pencereye taşır ve dokunuşlar kaybolur
+  var E=Element.prototype;['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen'].forEach(function(k){try{Object.defineProperty(E,k,{value:undefined,configurable:true})}catch(e){}});
+  // klavye kapanınca sayfa kaymış kalmasın: kayarsa düğmeler göründükleri yerde basılmaz
+  var duz=function(){scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0},ucKez=function(){duz();setTimeout(duz,120);setTimeout(duz,420)};
+  document.addEventListener('focusout',ucKez);
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(!/INPUT/.test((document.activeElement||{}).tagName))ucKez()});
+  // klavyedeki bitti tuşu ve boşluğa dokunmak klavyeyi kapatır
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
+  document.addEventListener('touchstart',function(e){var a=document.activeElement;if(a&&a.tagName==='INPUT'&&e.target.tagName!=='INPUT')a.blur()},{passive:true});
   // uygulama TV ekranı olmaz
   var s=document.createElement('style');s.textContent='#tva,#b-tv{display:none!important}';document.head.appendChild(s);
   // Safari'de olmayan titreşim: oyunun navigator.vibrate çağrıları telefonun titreşim motoruna gider

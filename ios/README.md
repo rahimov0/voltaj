@@ -4,7 +4,7 @@ Oyunun derlenmiş sayfaları (`../dist`) Capacitor ile uygulamanın içine konur
 
 - `hazirla.mjs`: `dist` klasöründen `www` hazırlar (TV sayfası ve büyük kopyalar girmez).
 - `kabuk.js`: titreşim, davet linkinin site adresi, TV düğmesinin gizlenmesi.
-- `dene.js`: yalnız benzetimci denemesine girer, yarışı kendisi başlatır.
+- `dokunus/`: sanal iPhone'da parmakla basar gibi yapılan deneme (GitHub'daki "iPhone denemesi").
 - `xcode/`: Xcode projesi. Paket kimliği `tr.rahimov.voltaj`, sürüm 1.0, yalnız iPhone.
 
 **TestFlight'a göndermek:** GitHub > Actions > "iPhone TestFlight" > Run workflow. Dört gizli değer ister, adları iş akışı dosyasının başında yazar. Derleme numarası kendiliğinden artar. Yeni App Store sürümünde Xcode projesindeki `MARKETING_VERSION` elle artırılır.

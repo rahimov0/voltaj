@@ -1,63 +1,65 @@
-# iPhone uygulamasını benzetimcide derler, açar, bir yarış başlatır. Apple anahtarı gerekmez.
+# iPhone uygulamasını sanal iPhone'da derler, açar ve parmakla basar gibi dener. Apple anahtarı gerekmez.
 name: iPhone denemesi
 on:
   workflow_dispatch:
+    inputs:
+      eski:
+        description: Karşılaştırılacak eski sürüm (commit), boş bırakılabilir
   push:
     paths: ['ios/**', '.github/workflows/iphone-deneme.yml']
 permissions:
   contents: read
 concurrency:
-  group: iphone-deneme-${{ github.ref }}
+  group: iphone-deneme-${{ github.ref }}-${{ inputs.eski }}
   cancel-in-progress: true
 jobs:
   deneme:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.eski || github.sha }}
+      - uses: actions/checkout@v4
+        with:
+          path: yeni
+          sparse-checkout: ios/dokunus
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Oyunu hazırla
         run: |
+          mv yeni/ios/dokunus "$RUNNER_TEMP/dokunus"; rm -rf yeni
           npm ci --no-audit --no-fund
           npm run build
           cd ios
           npm ci --no-audit --no-fund
-          node hazirla.mjs --dene
+          node hazirla.mjs
+          cp "$RUNNER_TEMP/dokunus/tik.js" www/tik.js
+          python3 -c "p='www/kol.html';t=open(p).read();open(p,'w').write(t.replace('<script','<script src=\"tik.js\"></script><script',1))"
           npx cap sync ios
-      - name: Benzetimci için derle
-        run: |
-          xcodebuild -version
-          xcodebuild build -project ios/xcode/App/App.xcodeproj -scheme App -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
-            > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; tail -30 "$RUNNER_TEMP/derleme.log"; exit 1; }
-          du -sh "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/App.app
-      - name: Benzetimciyi aç
-        timeout-minutes: 8
+      - name: Derle ve sanal iPhone'u aç
+        timeout-minutes: 15
         run: |
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];p=[x for x in l if 'Pro' in x['name'] and 'Max' not in x['name']] or l;print(p[-1]['udid'])")
           echo "ID=$ID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
-      - name: Aç ve yarış başlat
-        timeout-minutes: 9
+          xcrun simctl boot "$ID"
+          xcodebuild build -project ios/xcode/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; exit 1; }
+          which xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
+          (cd "$RUNNER_TEMP/dokunus" && xcodegen -q)
+          xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Dokunarak dene
+        timeout-minutes: 12
         run: |
-          date; xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
-          date; mkdir -p resim
-          (xcrun simctl launch --console "$ID" tr.rahimov.voltaj > uygulama.log 2>&1 < /dev/null &)
-          for i in $(seq 1 48); do sleep 5; if [ $((i % 6)) = 0 ]; then xcrun simctl io "$ID" screenshot "resim/$i.png" >/dev/null 2>&1 || true; fi; grep -q "DENE\] BİTTİ" uygulama.log && break; done
-          xcrun simctl io "$ID" screenshot resim/son.png || true
-          grep "DENE\]" uygulama.log || { echo "::error::Uygulama hiç yazmadı"; tail -40 uygulama.log; exit 1; }
-          grep -q "tamam yarış" uygulama.log || { echo "::error::Yarış başlamadı"; tail -60 uygulama.log; exit 1; }
-          if grep "DENE\] HATA" uygulama.log; then echo "::error::Oyun hata yazdı"; exit 1; fi
-      - name: Resmi kayda yaz
+          mkdir -p /tmp/resim; S=0
+          TEST_RUNNER_RESIM=/tmp/resim xcodebuild test -project "$RUNNER_TEMP/dokunus/Dokunus.xcodeproj" -scheme Dokunus \
+            -destination "id=$ID" -derivedDataPath "$RUNNER_TEMP/dt" -parallel-testing-enabled NO > dokunus.log 2>&1 || S=$?
+          grep -E "DOKUNUS\]|error:" dokunus.log | sort -u | head -60 || true
+          [ $S = 0 ] || { tail -15 dokunus.log; exit $S; }
+      - name: Görüntüleri kayda yaz
         if: always()
-        run: sips -Z 900 -s format jpeg -s formatOptions 60 resim/son.png --out son.jpg >/dev/null && echo "RESIM $(base64 -i son.jpg | tr -d '\n')"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: iphone-deneme
-          path: |
-            resim
-            uygulama.log
-          if-no-files-found: ignore
+        run: |
+          cd /tmp/resim && for f in *.png; do sips -Z 800 -s format jpeg -s formatOptions 45 "$f" --out k.jpg >/dev/null && echo "RESIM $f $(base64 -i k.jpg | tr -d '\n')"; done

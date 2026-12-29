@@ -33,6 +33,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class OyunViewController: CAPBridgeViewController {
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
+
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        // uygulama zaten tam ekran: sayfa ayrı bir tam ekran penceresi açamasın
+        configuration.preferences.isElementFullscreenEnabled = false
+        return super.webView(with: frame, configuration: configuration)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 14 / 255, green: 16 / 255, blue: 18 / 255, alpha: 1)
