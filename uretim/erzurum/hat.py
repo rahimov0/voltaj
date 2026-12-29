@@ -64,12 +64,12 @@ def duzen(s,k,y):
     son=100
     for a in range(160,BITIS-120,10):
         if a-son>420 and bos(a,a+52) and duz(a,a+52,1/45):eng.append([a,a+44+r.randrange(12),round(.19+.05*r.random(),2)]);dolu.append((a-4,a+60));son=a
-    # buz: virajların girişinde ve içinde, bazen bütün yol, bazen yarısı
+    # buz: virajların girişinde ve içinde, sert virajda yolun yarısı buzludur, öteki yarısından geçilir; açık yerlerde bütün yolu kaplayabilir. Dar dönüşlerde (46 m altı) buz yoktur
     son=90
     for a in range(120,BITIS-90,6):
         kk=max(abs(K(q)) for q in np.arange(a,a+46,4))
-        if a-son>(250 if kk>1/60 else 330) and bos(a,a+40):
-            w=W(a);t=len(buz)%4;b=26+r.randrange(22);yan=1 if K(a+30)>0 else -1;d=(-w,w) if t==3 else (yan*w,-yan*w*.05) if t==1 else (-yan*w,yan*w*.1) if t==0 else(-w*.55,w*.55);buz.append([a,a+b,round(min(d),1),round(max(d),1)]);son=a+b
+        if a-son>(150 if kk>1/60 else 215) and kk<1/46 and max(abs(K(q)) for q in np.arange(a+46,a+92,4))<1/40 and bos(a,a+52):
+            w=W(a);t=(0,1)[len(buz)%2] if kk>1/70 else (3,2,3,0)[len(buz)%4];b=44+r.randrange(30);yan=1 if K(a+30)>0 else -1;d=(-w,w) if t==3 else (yan*w,-yan*w*.05) if t==1 else (-yan*w,yan*w*.05) if t==0 else(-w*.62,w*.62);buz.append([a,a+b,round(min(d),1),round(max(d),1)]);son=a+b
     # kardan adam, kaya buzu, koni; yolu hiçbir zaman kapatmaz
     son=60;i=0
     for a in range(140,BITIS-80,6):

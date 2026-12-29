@@ -14,20 +14,20 @@ def kar(n=512):
 def karkaya(n=512):
     """dik yamaç: kaya katmanları, aralarında tutunmuş kar"""
     h=nz(n,n,7,13)*.8+nz(n,n,2,3.4)*.5+nz(n,n,18,30)*.7;a=np.zeros((n,n,3))+rk(128,122,118)+nz(n,n,9,30)[...,None]*rk(11,9,7);l=isikli(h,46);a+=np.clip(l,-46,44)[...,None];k=np.clip((nz(n,n,13,20)+nz(n,n,3,4)*.5+.55)*1.9,0,1);return resim(karis(a,rk(232,238,247)+nz(n,n,3)[...,None]*4,k))
+YOLRENK=rk(221,229,240)
 def yol(n=1024,gen=18.,boy=26):
-    """sıkışmış kar: parlak teker izleri, küreme çizgileri, kenarda gevşek kar"""
-    x=(np.arange(n)+.5)/n*gen-gen/2;yy=np.arange(n)/n*2*math.pi;a=np.zeros((n,n,3))+rk(203,212,224);a+=nz(n,n,40,14)[...,None]*rk(5,4,3)+nz(n,n,7,2.4)[...,None]*4.5+nz(n,n,.8)[...,None]*4
+    """baştan başa kar: ortada ezilmiş kar ve teker olukları, iki yanda teker girmemiş derin kar (sim.js derinKar)"""
+    x=(np.arange(n)+.5)/n*gen-gen/2;yy=np.arange(n)/n*2*math.pi;a=np.zeros((n,n,3))+YOLRENK;a+=nz(n,n,40,14)[...,None]*rk(5,4,3)+nz(n,n,7,2.4)[...,None]*4.5+nz(n,n,.8)[...,None]*4
     a+=nz(n,n,60,1.1)[...,None]*2.6 # kürek bıçağının boyuna çizgileri
-    for m,g_ in((-5.6,.7),(-4.0,.8),(-1.35,1.),(.35,1.),(3.2,.9),(4.9,.8)):
-        k=m+.26*np.sin(yy+m)+.11*np.sin(yy*3+m*2);d=x[None]-k[:,None];iz=np.exp(-(d/.36)**2)*g_*np.clip(.8+.25*nz(n,n,34,3),0,1.1);a=karis(a,rk(160,176,196)+nz(n,n,9,.8)[...,None]*4,np.clip(iz*.8,0,1))
+    for m,g_ in((-4.3,.55),(-2.75,.7),(-1.1,1.),(.55,1.),(2.6,.75),(4.2,.6)):
+        k=m+.26*np.sin(yy+m)+.11*np.sin(yy*3+m*2);d=x[None]-k[:,None];iz=np.exp(-(d/.36)**2)*g_*np.clip(.8+.25*nz(n,n,34,3),0,1.1);a=karis(a,rk(184,199,218)+nz(n,n,9,.8)[...,None]*4,np.clip(iz*.8,0,1))
         tr=(np.abs(d)<.24)&(((np.arange(n)*boy/n)[:,None]+np.abs(d)*1.1)%.31<.12);a[tr]-=9
         a+=(np.exp(-((np.abs(d)-.52)/.13)**2)*9)[...,None]
-    s=np.clip(nz(n,n,20,9)-1.35,0,1);a=karis(a,rk(150,150,150),s*.28)
-    ke=np.clip((np.abs(x)[None]-7.35+nz(n,n,26,12)*.35+nz(n,n,3)*.2)/.9,0,1);t=R.random((n,n))>.985;top=np.clip(gf(t.astype('f4'),1.6,mode='wrap')*14,0,1)*np.exp(-((np.abs(x)-7.)/1.3)**2)[None];a+=isikli(top,30)[...,None];a=karis(a,rk(233,239,247)+nz(n,n,2)[...,None]*3,np.maximum(ke,top*.7));return resim(a)
-YOLRENK=rk(203,212,224)
+    s=np.clip(nz(n,n,24,11)-.9,0,1);a=karis(a,rk(240,245,251),s*.8) # izlerin üstünü yer yer kapatan taze kar
+    ke=np.clip((np.abs(x)[None]-5.75+nz(n,n,26,12)*.4+nz(n,n,3)*.2)/.8,0,1);t=R.random((n,n))>.985;top=np.clip(gf(t.astype('f4'),1.6,mode='wrap')*14,0,1)*np.exp(-((np.abs(x)-6.)/1.5)**2)[None];a+=isikli(top,30)[...,None];dk=nz(n,n,16,30)*1.+nz(n,n,5,9)*.5;de=rk(238,243,250)+np.clip(isikli(dk,42),-26,12)[...,None]*rk(1.,.86,.62)+nz(n,n,2)[...,None]*2;a=karis(a,de,np.maximum(ke,top*.7));return resim(a)
 def buz(n=512):
     """çıplak buz: koyu mavi cam gibi, içinde çatlak ve kabarcık; kenarı yolun karına karışır (doku yatayda enine, düşeyde boyuna)"""
-    y,x=np.mgrid[0:n,0:n]/n-.5;a=np.zeros((n,n,3))+rk(106,142,172);a+=nz(n,n,40,16)[...,None]*rk(13,12,9)+nz(n,n,9,3)[...,None]*rk(6,6,5)
+    y,x=np.mgrid[0:n,0:n]/n-.5;a=np.zeros((n,n,3))+rk(84,126,164);a+=nz(n,n,40,16)[...,None]*rk(13,12,9)+nz(n,n,9,3)[...,None]*rk(6,6,5)
     im=resim(a);g=ImageDraw.Draw(im)
     for i in range(26):
         p=[(rn.random()*n,rn.random()*n)];d=rn.uniform(0,6.28)

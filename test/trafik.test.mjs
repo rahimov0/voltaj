@@ -1,7 +1,7 @@
 // Trafikte yarış. Kenan 2026-12-29: "nps lerin oldugu bir mod olsun, yolda arabalar varken de yarismak; atilan bomba ve diger seylerden de etkilensinler"
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Sim,Remote,pack,tohum} from '../src/sim.js';import {TRACKS,T} from '../src/track.js';
-const no=id=>TRACKS.findIndex(t=>t.id===id),kur=(pi,o={})=>new Sim([{id:'a',name:'A',car:0,col:1}],{track:pi,trafik:10,agir:true,bots:5,diff:'orta',laps:1,sinif:3,...o});
+const no=id=>TRACKS.findIndex(t=>t.id===id),kur=(pi,o={})=>new Sim([{id:'a',name:'A',car:TRACKS[pi].kar?2:0,col:1}],{track:pi,trafik:10,agir:true,bots:5,diff:'orta',laps:1,sinif:3,...o});
 const kos=(S,sn,f)=>{const E=[];for(let i=0;i<sn*60&&!S.over;i++){S.step(1/60);E.push(...S.ev);if(f)f();S.ev=[]}return E};
 for(let pi=0;pi<TRACKS.length;pi++)test('trafikte yarış biter, trafik sıraya ve tura karışmaz: '+TRACKS[pi].name,()=>{tohum(7);const S=kur(pi),h=S.cars.find(c=>c.human);h.away=true;assert.equal(S.cars.length,16);assert.equal(S.ny,6);assert.ok(S.cars.slice(6).every(c=>c.npc));
  const n=new Set(),E=kos(S,420,()=>{for(const c of S.cars)assert.ok(isFinite(c.x+c.y+c.v+c.h));for(const c of S.cars)if(c.npc&&S.t>4&&!c.dead&&Math.abs(c.x-h.x)+Math.abs(c.z-h.z)<120)n.add(c.n)});tohum();
