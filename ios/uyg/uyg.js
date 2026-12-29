@@ -120,7 +120,7 @@
   // lobiye her gelişte ana ekran açılır
   var once='';
   new MutationObserver(function(){var n=B.className.split(' ')[0];if(B.classList.contains('yukler')&&!ip.dataset.a){ip.dataset.a=1;ip.textContent=IP[ipn++%IP.length]}if(!B.classList.contains('yukler'))delete ip.dataset.a;
-    if(n===once){iste();return}once=n;H.classList.remove('ad-acik');if(n==='lobi')ekran('ana');else if(n!=='giris')K.gar.stop();if(n==='giris')$('ad').value=K.P.name||'';iste()}).observe(B,{attributes:true,attributeFilter:['class']});
+    if(n===once){iste();return}once=n;H.classList.remove('ad-acik');if(n==='lobi')ekran('ana');else if(n!=='giris'){K.gar.stop();var sr=K.gar.sr;if(sr&&n==='yaris'){sr.w=0;sr.r.setSize(2,2,false)}} /* yarışta garajın tam ekran çizim belleği boşalır, dönünce kendiliğinden kurulur */ if(n==='giris')$('ad').value=K.P.name||'';iste()}).observe(B,{attributes:true,attributeFilter:['class']});
   // harita kartına dokununca ortaya gelsin
   $('pistler').addEventListener('click',function(e){var b=e.target.closest('button');if(b)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
 
