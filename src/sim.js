@@ -145,13 +145,15 @@ export class Sim{
  // c.s ve c.d ana yoldaki en yakın yeri göstermeye devam eder (trafik ve harita bunu kullanır)
  yanYol(c,P,fx,fz){const was=c.yb;c.yb=0;if(!yanAg(T.id))return;const E=span(c.s,c.d,this._y0=this._y0||{}),mc=Math.min(c.d-E.lo,E.hi-c.d)-1.15,ust=!was||Math.abs(P.y-c.y)<2.5;if(mc>=0&&ust)return;
   const Y=yanBul(c.x,c.z,c.y,this._yn=this._yn||{});if(!Y||ust&&Y.c<=mc)return;c.yb=1;c.yt=Y.t;c.ye=Y.e;c.k=0;
+  // çıkmaz sokağın ucu: görünmez duvar yerine ana yola çıkılır
+  if(Y.uc&&Y.c<1.1&&(fx*Y.tx+fz*Y.tz)*Y.uc*c.v>1.2)this.gec(c,0);
   if(Y.c<0){const l=Math.hypot(c.x-Y.nx,c.z-Y.nz)||1,nx=(c.x-Y.nx)/l,nz=(c.z-Y.nz)/l,a=nz*fx-nx*fz<0?-1:1,d=c.d;c.tx=nz*a;c.tz=-nx*a;this.wall(c,a,-Y.c,d,ang(Math.atan2(c.tx,c.tz)-c.h),fx,fz);c.d=d}
   const q=ust?cl(-mc/2,0,1):1;c.ry=P.y+(Y.y-P.y)*q;c.tx=Y.tx;c.tz=Y.tz;c.sl=Y.sl;if(ust&&q<1&&!was)c.sl=0}
  // yan sokakta takılan ya da geri dönmek isteyen araç: sokağın ortasında, önü açık yöne bakar
  yanKoy(c,don=0){const Y=yanBul(c.x,c.z,c.y,{});if(!Y)return false;let h=Math.atan2(Y.tx,Y.tz);if(Math.cos(h-c.h)<0)h+=Math.PI;const on=yanBul(Y.nx+Math.sin(h)*9,Y.nz+Math.cos(h)*9,Y.y,{});if(don||!on||on.c<0)h+=Math.PI;
   c.x=Y.nx;c.z=Y.nz;c.h=ang(h);c.y=c.ry=Y.y;c.v=c.vl=c.vy=c.yaw=c.spin=c.sti=0;c.dd=c.dr=c.dq=c.da=0;c.air=false;c.stuck=0;c.ghost=1.4;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1});return true}
  // aracı yolun s noktasına, sağ şeride koyar. y: 1 yolun yönü, -1 ters yön
- koy(c,s,y=1,ses=1){s=T.bitis?cl(s,8,T.bitis+200):wrap(s);const w=W[idx(s)],e=span(s,0),lo=e.lo+2,hi=e.hi-2;let d=cl(w*.45*y,lo,hi),en=1e9;
+ koy(c,s,y=1,ses=1){s=T.bitis?s>L-111?s:cl(s,8,T.bitis+200):wrap(s);const w=W[idx(s)],e=span(s,0),lo=e.lo+2,hi=e.hi-2;let d=cl(w*.45*y,lo,hi),en=1e9;
   // önünde engel ve rampa arkası olmayan şerit
   for(let q=lo;q<=hi;q+=.7){let k=Math.abs(q-w*.45*y);for(const o of this.solids)if(!o.off&&o.k!=='koni'){const g=dw(o.s,s)*y;if(g>-6&&g<34&&Math.abs(q-o.d)<(o.w||1)+2)k+=50}for(const r of T.ramps){const g=dw(r.s+r.l*(y<0?1:0),s)*y;if(g>-r.l-4&&g<30&&Math.abs(q-r.d)<r.w+1.6)k+=40}for(const o of this.cars)if(o!==c&&Math.abs(dw(o.s,s))<7&&Math.abs(o.d-q)<2.4)k+=30;if(k<en){en=k;d=q}}
   const p=at(s,d);c.x=p.x;c.z=p.z;c.ry=p.y;c.y=ground(s,d,p.y);c.h=p.h+(y<0?Math.PI:0);c.s=s;c.d=d;c.i=idx(s);c.yb=0;c.tx=p.tx;c.tz=p.tz;c.v=c.vl=c.vy=c.yaw=c.spin=c.oil=c.sti=0;c.dd=c.dr=c.dq=c.da=0;c.air=false;c.uc=null;c.dead=0;c.pitch=c.roll=0;c.stuck=c.tersT=c.geri=0;c.ghost=1.4;if(ses)this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1})}
@@ -178,8 +180,11 @@ export class Sim{
   if(om&&on<5&&c.v<2){c.bekN=(c.bekN||0)+dt;if(om.human&&c.bekN>1.6&&this.t-(c.krn||-9)>rnd(2.6,7)){this.korna(c)}}else c.bekN=Math.max(0,(c.bekN||0)-dt*.35);
   const p=at(ls,cl(c.tg,-W[idx(ls)]+1.5,W[idx(ls)]-1.5)),a=ang(Math.atan2(p.x-c.x,p.z-c.z)-c.h);I.st=cl(-a*2.6,-1,1);
   if(c.vN>.3){I.g=1;if(c.v>c.vN)c.v=c.vN}else if(Math.abs(c.v)<6)c.v*=Math.max(0,1-8*dt);else I.b=1;c.dur=vt<c.vN-1||c.vN<.5?1:0}
- // yolun iki ucu: gezintide yol burada biter, araç durur ama dönüp geri gidebilir
- uclar(c){const a=c.s>T.bitis+(L-T.bitis)/2?-1:1,u=a>0?c.s-(T.bitis+230):L-110-c.s;if(u<=0)return;const p=at(a>0?T.bitis+230:L-110,c.d);c.x=p.x;c.z=p.z;c.s=a>0?T.bitis+230:L-110;if((c.v>0?1:-1)*(Math.cos(Math.atan2(c.tx,c.tz)-c.h))*a>0)c.v=c.vl=0;if(this.t-(c.ucT||-99)>6)this.emit('yolsonu',{c:c.n});c.ucT=this.t}
+ // yolun iki ucu: gezintide yol bitmez. Uca yaklaşan araç, ekran bir an kararırken öbür uca geçer ve aynı hızla sürer (Kenan 2026-12-29: "yolun sonu olmadan yol bitti")
+ uclar(c){const a=c.s>T.bitis+(L-T.bitis)/2?-1:1,u=a>0?c.s-(T.bitis+185):L-62-c.s;if(u>0&&(c.tz0||1)===a&&Math.abs(c.v)>.5)this.gec(c,a)}
+ // y: 1 yolun sonundan başına, -1 başından sonuna, 0 çıkmaz sokaktan ana yola. Ekran kararınca yer değişir
+ gec(c,y){if(c.gcT)return;c.gcT=this.t+.34;c.gcY=y;this.emit('yolsonu',{c:c.n,y})}
+ gecis(c){if(!c.gcT||this.t<c.gcT)return;c.gcT=0;const y=c.gcY,v=y?Math.min(Math.abs(c.v),c.spec.top*.6):9;let s=c.s,h=y;if(y)s=y>0?L-58:T.bitis+180;else{const p=at(s,0);h=Math.cos(p.h-c.h)>=0?1:-1}this.koy(c,s,h,0);c.v=v;this.emit('spawn',{c:c.n,x:c.x,y:c.y,z:c.z,d:1})}
  shove(c,nx,nz,p){const fx=Math.sin(c.h),fz=Math.cos(c.h);c.v+=(nx*fx+nz*fz)*p;c.vl+=(-nx*fz+nz*fx)*p}
  // ——— bot: algıla (react aralığıyla), hedef çizgi seç, sür, silah kullan
  bot(c,dt){const I=c.in,D=this.diff,sp=c.spec,A=T.alt;c.tgT-=dt;c.jink-=dt;
@@ -267,6 +272,8 @@ export class Sim{
   const fx=Math.sin(c.h),fz=Math.cos(c.h),ps=c.s,pd=c.d,py=c.y;c.x+=(fx*c.v-fz*c.vl)*dt;c.z+=(fz*c.v+fx*c.vl)*dt;
   const P=project(c.x,c.z,c.yb?-1:c.i,this._p=this._p||{});c.i=P.i;c.s=P.s;c.d=P.d;c.ry=P.y;c.tx=P.tx;c.tz=P.tz;c.k=P.k;c.sl=P.sl;if(this.gez&&c.human)this.yanYol(c,P,fx,fz);
   const yolA=ang(Math.atan2(c.tx,c.tz)-c.h),geri=this.gez&&Math.abs(yolA)>Math.PI/2,road=geri?ang(yolA+Math.PI):yolA;c._yol=road;c.tz0=geri?-1:1;if(c.human&&Math.abs(ST)<.06&&c.v>10&&!c.air&&!c.dd&&Math.abs(road)<.14&&!(altOff(c.s)===altOff(c.s)))c.h+=road*.55*dt;
+  // gezintide ters yönden rampaya gelen araç duvara toslamaz: önünde yer olan yanına kayarak geçer
+  if(geri&&!c.air&&!c.yb)for(const r of T.ramps){const u=wrap(c.s-r.s)-r.l,m=r.w+1.75;if(u<0||u>40||Math.abs(c.d-r.d)>m)continue;const E=span(c.s,c.d),q=c.d>=r.d?1:-1,ok=q=>r.d+q*m>E.lo+1.2&&r.d+q*m<E.hi-1.2,h=r.d+(ok(q)?q:-q)*m-c.d,e=Math.sign(h)*Math.min(Math.abs(h),Math.max(1.2,Math.abs(c.v)*Math.min(.34,Math.abs(h)/Math.max(3,u-3)))*dt);c.x-=c.tz*e;c.z+=c.tx*e;c.d+=e}
   // rampa yan duvarı; gezintide ters yönden gelene arkası da duvardır
   for(const r of T.ramps){const u=wrap(c.s-r.s);if(this.gez&&u<=r.l+2.3&&u>r.l*.5&&Math.abs(c.d-r.d)<r.w+.5&&Math.abs(pd-r.d)<r.w+.8&&c.y<c.ry+r.h*Math.min(1,u/r.l)**2-.7){const q=r.l+2.3-u;c.x+=c.tx*q;c.z+=c.tz*q;c.s=wrap(c.s+q);if(Math.abs(c.v)>5)this.emit('scrape',{c:c.n,x:c.x,y:c.y+.6,z:c.z,p:Math.abs(c.v)});c.v*=-.15;c.ry=at(c.s,c.d).y;continue}if(u<=r.l&&Math.abs(c.d-r.d)<r.w+.9){const top_=c.ry+r.h*(u/r.l)**2;if(Math.abs(pd-r.d)>r.w&&c.y<top_-.6){const q=Math.sign(pd-r.d),nd=r.d+q*(r.w+.95);this.wall(c,-q,Math.abs(nd-c.d),nd,road,fx,fz)}}}
   if(!c.yb){const E=span(c.s,pd+(c.d-pd),this._e=this._e||{}),aL=E.split?0:acik(c.s,-1),aR=E.split?0:acik(c.s,1),lo=E.lo+1.15-aL,hi=E.hi-1.15+aR;if(aL===PAY&&c.d<lo||aR===PAY&&c.d>hi){this.uc(c,c.d<0?-1:1,fx,fz);return false}if(c.d<lo)this.wall(c,-1,lo-c.d,lo,road,fx,fz);else if(c.d>hi)this.wall(c,1,c.d-hi,hi,road,fx,fz)}
@@ -281,7 +288,7 @@ export class Sim{
   c.susV+=(-150*c.sus-18*c.susV)*dt;c.sus=cl(c.sus+c.susV*dt,-.3,.18);
   c.roll+=(cl((c.yaw*c.v*.0030+(c.dd?c.dd*.045:0))*(1.25-.12*S.grip/10+.35*S.mass),-.15,.15)+sars[1]-c.roll)*Math.min(1,dt*(sars[1]?12:6.5));
   const ds=c.s-ps;if(ds<-L/2){c.lap++;if(c.lap>0){const lt=this.t-c.lapT;if(!c.best||lt<c.best)c.best=lt}c.lapT=this.t;if(c.lap>=this.laps&&!c.done)this.finis(c);else if(c.lap>0&&!this.gez)this.emit('lap',{c:c.n,n:c.lap+1})}else if(ds>L/2)c.lap--;
-  if(this.gez){c.boost=Math.min(100,c.boost+9*dt);if(T.bitis&&!c.yb)this.uclar(c)}else if(T.bitis)this.tekYon(c);
+  if(this.gez){c.boost=Math.min(100,c.boost+9*dt);if(T.bitis&&!c.yb&&c.human)this.uclar(c);this.gecis(c)}else if(T.bitis)this.tekYon(c);
   return true}
  // bozuk yol: dört tekerin altındaki yükseklik gövdeyi kaldırır, eğer ve yatırır. Büyük teker çukurun çoğunu yutar
  sarsinti(c,dt){const o=this._sr=this._sr||[0,0];o[0]=o[1]=0;if(c.yb){c.boz=0;o[1]=c.ye*(Math.abs(ang(Math.atan2(c.tx,c.tz)-c.h))>Math.PI/2?-1:1);const g=c.air||!c.yt?0:.045*(Math.sin(c.x*.9+c.z*.5)+Math.sin(c.z*1.1-c.x*.4))*(c.spec.arazi?.5:1),q=(g-c.eg)*Math.min(1,dt*20);c.eg+=q;c.y+=q;return o}if(T.kasis&&!c.air)this.kasis(c);if(!T.engebe)return o;const k=c.air?0:bozuk(c.s,c.d),eg=c.eg,q=c.spec.arazi?.55:1;c.boz=k;let h=0;
@@ -298,7 +305,7 @@ export class Sim{
   else if(c.s<L-170&&c.s>T.bitis+900){const p=at(L-170,c.d);c.x=p.x;c.z=p.z;c.s=L-170;c.v=Math.max(0,c.v)}}
  // Blur'daki gibi: ters dönen, duvara dayanan ya da engele çakılan araç beklemez, yanıp sönerek yola konur
  takildi(c,dt){if(this.t<2||c.done&&T.bitis)return false;// gezintide yalnız gaza basıp kıpırdayamayan araç, gittiği yöne doğru yola konur
-  if(this.gez){c.stuck=Math.abs(c.v)<1&&c.in.g&&!c.air&&!(this.t-(c.ucT||-9)<1)?c.stuck+dt:0;if(c.stuck<2.2)return false;if(c.yb)return this.yanKoy(c);this.koy(c,c.s+3*(c.tz0||1),c.tz0||1);return true}
+  if(this.gez){c.stuck=Math.abs(c.v)<1&&c.in.g&&!c.air?c.stuck+dt:0;if(c.stuck<(c.yb?.9:1.6))return false;if(c.yb)return this.yanKoy(c);this.koy(c,c.s+3*(c.tz0||1),c.tz0||1);return true}
   const yon=Math.abs(ang(Math.atan2(c.tx,c.tz)-c.h)),ters=yon>1.75&&c.v>-3,dur=Math.abs(c.v)<6&&(c.in.g||c.bo)&&!c.air&&c.shock<=0,yavas=Math.abs(c.v)<2;
   c.tersT=ters?(c.tersT||0)+dt:0;c.stuck=dur?c.stuck+dt*(yon>1?2.2:1):yavas?c.stuck+dt*.25:Math.max(0,c.stuck-dt*3);if(c.geri>0&&(c.geri-=dt)<=0)c.stuck=9;
   if(c.tersT>.42||c.stuck>.85){this.yolaKoy(c);return true}return false}
