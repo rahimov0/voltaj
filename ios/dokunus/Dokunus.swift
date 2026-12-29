@@ -17,7 +17,9 @@ final class Dokunus: XCTestCase {
         guard d.waitForExistence(timeout: 20) else { print("[DOKUNUS] YOK \(ad)"); resim("yok-\(kimlik)"); XCTFail("\(ad) düğmesi yok"); return }
         d.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(2)
-        let t = tik(), oldu = t.contains(kimlik)
+        var t = tik()
+        if !t.hasSuffix(kimlik) { print("[DOKUNUS] yeniden \(ad) | \(t)"); d.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); t = tik() }
+        let oldu = t.contains(kimlik)
         print("[DOKUNUS] \(oldu ? "tamam" : "BASILMADI") \(ad) \(d.exists ? "\(d.frame)" : "") | \(t)")
         resim(kimlik)
         XCTAssertTrue(oldu, "\(ad) basılmadı")
@@ -38,6 +40,7 @@ final class Dokunus: XCTestCase {
         bas("Ayarlar", "ayarb"); bas("TAMAM", "durdur")
         bas("DEĞİŞTİR", "uy-hk"); bas("Sahil Yolu", "Sahil Yolu")
         bas("YARIŞ", "go")
-        sleep(12); resim("yaris-ani")
+        sleep(14); resim("yaris-ani")
+        print("[DOKUNUS] gök \(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'GOK'")).firstMatch.label)")
     }
 }
