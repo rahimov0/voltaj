@@ -273,6 +273,10 @@ Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca ka
 - Ön tekerler gerçekten izlenen yaya göre döner, gövde drift sırasında burnunu içeri verir (`src/render.js`).
 - `test/surus.test.mjs` duvar, drift ve kalkışı; `test/fizik.test.mjs` hız, fren, viraj ve araçlar arası dengeyi denetler.
 
+### Direksiyon biçimleri ve hassasiyet
+
+Ayarlarda üç biçim vardır: parmakla kaydırma, yeri sabit sağ sol tuşları, telefonu eğme (`src/kol.js` `yonSec`, kayıt `voltaj.yon`). Eğriler `src/direksiyon.js` içindedir. Her hassasiyette direksiyon sonuna kadar döner: kaydırmada 96, 74, 56 piksel, eğimde yaklaşık 40, 28, 20 derece. Denemesi `test/direksiyon.test.mjs`.
+
 ## Yol fiziği ve çarpışma
 
 - Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.

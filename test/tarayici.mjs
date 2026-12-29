@@ -143,12 +143,25 @@ await dene('modlar arasında link açmadan geçilir: telefon, TV, arkadaş; yeni
 
 await dene('eğim: dinleyici açılır, kapanınca kalkar, düz ayarı çalışır',async()=>{
   const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,egimHazir);
-  for(let i=0;i<3;i++){await bas(p,'m-egim');await p.evaluate(()=>salla(1,1));assert.equal(await p.evaluate(()=>DN),1);await bas(p,'m-egim');assert.equal(await p.evaluate(()=>DN),0)}
+  for(let i=0;i<3;i++){await bas(p,'m-egim');await p.evaluate(()=>salla(1,1));assert.equal(await p.evaluate(()=>DN),1);await bas(p,i%2?'y-tus':'y-kay');assert.equal(await p.evaluate(()=>DN),0)}
   await bas(p,'m-egim');
   const v=()=>p.evaluate(()=>{for(let i=0;i<40;i++)salla(3,3);return K.st.st});
   assert.ok(Math.abs(await v())>.2,'eğim direksiyonu çevirmedi');
   await bas(p,'m-duz');assert.ok(Math.abs(await v())<.05,'düz ayarı çalışmadı');
   assert.deepEqual(hata,[]);await c.close();
+});
+
+await dene('sabit sağ sol tuşları: seçim saklanır, basınca o yana döner, parmak kayınca öteki tuşa geçer, bırakınca ortalanır; her boyda ekrana sığar',async()=>{
+  for(const [w,h] of [[844,390],[667,331],[390,844],[320,568]]){
+    const {c,p,hata}=await sayfa('kol.html?'+ARACI,{...TEL,viewport:{width:w,height:h}},()=>{localStorage['voltaj.telgfx']='dusuk'});const boy=w+'x'+h;
+    await bas(p,'y-tus');assert.equal(await p.evaluate(()=>localStorage['voltaj.yon']),'tus');await p.reload();assert.equal(await p.evaluate(()=>document.getElementById('dir').classList.contains('tusla')),true,'seçim saklanmadı');
+    await bas(p,'kur');await p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined,0,{timeout:90000});await bas(p,'go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});
+    const R=await p.evaluate(()=>['sol','sag','fren','nitro','arka','ates'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}));
+    for(const r of R)assert.ok(r[0]>=0&&r[2]<=w&&r[3]<=h&&r[2]-r[0]>=44,boy+' sığmıyor '+r);for(const a of R.slice(0,2))for(const b of R)if(a!==b)assert.ok(a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1],boy+' tuşlar üst üste');
+    const o=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2],st=()=>p.evaluate(()=>K.st.st);await p.mouse.move(...o(R[0]));await p.mouse.down();await p.waitForFunction(()=>K.st.st===-1);await p.mouse.move(...o(R[1]));await p.waitForFunction(()=>K.st.st===1);await p.mouse.up();await p.waitForTimeout(80);assert.equal(await st(),0);
+    if(process.env.RESIM){await p.screenshot({path:process.env.RESIM+w+'_tus.png'});await bas(p,'durd');await p.waitForTimeout(300);await p.screenshot({path:process.env.RESIM+w+'_ayar.png'})}
+    assert.deepEqual(hata,[]);await c.close();
+  }
 });
 
 await dene('eğim: izin verilmezse ya da algılayıcı yoksa dokunmatiğe döner ve nedenini yazar',async()=>{

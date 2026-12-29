@@ -1,0 +1,8 @@
+// Direksiyon hassasiyeti. Kenan 2026-12-29: "Direksiyon hassasiyetine iyice bak kontrol et"
+import test from 'node:test';import assert from 'node:assert/strict';import {YOL,kaydir,egimden,egimOlc,tusla} from '../src/direksiyon.js';
+const H=[0,1,2],g=d=>9.81*Math.sin(d/57.2958);
+test('her seviyede direksiyon iki yana da sonuna kadar döner, yüksek hep düşükten çabuktur',()=>{for(const h of H)for(const y of[1,-1]){assert.equal(kaydir(y*YOL[h],h),y);assert.equal(kaydir(y*500,h),y);assert.equal(egimden(y*g([42,30,21][h]),h),y);let s=0;for(let i=0;i<40;i++)s=tusla(s,y,.025,h);assert.equal(s,y)}
+ for(let p=8;p<90;p+=4)for(const h of[0,1]){const a=kaydir(p,h),b=kaydir(p,h+1);assert.ok(b>a||b===1,p+' px');const c=egimden(g(p/4+2),h),d=egimden(g(p/4+2),h+1);assert.ok(d>c||d===1,p/4+' derece')}});
+test('ortada küçük titreme arabayı oynatmaz, eğri geriye gitmez',()=>{for(const h of H){assert.ok(Math.abs(kaydir(2,h))===0);assert.ok(Math.abs(egimden(g(.9),h))===0);let o=-1;for(let p=-120;p<=120;p++){const v=kaydir(p,h);assert.ok(v>=o);o=v}}});
+test('eğim: telefon dik de arkaya yatık da tutulsa aynı çevirme yakın direksiyon verir',()=>{for(const h of H)for(const d of[8,15]){const V=[1,.87,.75].map(k=>egimden(egimOlc(g(d)*k,9.81*k),h));assert.ok(Math.max(...V)-Math.min(...V)<.02,V.join())}assert.ok(Math.abs(egimOlc(.3,.5))<.5,'düz yatan telefonda sıçradı')});
+test('tuş: kısa dokunuş hafif, basılı tutmak tam döndürür; bırakınca hemen ortalanır, yön değişince beklemez',()=>{for(const h of[0,1]){let s=0;for(let i=0;i<4;i++)s=tusla(s,1,.025,h);assert.ok(s>.15&&s<.6,h+' '+s)}assert.equal(tusla(.8,0,.025,1),0);assert.ok(tusla(1,-1,.025,1)<0)});
