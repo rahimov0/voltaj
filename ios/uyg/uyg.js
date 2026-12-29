@@ -60,7 +60,7 @@
   // haklar ve teşekkür yazısı ayarların altında durur
   var emk=q('details.emk');if(emk){emk.append(' · Yazı tipi: Kanit, Cadson Demak, SIL OFL 1.1');$('kart').append(emk)}
   // müzik düğmesi (film.js)
-  if(window.MUZ){var mz=dugme('','<small>Müzik</small><b></b>',function(){MUZ.degis();mzy()}),mzy=function(){q('b',mz).textContent=MUZ.acik?'açık':'kapalı'};mzy();$('m-ses').after(mz)}
+  if(window.MUZ){var mz=dugme('','<small>Müzik</small><b></b>',function(){MUZ.degis();mzy()}),mzy=function(){q('b',mz).textContent=['kapalı','kısık','orta','yüksek'][MUZ.duzey]};mzy();$('m-ses').after(mz)}
   K.gar.yerel=true; // araç dosyaları uygulamanın içinde: garajda en ayrıntılı hâli beklenir
   // büyük kartlara büyük resim
   [].forEach.call($('pistler').children,function(b){var u=b.style.backgroundImage;b.style.backgroundImage=u.replace('/k/','/')+','+u;b.append(yap('i'))});
@@ -112,6 +112,8 @@
     q('b',hk).textContent=$('po-ad').textContent;q('i',hk).textContent=$('oz-y').textContent||$('po-sn').textContent;
     hk.disabled=!B.classList.contains('kaptan');
     [].forEach.call($('pistler').children,function(b){var y=b.classList.contains('on')?(gez?'Serbest gezinti':$('po-uz').textContent):'';if(b.lastChild.textContent!==y)b.lastChild.textContent=y});
+    // kullanılan araba ile yalnız bakılan (kilitli) araba karışmasın
+    [].forEach.call(K.gar.list.children,function(b){b.classList.toggle('sec',b._i===K.P.car)});
     boya();if(K.gar.sr&&!K.gar.sr.uk){K.gar.sr.uk=1;K.gar.sr.z=uy.dataset.e==='garaj'?1.12:1.25;kaydir()}
   }
   var bek=0,iste=function(){if(!bek)bek=requestAnimationFrame(function(){bek=0;yaz()})};

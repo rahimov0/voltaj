@@ -3,20 +3,21 @@
 // Dokununca film atlanır. Ayarlardaki müzik düğmesi MUZ.degis'i çağırır (uyg.js).
 (function(){
   var VUR=6.857,SON=68.571,d=document,H=d.documentElement,B=d.body,AC=window.AudioContext||window.webkitAudioContext;
-  var oku=function(){try{return localStorage.getItem('voltaj.muzik')!=='0'}catch(e){return true}};
+  // ses düzeyi: 0 kapalı, 1 kısık, 2 orta, 3 yüksek
+  var KAT=[0,.5,1,1.45],oku=function(){try{var m=localStorage.getItem('voltaj.muzik');return m===null||!KAT.hasOwnProperty(+m)?2:+m}catch(e){return 2}};
   var kisik=function(){try{return localStorage.getItem('voltaj.telses')==='0'}catch(e){return false}}; // ayarlardaki ses düğmesi müziği de susturur
   d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#m-ses'))setTimeout(function(){M.ayarla(.2)},0)});
   var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var M=window.MUZ={x:null,buf:null,s:null,acik:oku(),film:false,
+  var M=window.MUZ={x:null,buf:null,s:null,duzey:oku(),film:false,
     // nerede ne kadar duyulur: film tam, giriş yüksek, menü geride, yarışta yok
-    ses:function(){if(!this.acik||d.hidden||kisik())return 0;if(this.film)return.9;var c=B.classList;return c.contains('yaris')?0:c.contains('giris')?.7:c.contains('son')?.3:.38},
+    ses:function(){if(!this.duzey||d.hidden||kisik())return 0;var c=B.classList,v=this.film?.9:c.contains('yaris')?0:c.contains('giris')?.7:c.contains('son')?.3:.38;return Math.min(1,v*KAT[this.duzey])},
     ayarla:function(sn){var x=this.x,g=this.g,t=this,v;if(!x||!this.s)return;v=this.ses();clearTimeout(this.z);
       if(v&&x.state!=='running')x.resume().catch(function(){});
       var n=x.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(v,n+(sn||.6));
       if(!v)this.z=setTimeout(function(){if(!t.ses())x.suspend().catch(function(){})},(sn||.6)*1000+80)},
     cal:function(yer){var x=this.x;if(!x||!this.buf)return;if(this.s)try{this.s.stop()}catch(e){}
       var s=this.s=x.createBufferSource();s.buffer=this.buf;s.loop=true;s.loopStart=VUR;s.loopEnd=SON;s.connect(this.g);s.start(0,yer);this.ayarla(.03)},
-    degis:function(){this.acik=!this.acik;try{localStorage.setItem('voltaj.muzik',this.acik?'1':'0')}catch(e){}this.ayarla(.25);return this.acik}};
+    degis:function(){this.duzey=(this.duzey+3)%4;try{localStorage.setItem('voltaj.muzik',this.duzey)}catch(e){}this.ayarla(.25)}};
   var sesHazir=new Promise(function(ok){
     if(!AC)return ok();
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}

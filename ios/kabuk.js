@@ -18,6 +18,12 @@
   // Safari'de olmayan titreşim: oyunun navigator.vibrate çağrıları telefonun titreşim motoruna gider
   var C=window.Capacitor,son=0;
   if(!C||!C.nativePromise)return;
+  // Puan, rekor ve ayarların uygulamadaki kopyası: iOS yer açmak için sayfanın kaydını silerse açılışta geri gelir
+  var ON='voltaj.',sonY='',topla=function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v;if(k.indexOf(ON)===0&&(v=localStorage.getItem(k))!==null&&v.length<20000)o[k]=v}return o};
+  var yedekle=function(){try{var o=topla(),t=JSON.stringify(o);if(t===sonY||!o[ON+'ad']&&!o[ON+'xp'])return;sonY=t;C.nativePromise('Preferences','set',{key:'yedek',value:t}).catch(function(){sonY=''})}catch(e){}};
+  try{if(!localStorage.getItem(ON+'ad')&&!localStorage.getItem(ON+'xp')&&!sessionStorage.getItem('geri'))C.nativePromise('Preferences','get',{key:'yedek'}).then(function(r){
+    if(!r||!r.value||localStorage.getItem(ON+'ad'))return;var o=JSON.parse(r.value),k;for(k in o)if(k.indexOf(ON)===0)localStorage.setItem(k,o[k]);sessionStorage.setItem('geri','1');location.reload()}).catch(function(){})}catch(e){}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)yedekle()});setInterval(function(){if(!document.body.classList.contains('yaris'))yedekle()},15000);
   var vur=function(ms){C.nativePromise('Haptics','impact',{style:ms<20?'LIGHT':ms<45?'MEDIUM':'HEAVY'}).catch(function(){})};
   var titre=function(p){
     var l=[].concat(p),t=0,simdi=Date.now();
