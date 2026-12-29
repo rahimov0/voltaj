@@ -118,6 +118,10 @@ Kar kuralı `src/sim.js` içinde `KAR` ve `karda`: lastiğin tutuşu karda kuru 
 
 Yeniden üretmek için boş bir klasörde sırayla: `KUTU=batı,güney,doğu,kuzey` ile `uretim/baku/1_veri.py segment|building|infrastructure` ve `uretim/baku/2_yukseklik.py`, sonra `uretim/erzurum/hat.py` (`src/erzurum.js`), `node uretim/erzurum/veri.mjs > /tmp/erzurum.json`, `kur.py` (`public/v/h/p6.bin`). Dokuları `doku.py` çizer.
 
+## Metropol gecesi
+
+Metropol gece pistidir (`THEMES.neon`, `night:1`). Neonları `src/world.js` içindeki `neonla()` kurar: bariyer boyunca iki renkli çizgi (solda mavi, sağda pembe), dükkân üstü şeritler, köşe çizgileri, dikey tabelalar, caddeyi aşan ışıklı halkalar ve tünel kuşakları. `uretim/hafif-pisir.js` sokak lambalarının, vitrinlerin ve neonların çevreye düşen ışığını köşelere pişirir, pencerelerin bir bölümünü yakar. Telefon ve bilgisayar motoru bu yüzden gece için fazladan iş yapmaz. Değişince: `node uretim/hafif.mjs p0 && node uretim/yasam.mjs 0`, sonra lobi resmi.
+
 ## Şuşa dağ pisti
 
 `susa` gerçek yolu izler: kale duvarının dışından Gəncə qapısının yanından şehre girer, taş sokaklardan Yuxarı Gövhər Ağa camisinin ve Karvansarayın önünden geçer, Vaqif türbəsinin yanından Cıdır düzünün uçurum kıyısına çıkar, şehrin batısından ana yola iner ve dolambaçlı dağ yoluyla Daşaltı'da biter. 9,5 km, 43 viraj, 17 bariyersiz uçurum, tek yön. Yolun yeri, dağın yüksekliği, 1300'den fazla binanın yeri, kale duvarları, camiler ve elektrik hattı gerçek haritadan gelir. Gəncə qapısının ak ve kara taş örgüsü, kemeri ve üç kademeli burcu [yazılı tarife](https://en.wikipedia.org/wiki/Shusha_fortress) göre çizildi, ölçüleri tahminidir.
@@ -142,7 +146,9 @@ Bilgisayarda klavye: Shift nitro, Boşluk korna, T ters yöne dön, Esc harita v
 
 Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
 
-Yan sokaklar: Şuşa'da 19 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucunda ekran bir an kararır ve araç aynı sokakta geri döner. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
+Yan sokaklar: Şuşa'da 17 km, Kapadokya'da 36 km gerçek sokağa ana yoldan girilir, içinde dolaşılır, "Geri dön" ile dönülür, ucunda ekran bir an kararır ve araç aynı sokakta geri döner. Yarışta kapalıdır. Öteki haritaların yan sokağı yoktur: çoğunda yolun iki yanı bariyerdir. Sokağın yeri haritadan, yüksekliği ve boş genişliği çizilmiş üçgenlerden okunur; duvarın ya da evin kapattığı yer kesilir. Üretim, harita yeniden kurulduktan sonra veri klasöründe `python3 uretim/yan.py 7 > /tmp/yan7.json`, sonra `node uretim/yan.mjs 7` ve `node uretim/gorus.mjs 7`. Oyundaki karşılığı `src/yan.js` ve `yanYol()` (`src/sim.js`), testi `test/yan.test.mjs`.
+
+Yan sokaklarda da hayat vardır (yalnız serbest gezintide): sokağın kenarında yürüyen insanlar (`H.yin`) ve yarısı kaldırımda park etmiş araçlar (`H.ypark`). İkisini de `uretim/yan.mjs` yerleştirir; park eden araç sürülen şeridi daraltır ama kapatmaz. Şuşa'nın sokaklarını `uretim/sokak.py` serer: ağızlar ana yolun kenarına kadar iner, %27'den dik, havada kalan, üst üste binen ya da hiçbir yere bağlanmayan parçalar çizilmez.
 
 ## Yaşayan sokak
 

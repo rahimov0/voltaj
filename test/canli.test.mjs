@@ -28,3 +28,11 @@ for(const[no,dosya,az]of[[0,'p0',400],[1,'p1',200],[2,'p2',100],[3,'p3',900],[4,
    for(const p of K.L){const e=X.edgeDist(p.x,p.z);assert.ok(e>0,'başka yolun üstünde '+e)}}
   for(const r of H.insan){const o=X.project(r[0],r[2],-1,{});assert.ok(!X.ucurum(o.s,o.d<0?-1:1)||r[4]+r[5]===0,'uçurum kenarında yürüyor '+o.s)}});
 test('insan gövdesi tek çizime sığar',()=>{for(const[az,sinir]of[[0,1400],[1,540]]){const g=govdeAl(az);assert.ok(g.v*KUME<65536);assert.ok(g.n/3<sinir,'üçgen '+g.n/3);let en=0;for(const i of g.ix)en=Math.max(en,i);assert.equal(en,g.v*KUME-1)}});
+for(const[no,dosya,az]of[[7,'p7',800],[8,'p8',1500]])test('yan sokaklarda insan ve park etmiş araç vardır, yalnız gezintide: '+X.TRACKS[no].name,()=>{
+  X.setTrack(no);const H=oku(dosya);assert.ok(H.yin.length>az,'kişi '+H.yin.length);assert.ok(H.ypark.length>80,'araç '+H.ypark.length);
+  const K=new Canli(H.insan,H.yin,H.yan);assert.equal(K.nK,H.insan.length);const r=K.K[K.nK+(H.yin.length>>1)],cp=[[r[0],r[2]]];
+  K.adim(.1,cp,[],48,60);assert.ok(K.L.every(p=>!p.y_),'yarışta yan sokakta insan var');K.gezi=1;K.sr=0;let yurudu=0;const ilk=new Map();
+  for(let i=0;i<40*30;i++){K.adim(1/30,cp,[],48,60);for(const p of K.L){if(!p.y_)continue;assert.ok(Number.isFinite(p.x+p.y+p.z+p.h));assert.ok(p.s>=p.s0-p.r[4]-1&&p.s<=p.s0+p.r[5]+1,'sokağın ucunu geçti');const q=ilk.get(p.i);if(!q)ilk.set(p.i,[p.x,p.z]);else if(Math.hypot(p.x-q[0],p.z-q[1])>6)yurudu=1}}
+  assert.ok(ilk.size>4,'sokak boş');assert.ok(yurudu,'kimse yürümüyor');
+  // park etmiş araç sürülen şeridin içinde kalmaz: gövdesiyle şerit arasında aracın yarı genişliği kadar yer var
+  let en=9;for(const a of H.ypark){let b=9;for(const q of H.yan)for(let i=1;i<q.length;i+=5){const d=Math.hypot(q[i]-a[0],q[i+2]-a[2]);if(d<9)b=Math.min(b,d-q[i+3])}en=Math.min(en,b)}assert.ok(en>1.5,'şeride çok yakın araç '+en)});

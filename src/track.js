@@ -4,7 +4,7 @@ import {Vector3,CatmullRomCurve3} from 'three';import {IST} from './istanbul.js'
 // engebe: bozuk yol [baş, son, dalga yüksekliği, sol, sağ] · kasis: [metre, yükseklik, 1 ise köprü derzi]
 const SU=([s,d,r])=>({k:'su',s,d,r}),KU=([s,d,r])=>({k:'kum',s,d,r}),KN=([s,d])=>({k:'koni',s,d});
 export const TRACKS=[
-{id:'neon',name:'Metropol',info:'Gün batımında şehir. Tünel, geniş bulvar, rampalar. Dengeli.',theme:'neon',shift:.045,
+{id:'neon',name:'Metropol',info:'Neon ışıklı gece şehri. Tünel, geniş bulvar, rampalar. Dengeli.',theme:'neon',shift:.045,
  P:[[-250,0,-205],[-60,0,-212],[130,0,-210],[270,2,-195],[345,6,-125],[320,10,-30],[215,12,12],[178,9,90],[250,5,165],[235,2,255],[110,0,280],[10,3,205],[-60,7,105],[-150,8,115],[-200,5,225],[-310,1,245],[-385,0,130],[-375,0,-90],[-335,0,-180]],
  w:[[0,11],[260,12.5],[360,11],[1560,11],[1650,13],[2120,13],[2210,11]],tunnel:[1890,2060],
  alt:{a:392,b:712,o:31,w:5.6,ease:88},

@@ -337,23 +337,10 @@ for sg_ in json.load(open('segment.json')):
     if q[:,0].size:ANA.append((q,d,tun+kop))
 print('köprü',KOPRU)
 # yan yollar ve sokaklar: gerçek yerlerinde, araziye serilmiş şerit
-def yanyol():
-    n=0
-    for sg_ in json.load(open('segment.json')):
-        if sg_['subtype']!='road' or sg_['class'] not in YANGEN:continue
-        q=noktalar(sg_['g']);d=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]
-        if d[-1]<4:continue
-        t=np.arange(0,d[-1]+3.9,4.);K=np.c_[np.interp(t,d,q[:,0]),np.interp(t,d,q[:,1])]
-        if kenar(K[:,0],K[:,1])[0].min()>200:continue
-        T_=np.gradient(K,axis=0);T_/=np.maximum(np.hypot(*T_.T),1e-6)[:,None];w=YANGEN[sg_['class']];nn=np.c_[-T_[:,1],T_[:,0]]*w;L_,R_=K-nn,K+nn;e0=kenar(K[:,0],K[:,1])[0];eL,eR=kenar(L_[:,0],L_[:,1])[0],kenar(R_[:,0],R_[:,1])[0];kent=(K[:,0]>-520)&(K[:,1]<700)&(evden(K[:,0],K[:,1])<60);y=np.maximum(np.maximum(zem(K[:,0],K[:,1]),zem(L_[:,0],L_[:,1])),zem(R_[:,0],R_[:,1]))+.16;y=np.convolve(np.r_[y[0],y,y[-1]],[.25,.5,.25],'valid');yk_=np.minimum(np.minimum(eL,eR),e0)<1.5;y=np.where(yk_,np.minimum(y,Y[kenar(K[:,0],K[:,1])[1]]+.05),y);u=np.array([a_ for a_ in(sg_['road_flags'] or []) if set(a_['values'])&{'is_tunnel','is_bridge'}],dtype=object);ar=[f['between'] or [0,1] for f in u];atla=np.array([any(a_<=v/d[-1]<=b_ for a_,b_ in ar) for v in t]);kj=kenar(K[:,0],K[:,1])[1];kos=(np.abs(T_[:,0]*TX[kj]+T_[:,1]*TZ[kj])>.82)&(np.minimum(np.minimum(eL,eR),e0)<13);kos=np.convolve(np.r_[kos[0],kos,kos[-1]].astype(float),[1,1,1],'valid')>1.5;yL,yR=zem(L_[:,0],L_[:,1])+.16,zem(R_[:,0],R_[:,1])+.16;yM=np.maximum((yL+yR)/2,zem(K[:,0],K[:,1])+.16);eg=np.clip((yR-yL)/2,-.22*w,.22*w);yM=np.maximum(yM,np.maximum(yL+eg,yR-eg));sm_=lambda q:np.convolve(np.r_[q[0],q,q[-1]],[.25,.5,.25],'valid');yM,eg=sm_(yM),sm_(eg);yk2=np.minimum(np.minimum(eL,eR),e0)<1.5;tav=Y[kj]+.05;yA=np.where(yk2,np.minimum(yM-eg,tav),yM-eg);yB=np.where(yk2,np.minimum(yM+eg,tav),yM+eg);bosL,bosR=yA-yL,yB-yR;ok=(np.minimum(np.minimum(eL,eR),e0)>.3)&(np.minimum(np.minimum(eL,eR),e0)<205)&~atla&~kos&(np.maximum(bosL,bosR)<2.6)
-        for i in range(len(t)-1):
-            if not(ok[i] and ok[i+1]):continue
-            tex='iz' if sg_['class']=='track' or(K[i,1]>1000 and sg_['class'] in('service','residential')) else 'sokak' if kent[i] else 'yanyol';a_,b_=(.2,.8) if tex=='iz' else(.1,.9);v0,v1=t[i]/26,t[i+1]/26;o=math.floor(v0);V=[(L_[i,0],yA[i],L_[i,1]),(R_[i,0],yB[i],R_[i,1]),(R_[i+1,0],yB[i+1],R_[i+1,1]),(L_[i+1,0],yA[i+1],L_[i+1,1])];x_=np.array(V);n+=1
-            dort(tex,sy(*K[i]),*V,[(a_,v0-o),(b_,v0-o),(b_,v1-o),(a_,v1-o)],(1-.42*golge(x_[:,0],x_[:,2])[:,None])*np.ones(3),(0,1,0),dek=0)
-            for p,r,b0,b1,ys in((V[0],V[3],bosL[i],bosL[i+1],-1),(V[1],V[2],bosR[i],bosR[i+1],1)):
-                if max(b0,b1)<.12:continue
-                nx=nn[i]*ys/w;q0,q1=max(b0,0)+.5,max(b1,0)+.5;dort('toprak',sy(*K[i]),p,r,(r[0]+nx[0]*q1*.8,r[1]-q1,r[2]+nx[1]*q1*.8),(p[0]+nx[0]*q0*.8,p[1]-q0,p[2]+nx[1]*q0*.8),[(0,0),(.9,0),(.9,q1/4.5),(0,q0/4.5)],(.80,.80,.70),(nx[0],.8,nx[1]),cift=1)
-    print('yan yol parçası',n)
+def yanyol():# çizim uretim/sokak.py'de; araziyle aynı boya gerektiği için zemin kurulduktan sonra çağrılır
+    def doku(sinif,K):kent=(K[:,0]>-520)&(K[:,1]<700)&(evden(K[:,0],K[:,1])<60);return['iz' if sinif=='track' or(K[i,1]>1000 and sinif in('service','residential')) else 'sokak' if kent[i] else 'yanyol' for i in range(len(K))]
+    def kenarlik(k,V,uv,n):V=np.array(V);U=V[:,[0,2]]/9.;dort('cim',k,*V,U-np.floor(U.mean(0)/8)*8,boya(np.array([n]*4,float),V[:,0],V[:,2])/isik(np.array([n]*4,float)),n)
+    return yukle('sokak','..','sokak.py').ser({**globals(),'kenarlik':kenarlik},doku)
 # ——— insanlar, atlar, çadırlar, park etmiş araçlar
 GIYSI=[(.90,.20,.16),(.18,.40,.78),(1.1,1.08,1.02),(1.0,.66,.16),(.22,.56,.38),(.56,.26,.54),(.18,.19,.24),(.86,.80,.66)]
 
@@ -450,15 +437,34 @@ for a_,b_ in KENTLER:
 # ——— köy çiti, yol kenarı taş duvar: Daşaltı
 for s0,s1,q in((8680,8750,1),(8570,8660,-1),(8480,8520,1),(8210,8300,-1),(8200,8270,1)):duvarcik(s0,s1,q,2.6,1.05)
 # ——— ŞUŞA yazısı: şehrin girişinde taş kaide üstünde beyaz harfler
-def yazi_susa(s,q,e):
-    x,z,a=yanda(s,q,e);v=at(s-42.);T=Yer(x,0,z,math.atan2(float(v[0])-x,float(v[2])-z));T.o[1]=max(float(zem(*T(o,0,0)[[0,2]])) for o in np.linspace(-9,9,7));k=s+ON;kutu(T,k,'sur',-9,9,-6,1.1,-.6,.6,(1.,1.,1.),6)
-    H={'S':[(0,0,1,.18),(0,.41,1,.18),(0,.82,1,.18),(0,.41,.24,.59),(.76,0,.24,.59)],'U':[(0,0,.24,1),(.76,0,.24,1),(0,0,1,.18)],'A':[(0,0,.24,.86),(.76,0,.24,.86),(.12,.82,.76,.18),(0,.36,1,.17)]}
-    for i,h in enumerate('SUSA'):
-        x0=6.9-i*4.1
-        for a_,b_,w,hh in H[h]:kutu(T,k,'duz',x0-(a_+w)*2.9,x0-a_*2.9,2.3+b_*3.6,2.3+(b_+hh)*3.6,-.35,.5,(1.12,1.12,1.10),9)
-        if h=='S':
-            for a_,b_,w,hh in[(.40,1.72,.22,.6),(.40,1.72,.42,.22),(.62,1.42,.20,.52),(.30,1.30,.52,.2)]:kutu(T,k,'duz',x0-(a_+w)*2.9,x0-a_*2.9,b_,b_+hh,-.35,.5,(1.12,1.12,1.10),9)
-    DOLU.append((x,z,9.5))
+def yazi_susa(s,q,e,boy=4.6,kal=.9,bak=46.):
+    """gerçek yazı tipinin çizgilerinden kabartma harfler, taş kaidenin üstünde, başlangıçtan gelene dönük"""
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    F=TTFont('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf');GS=F.getGlyphSet();CM=F.getBestCmap();BU_=1493;ol=boy/BU_;har=[];ilk=0.
+    for h in 'ŞUŞA':
+        g=GS[CM[ord(h)]];p=DecomposingRecordingPen(GS);g.draw(p);R=[];o=None
+        for op,a in p.value:
+            if op=='moveTo':R.append([a[0]]);o=a[0]
+            elif op=='lineTo':R[-1].append(a[0]);o=a[0]
+            elif op=='qCurveTo':
+                a=list(a);N_=[(a[m],((a[m][0]+a[m+1][0])/2,(a[m][1]+a[m+1][1])/2) if m<len(a)-2 else a[-1]) for m in range(len(a)-1)]
+                for c,e_ in N_:R[-1]+=[((1-t)**2*o[0]+2*t*(1-t)*c[0]+t*t*e_[0],(1-t)**2*o[1]+2*t*(1-t)*c[1]+t*t*e_[1]) for t in(.34,.67,1.)];o=e_
+        po=None
+        for r in R:r=Polygon(r).buffer(0);po=r if po is None else po.symmetric_difference(r)
+        har.append(shapely.affinity.affine_transform(po,[ol,0,0,ol,ilk*ol,0]));ilk+=g.width+90
+    en=ilk*ol;x,z,a=yanda(s,q,e);v=at(s-bak);T=Yer(x,0,z,math.atan2(float(v[0])-x,float(v[2])-z));T.o[1]=max(float(zem(*T(o,0,0)[[0,2]])) for o in np.linspace(-en/2,en/2,9));k=s+ON;kutu(T,k,'sur',-en/2-.5,en/2+.5,-6,.9,-.9,.9,(1.,1.,1.),6)
+    alt=min(p.bounds[1] for p in har);tb=.9-alt
+    for p in har:
+        for g in(p.geoms if hasattr(p,'geoms') else[p]):
+            for t in uclu(g):
+                for yz,n in((kal/2,1),(-kal/2,-1)):V=np.array([T(en/2-a_,tb+b_,yz) for a_,b_ in t]);nn=T.yon(0,0,n);ekle('duz',k,V,[(0,0),(.1,0),(0,.1)],isik([nn]*3)*np.array((1.62,1.64,1.66)),[0,1,2] if np.cross(V[1]-V[0],V[2]-V[0])@nn>0 else[2,1,0])
+            for h_ in[g.exterior,*g.interiors]:
+                c=np.array(orient(Polygon(h_),1.).exterior.coords);sg_=1 if h_ is g.exterior else -1
+                for(a_,b_),(c_,d_) in zip(c,c[1:]):
+                    l=math.hypot(c_-a_,d_-b_)
+                    if l>.01:dort('duz',k,T(en/2-a_,tb+b_,-kal/2),T(en/2-c_,tb+d_,-kal/2),T(en/2-c_,tb+d_,kal/2),T(en/2-a_,tb+b_,kal/2),u4,(.92,.93,.95),T.yon(-(d_-b_)/l*sg_,-(c_-a_)/l*sg_,0))
+    for o in np.arange(-en/2,en/2+.1,2.4):p=T(float(o),0,0);DOLU.append((float(p[0]),float(p[2]),1.6))
 # ——— Cıdır düzü: otlakta Qarabağ atları, atlılar, çadırlar
 for s,q,e,b,o in[(2010,1,16,0,1),(2060,1,26,0,0),(2120,1,12,1,0),(2126,1,16,1,0),(2210,1,20,0,1),(2290,1,13,0,1),(2335,1,22,0,0),(2400,1,15,0,1),(2470,1,12,1,0),(2476,1,15.5,1,0),(2560,1,18,0,1),(2620,1,26,0,0),(2690,1,15,0,1),(2800,1,13,1,0),(2806,1,16.5,1,0),(2814,1,13.5,1,0),(2930,1,24,0,1),(3010,1,14,0,0),(3110,1,19,0,1),(3220,1,15,0,1)]:
     x,z,a=yanda(float(s),q,e)
@@ -475,7 +481,7 @@ def bayrak(s,q,e,c=None):
     for i in range(3):p=[T(.05*q+math.sin(j*1.3)*.08,h_,-j*.62) for j,h_ in((i,3.9),(i+1,3.9),(i+1,5.1),(i,5.1))];dort('bayrak' if c is None else 'duz',k,*p,[(i/3,0),((i+1)/3,0),((i+1)/3,1),(i/3,1)] if c is None else u4,np.array(c or (1,1,1))*(1+.12*math.sin(i*1.3)),T.yon(1,0,0),cift=1)
 for a,b in((8,88),(2690,2800),(BITIS-150,BITIS+90)):
     for i,s in enumerate(np.arange(a,b,11)):
-        for q in(-1,1):(q>0 or not otmu(a)) and bayrak(float(s),q,1.9,None if i%3==0 else GIYSI[(i+(q>0)*3)%5])
+        for q in(-1,1):(q>0 or not otmu(a)) and not(q>0 and a==8 and s<58) and bayrak(float(s),q,1.9,None if i%3==0 else GIYSI[(i+(q>0)*3)%5])
 for a,b,q in((6,90,1),(6,86,-1),(BITIS-100,BITIS+60,1),(BITIS-60,BITIS+40,-1),(500,560,1),(770,840,-1),(1150,1210,1),(2690,2800,1),(3560,3610,-1)):
     for s in np.arange(a,b,1.1):
         if rr(0,1)<.66:
@@ -626,6 +632,7 @@ def yuzey(V2,I):
     V2=np.asarray(V2,float);x,z=V2[:,0],V2[:,1];y=yer(x,z);n=norm(x,z);V=np.c_[x,y,z];g=np.cross(V[I[1]]-V[I[0]],V[I[2]]-V[I[0]]);g=g/np.linalg.norm(g);tex=tur(g if g[1]>0 else -g,float(x.mean()),float(z.mean()));ekle(tex,sy(x.mean(),z.mean()),V,uvle(tex,V,g),boya(n,x,z)*RENK_[tex],I)
 RENK_=dict(cim=np.array((1.,1.,1.)),cayir=np.array((1.02,1.,.96)),yamac=np.array((1.,1.,.98)),orman=np.array((1.18,1.16,1.05)),kayalik=np.array((1.12,1.10,1.06)),avlu=np.array((1.,.99,.96)))
 
+yanyol()
 say=0;EM=EG<215
 for j in range(nz):
     for i in range(nx):
@@ -665,7 +672,6 @@ for q in(-1,1):
         def yf(x,y,z,d,S,q=q,kal=kal):e=np.abs(d)-W(S)[:,None];u=np.interp(S,SS,UCG[q])[:,None];k=sm(0,9,e)*(1-u)+sm(1,8,e)*u;return (y-np.interp(S,SS,UCD_[q])[:,None]*np.maximum(0,e-1)*u)*(1-k)+yer(x,z)*k-.05-np.where(e>10,.35,0)+(.17*sm(.01,.11,e) if kal else 0)
         m_=4. if kal else 9.;serit(tex,adimlar(float(a),float(b)),lambda s,of=of,q=q:[q*float(W(s))+o for o in of],yf,lambda x,z,m_=m_:(x/m_-np.round(x.mean()/m_),z/m_-np.round(z.mean()/m_)),9,(1.02,1.02,1.) if not kal else(.98,.97,.94),kaya=None if kal else('kayalik',46.,(1.12,1.10,1.06)))
 # uçurumun yola bakan yüzü kaya: çimen şeridinin altına iner
-yanyol()
 # yolun iki ucu: taş yığını ve bariyer
 for s in(-ON+1.,SON-1.):
     x,y,z,tx,tz=[float(v) for v in at(s)];T=Yer(x,y,z,math.atan2(tx,tz))
@@ -678,7 +684,9 @@ for a in json.load(open('water.json')):
     t=np.arange(0,d[-1],7.);K_=np.c_[np.interp(t,d,q[:,0]),np.interp(t,d,q[:,1])];e=kenar(K_[:,0],K_[:,1])[0]
     if e.min()>700:continue
     T_=np.gradient(K_,axis=0);T_/=np.maximum(np.hypot(*T_.T),1e-6)[:,None];w=3.2 if a['class']=='river' else .9;nn=np.c_[-T_[:,1],T_[:,0]]*w;L_,R_=K_-nn,K_+nn;g=lambda V:np.where(kenar(V[:,0],V[:,1])[0]<200,yer(V[:,0],V[:,1]),engin(V[:,0],V[:,1]));y=np.maximum(np.maximum(g(K_),g(L_)),g(R_))+.12
+    gL,gR=g(L_),g(R_)
     for i in range(len(t)-1):
+        if min(e[i],e[i+1])<200 and(abs(y[i+1]-y[i])>2. or max(y[j]-min(gL[j],gR[j]) for j in(i,i+1))>.55):continue# dik ya da yan yatan yerde su şeridi arazinin içinden parça parça çıkar
         if 2<min(e[i],e[i+1])<700:v0,v1=t[i]/12%1,t[i]/12%1+7/12;dort('dere',sy(*K_[i]),(L_[i,0],y[i],L_[i,1]),(R_[i,0],y[i],R_[i,1]),(R_[i+1,0],y[i+1],R_[i+1,1]),(L_[i+1,0],y[i+1],L_[i+1,1]),[(0,v0),(1,v0),(1,v1),(0,v1)],(.66,.80,.82),(0,1,0),**(dict(uz=1,kose=9300000+int(K_[i,0]//700)*50+int(K_[i,1]//700)) if e[i]>200 else {}))
 # ——— uzaklar: karşı yamaçlar, Topxana ormanı, Qarabağ sıradağları
 MX,MZ=(P[:,0].min()+P[:,0].max())/2,(P[:,1].min()+P[:,1].max())/2
