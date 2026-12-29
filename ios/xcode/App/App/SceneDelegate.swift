@@ -37,7 +37,7 @@ class OyunViewController: CAPBridgeViewController {
 
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
         // uygulama zaten tam ekran: sayfa ayrı bir tam ekran penceresi açamasın
-        configuration.preferences.isElementFullscreenEnabled = false
+        if #available(iOS 15.4, *) { configuration.preferences.isElementFullscreenEnabled = false }
         return super.webView(with: frame, configuration: configuration)
     }
 
