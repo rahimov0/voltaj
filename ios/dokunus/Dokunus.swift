@@ -38,12 +38,18 @@ final class Dokunus: XCTestCase {
         XCTAssertTrue(ad.waitForExistence(timeout: 10))
         ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); resim("2-klavye")
         bas("OYNA", "kur"); sleep(5); resim("3-ana")
+        // yazılan ad gerçekten geçti mi
+        let adVar = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Kenan'")).firstMatch.exists
+        print("[DOKUNUS] \(adVar ? "tamam" : "YAZILMADI") ad: Kenan"); XCTAssertTrue(adVar, "ad kutusuna yazı yazılmadı")
         bas("Garaj", "Garaj"); sleep(2); resim("4-garaj"); bas("Geri", "uy-geri")
         bas("Arkadaşlar", "Arkadaşlar"); bas("Geri", "uy-geri")
         bas("Ayarlar", "ayarb"); bas("TAMAM", "durdur")
         bas("DEĞİŞTİR", "uy-hk"); bas("Sahil Yolu", "Sahil Yolu")
         bas("YARIŞ", "go")
-        sleep(14); resim("yaris-ani")
+        sleep(6)
+        let fren = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'FREN'")).firstMatch
+        if fren.exists { fren.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 3); print("[DOKUNUS] uzun basıldı FREN") } else { print("[DOKUNUS] FREN bulunamadı") }
+        sleep(5); resim("yaris-ani")
         print("[DOKUNUS] gök \(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'GOK'")).firstMatch.label)")
     }
 }

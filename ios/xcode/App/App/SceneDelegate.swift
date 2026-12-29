@@ -38,8 +38,7 @@ class OyunViewController: CAPBridgeViewController {
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
         // uygulama zaten tam ekran: sayfa ayrı bir tam ekran penceresi açamasın
         if #available(iOS 15.4, *) { configuration.preferences.isElementFullscreenEnabled = false }
-        // uzun basınca yazı seçme ve büyüteç açılmasın
-        configuration.preferences.isTextInteractionEnabled = false
+        // isTextInteractionEnabled kapatılmaz: ad ve oda kodu kutularına yazı yazılamıyordu. Büyüteci kabuk.js ve kol.js engeller
         return super.webView(with: frame, configuration: configuration)
     }
 
