@@ -8,9 +8,10 @@
   var kisik=function(){try{return localStorage.getItem('voltaj.telses')==='0'}catch(e){return false}}; // ayarlardaki ses düğmesi müziği de susturur
   d.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#m-ses'))setTimeout(function(){M.ayarla(.2)},0)});
   var az=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var M=window.MUZ={x:null,buf:null,s:null,duzey:oku(),film:false,
+  // açılış filmi müzik ayarından bağımsızdır: müzik kapalıyken de film ve vuruş duyulur, sonra susar. Yalnız ayarlardaki ses düğmesi onu da susturur
+  var M=window.MUZ={x:null,buf:null,s:null,duzey:oku(),film:false,acilis:true,
     // nerede ne kadar duyulur: film tam, giriş yüksek, menü geride, yarışta yok
-    ses:function(){if(!this.duzey||d.hidden||kisik())return 0;var c=B.classList,v=this.film?.9:c.contains('yaris')?0:c.contains('giris')?.7:c.contains('son')?.3:.38;return Math.min(1,v*KAT[this.duzey])},
+    ses:function(){if(d.hidden||kisik())return 0;if(this.film||this.acilis&&!this.duzey&&B.classList.contains('giris'))return Math.min(1,.9*Math.max(1,KAT[this.duzey]));if(!this.duzey)return 0;var c=B.classList,v=c.contains('yaris')?0:c.contains('giris')?.7:c.contains('son')?.3:.38;return Math.min(1,v*KAT[this.duzey])},
     // müziğin şu an olması gereken yeri: film sürerken filmin saniyesi, sonra vuruş
     yer:function(){return this.film?v.currentTime:VUR},
     ayarla:function(sn){var x=this.x,g=this.g,t=this,h;if(!x)return;h=this.ses();clearTimeout(this.z);
@@ -39,18 +40,18 @@
   ['touchend','click'].forEach(function(n){d.addEventListener(n,function(){uyandir()},{capture:true,passive:true})});
   d.addEventListener('visibilitychange',function(){if(d.hidden){M.ayarla(.1);setTimeout(function(){if(d.hidden&&M.x)M.x.suspend().catch(function(){})},250)}else{uyandir();M.ayarla(.4)}});
   setInterval(function(){M.bak()},300);
-  var sb='';new MutationObserver(function(){var c=B.className;if(c!==sb){sb=c;if(!M.film)M.ayarla(B.classList.contains('yaris')?1.2:.8)}}).observe(B,{attributes:true,attributeFilter:['class']});
+  var sb='';new MutationObserver(function(){var c=B.className;if(c!==sb){sb=c;if(c.indexOf('giris')!==0)M.acilis=false;if(!M.film)M.ayarla(B.classList.contains('yaris')?1.2:.8)}}).observe(B,{attributes:true,attributeFilter:['class']});
 
   var F=d.createElement('div'),v=d.createElement('video'),gec=d.createElement('button'),bitti=false,basladi=false;
   F.id='uy-film';v.muted=v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('aria-hidden','true');
   gec.type='button';gec.textContent='GEÇ';F.append(v,gec);H.classList.add('film');B.insertBefore(F,B.firstChild);
   var bitir=function(){
-    if(bitti)return;bitti=true;M.film=false;
+    if(bitti)return;bitti=true;M.film=false;if(!basladi)M.acilis=false;
     // vuruş: müzik hangi noktadaysa vuruşa alınır. Film kendiliğinden bittiyse zaten oradadır
     var vur=function(){
       if(!H.classList.contains('uyg')&&vur.n++<60)return void setTimeout(vur,100); // arayüz hazır değilse son kare durur
       if(!M.s||vur.n>1||F.atla||az)M.cal(VUR);else M.ayarla(1.5); // müzik henüz hazır değilse bekçi başlatır
-      H.classList.remove('film');H.classList.add('vurus');v.pause();F.classList.add('bit');setTimeout(function(){v.removeAttribute('src');v.load();F.remove()},700);setTimeout(function(){H.classList.remove('vurus')},2400)};
+      H.classList.remove('film');H.classList.add('vurus');setTimeout(function(){M.acilis=false;M.ayarla(1.8)},3200);v.pause();F.classList.add('bit');setTimeout(function(){v.removeAttribute('src');v.load();F.remove()},700);setTimeout(function(){H.classList.remove('vurus')},2400)};
     vur.n=0;vur()};
   F.addEventListener('click',function(e){e.stopPropagation();F.atla=1;bitir()});
   if(az||location.hash.length>1){bitir();return}

@@ -320,7 +320,9 @@ Pist dosyalarındaki (`public/v/h`) yol, bordür, beton blok ve beton resimleri 
 
 ## Otomatik kalite
 
-Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca kare süresine bakar: önce çözünürlüğü, işe yararsa ayrıntı basamağını indirir. Telefonun kendi 30 kare sınırı (düşük güç modu, ısınma) yavaşlık sayılmaz: sınır lobide ölçülür, yarışta başlarsa birkaç denemeden sonra anlaşılır ve kalite geri verilir. Kasan bir çözünürlüğe yeniden çıkılmaz. Tuvalin boyu yalnız çizimden hemen önce değişir (`boyla()`, `src/hafif.js`), yoksa ekrana siyah kare çıkar. Testi `test/kalite.test.mjs`.
+Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca kare süresine bakar. Art arda iki yavaş ölçümde önce çözünürlüğü, işe yaramıyorsa ayrıntı basamağını indirir. Telefonun kendi 30 kare sınırı (düşük güç modu, ısınma) yavaşlık sayılmaz: sınır lobide ölçülür, yarışta başlarsa kodun bir karedeki süresinden anlaşılır ve kalite geri verilir. En alta inmek hızlandırmıyorsa bütün kalite geri gelir, görüntü boşuna kötü kalmaz. Telefon rahatlayınca önce çözünürlük, sonra ayrıntı geri çıkar; kasan bir değer o yarışta yeniden denenmez, her yarışın başında bu yasaklar silinir. Tuvalin boyu yalnız çizimden hemen önce değişir (`boyla()`, `src/hafif.js`), yoksa ekrana siyah kare çıkar. Testi `test/kalite.test.mjs`.
+
+Yarış başlamadan, yükleme ekranının arkasında `isit()` (`src/hafif.js`) yolun birkaç yerini, dumanı ve alt kalite basamaklarını birer kez çizer: ekran kartı bunları ilk çizdiği anda hazırlar, yapılmazsa ilk karelerde ve kalite değişirken oyun takılır.
 
 ## Motor sesleri
 

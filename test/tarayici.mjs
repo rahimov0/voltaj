@@ -204,6 +204,21 @@ await dene('modlar arasında link açmadan geçilir: telefon, TV, arkadaş; yeni
   assert.deepEqual([...a.hata,...c.hata,...tv.hata],[]);for(const q of [a,c,tv])await q.c.close();
 });
 
+await dene('son oyuna dön düğmesi yalnız o oyun hâlâ açıksa görünür',async()=>{
+  const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad=i=>`localStorage['voltaj.ad']='${i}'`,W={timeout:40000},gor=p=>p.evaluate(()=>getComputedStyle(document.getElementById('sonb')).display!=='none');
+  const a=await sayfa('kol.html?'+M,TEL,ad('Ali'),ag);await a.p.tap('#kur');await a.p.waitForFunction(()=>K.oda&&K.oda.net&&K.oda.net.fp,0,W);const oda=await a.p.evaluate(()=>K.oda.room+'.0.'+K.oda.net.fp);
+  const c=await sayfa('kol.html?'+M+'#'+oda,TEL,ad('Can'),ag);await c.p.waitForFunction(()=>document.body.classList.contains('lobi'),0,W);
+  await c.p.evaluate(()=>{const e=document.querySelector('#s-davet [data-ayril]');e.click();e.click()});await c.p.waitForSelector('#sonb',{state:'visible'});
+  // uygulama sonradan yeniden açıldı: arkadaşın oyunu sürüyorsa düğme gelir, soruyu soran oyuna katılmış sayılmaz
+  const eskit=dk=>c.p.evaluate(dk=>{const s=JSON.parse(localStorage['voltaj.son']);s.t=Date.now()-dk*6e4;localStorage['voltaj.son']=JSON.stringify(s)},dk),yenile=()=>c.p.goto(U+'kol.html?'+M);
+  await eskit(5);await yenile();await c.p.waitForSelector('#sonb',{state:'visible'});assert.equal(await a.p.evaluate(()=>K.oda.canli().length),1);
+  // yarım saatten eskiyse oyun açık olsa da gelmez
+  await eskit(31);await yenile();await c.p.waitForTimeout(2500);assert.equal(await gor(c.p),false);
+  // arkadaş oyunu kapattı
+  await eskit(5);await a.p.close();await yenile();await c.p.waitForTimeout(9000);assert.equal(await gor(c.p),false);
+  assert.deepEqual([...a.hata,...c.hata],[]);for(const q of [a,c])await q.c.close();
+});
+
 await dene('eğim: dinleyici açılır, kapanınca kalkar, düz ayarı çalışır',async()=>{
   const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,egimHazir);
   for(let i=0;i<3;i++){await bas(p,'m-egim');await p.evaluate(()=>salla(1,1));assert.equal(await p.evaluate(()=>DN),1);await bas(p,i%2?'y-tus':'y-kay');assert.equal(await p.evaluate(()=>DN),0)}
