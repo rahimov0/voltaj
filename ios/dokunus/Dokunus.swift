@@ -35,6 +35,8 @@ final class Dokunus: XCTestCase {
         print("[DOKUNUS] ekran \(app.windows.firstMatch.frame)")
         app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch.tap(); sleep(1)
         let ad = app.textFields.firstMatch
+        // ilk dokunuş kaybolduysa kayda yazılır, ikinci kez basılır
+        if !ad.waitForExistence(timeout: 10) { print("[DOKUNUS] BAŞLAMAK ilk dokunuşta açılmadı | \(tik())"); resim("1b-giris"); let b = app.buttons["BAŞLAMAK İÇİN DOKUN"].firstMatch; if b.exists { b.tap() } }
         XCTAssertTrue(ad.waitForExistence(timeout: 10))
         ad.tap(); sleep(1); ad.typeText("Kenan"); sleep(1); let yazilan = ad.value as? String ?? ""; print("[DOKUNUS] \(yazilan == "Kenan" ? "tamam" : "YAZILMADI") ad: \(yazilan)"); XCTAssertEqual(yazilan, "Kenan"); resim("2-klavye")
         bas("OYNA", "kur"); sleep(5); resim("3-ana")
