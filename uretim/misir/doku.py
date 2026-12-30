@@ -131,6 +131,39 @@ def kaplama(n=512):# Kefren'in tepesinde kalan düzgün kaplama taşı
 def kaya(n=1024):
     """Sfenks'in ve platonun ana kayası: yatay katmanlar, yumuşak katman içe aşınmış. 1 karo 16 m"""
     y=np.arange(n)/n*2*math.pi;w=nz(n,n,90,14)*.5;f=np.sin(y[:,None]*7+w*2)+.6*np.sin(y[:,None]*17+w*3+1)+.4*np.sin(y[:,None]*31+w*4);h=f*.7+nz(n,n,18,5)*.7+nz(n,n,4)*.3;return resim(np.zeros((n,n,3))+rk(202,170,122)+(f*8)[...,None]*rk(1,1,.8)+np.clip(isikli(gf(h,1.,mode='wrap'),20),-46,30)[...,None]*rk(1,.93,.8)+nz(n,n,1)[...,None]*6)
+def kumtas(n=512):
+    """Sfenks'in yüzeyi: pürüzlü, ince çatlaklı, yatay damarlı sert kireçtaşı; rengi ağın kendi boyasından gelir"""
+    y=np.arange(n)/n*2*math.pi;w=nz(n,n,60,16)*.6;f=.6*np.sin(y[:,None]*9+w*3)+.5*np.sin(y[:,None]*23+w*5);h=f*.35+nz(n,n,9)*.55+nz(n,n,3)*.45;c=np.abs(nz(n,n,34,40));a=np.zeros((n,n,3))+rk(214,198,172)+(f*4)[...,None]+np.clip(isikli(gf(h,.8,mode='wrap'),16),-40,28)[...,None]+nz(n,n,.8)[...,None]*6;return resim(a*(1-.07*np.exp(-(c/.05)**2))[...,None])
+def isim(n=1024):
+    """cepheden dışarı taşan ışıklı dükkân tabelaları: 4 x 4 göz, göz 256 x 128"""
+    im=Image.new('RGB',(n,n//2));g=ImageDraw.Draw(im);w,h=n//4,n//8
+    for k in range(16):
+        x,y=k%4*w,k//4*h;ad,c=DUK[k%len(DUK)];ac=k%3==1;z=(246,240,222) if ac else tuple(min(255,int(v*1.15)) for v in c);g.rectangle((x,y,x+w,y+h),fill=z);g.rectangle((x+6,y+6,x+w-7,y+h-7),outline=c if ac else (255,226,140),width=5);yazi(g,x+w//2,y+h//2-2,ad,64,c if ac else (255,252,238),w-40)
+    return im
+def dukkan2(n=1024):
+    """ikinci dükkân dizisi: meyve sebze tezgâhı, kahve, eczane, telefoncu, fırın. 24 x 9,2 m karonun iki sırası"""
+    im=resim(_duvar(n,(206,190,164),4));g=ImageDraw.Draw(im);w=n//4;L=n//2;S_=[('خضار وفاكهة',(40,122,54),'meyve'),('قهوة',(96,54,30),'kahve'),('صيدلية',(20,130,84),'cam'),('مخبز',(206,132,44),'ekmek'),('موبايلات',(24,96,186),'cam'),('عصير قصب',(92,158,40),'meyve'),('كشري',(200,40,34),'kahve'),('ذهب',(168,122,24),'cam')]
+    for k,(ad,c,t) in enumerate(S_):
+        x,y=k%4*w,k//4*L;ic=(62,50,40) if t!='cam' else (196,214,220);g.rectangle((x+8,y+30,x+w-8,y+136),fill=c);g.rectangle((x+13,y+35,x+w-14,y+131),outline=(255,236,170),width=4);yazi(g,x+w//2,y+82,ad,76,(255,252,236),w-44);g.rectangle((x+14,y+146,x+w-14,y+L),fill=ic)
+        if t=='meyve':
+            for r in range(5):
+                yy=y+270+r*48;q=x+18
+                while q<x+w-60:
+                    f=rn.choice([(226,60,40),(246,150,30),(250,206,50),(104,168,52),(150,40,70),(236,110,40),(70,130,50)]);b=rn.randint(36,56);g.rectangle((q,yy,q+b,yy+44),fill=(120,84,48));[g.ellipse((q+2+i*9,yy-6+j*10,q+13+i*9,yy+5+j*10),fill=tuple(int(v*rn.uniform(.82,1.12))%256 if v*1.12<255 else v for v in f)) for j in range(3) for i in range(max(1,b//9-1))];q+=b+3
+            [g.line((x+30+i*40,y+150,x+30+i*40,y+176+rn.randint(0,40)),fill=(230,200,60),width=10) for i in range(5)]
+        elif t=='kahve':
+            g.rectangle((x+14,y+146,x+w-14,y+230),fill=(252,206,120));[g.ellipse((x+30+i*62,y+160,x+56+i*62,y+190),fill=(255,246,206)) for i in range(4)]
+            for i in range(3):q=x+30+i*74;g.rectangle((q,y+L-86,q+50,y+L-78),fill=(200,170,110));g.line((q+25,y+L-78,q+25,y+L-10),fill=(170,140,90),width=6);g.ellipse((q+8,y+L-190,q+42,y+L-150),fill=(150,108,76));g.rectangle((q+4,y+L-150,q+46,y+L-88),fill=rn.choice([(226,226,220),(70,96,140),(150,60,50),(90,120,90)]))
+        elif t=='ekmek':
+            for r in range(4):
+                yy=y+200+r*72;g.rectangle((x+20,yy+46,x+w-20,yy+52),fill=(170,130,80));[g.ellipse((x+24+i*34,yy+18,x+56+i*34,yy+46),fill=(214+rn.randint(-14,14),156,84)) for i in range(6)]
+        else:
+            g.rectangle((x+20,y+152,x+w-20,y+172),fill=(255,255,250))
+            for r in range(4):yy=y+196+r*74;g.rectangle((x+24,yy+50,x+w-24,yy+56),fill=(150,170,176));[g.rectangle((x+28+i*26,yy+50-rn.randint(18,42),x+48+i*26,yy+50),fill=rn.choice([(255,255,255),c,(236,190,70),(90,110,130),(214,80,80)])) for i in range(7)]
+            g.line((x+w//2,y+172,x+w//2,y+L),fill=(120,130,136),width=6)
+        t2=[(200,44,38),(30,110,80),(36,84,150),(226,150,40)][k%4]
+        if k%2==0:[g.polygon([(x+4+q*31,y+136),(x+4+(q+1)*31,y+136),(x+(q+1)*32,y+196),(x+q*32,y+196)],fill=t2 if q%2 else (244,238,220)) for q in range(8)]
+    return im.transpose(Image.FLIP_LEFT_RIGHT)
 def kabartma(n=512):# tapınak duvarı: büyük kesme taş, tek tük kabartma
     im=resim(np.asarray(kaplama(n)).astype(float)*.96);g=ImageDraw.Draw(im);k=(158,130,92)
     for j in range(2):
@@ -161,12 +194,8 @@ def levhalar():
     x=1536;g.rectangle((x,y,x+255,y+255),fill=(196,176,140));g.polygon([(x+128,y+10),(x+250,y+240),(x+6,y+240)],fill=(206,34,34));g.polygon([(x+128,y+52),(x+212,y+216),(x+44,y+216)],fill=b)
     d=(x+78,y+150);g.ellipse((d[0]+14,d[1]-4,d[0]+78,d[1]+30),fill=SI);g.ellipse((d[0]+32,d[1]-24,d[0]+60,d[1]+12),fill=SI);[g.line((d[0]+q,d[1]+20,d[0]+q,d[1]+60),fill=SI,width=6) for q in(20,30,64,74)];g.line((d[0]+72,d[1]+12,d[0]+92,d[1]-6,d[0]+92,d[1]-30),fill=SI,width=8);g.ellipse((d[0]+86,d[1]-40,d[0]+108,d[1]-26),fill=SI)
     x=1792;g.rectangle((x,y,x+255,y+255),fill=(150,140,120));g.ellipse((x+8,y+8,x+248,y+248),fill=(206,30,34));g.ellipse((x+36,y+36,x+220,y+220),fill=b);yaz(x+128,y+130,'60',110,SI,170);return im
-def afis(n=1024):
-    """dam üstü reklam panoları: marka yok, genel sözler. 4 kare"""
-    im=Image.new('RGB',(n,n//2));g=ImageDraw.Draw(im);w=n//2;h=n//4
-    for k,(z,t,u,c) in enumerate((((198,40,36),'شاي مصري','ŞAY',(255,232,170)),((20,96,156),'رحلات النيل','NILE CRUISE',(240,248,252)),((236,170,40),'عصير مانجو','MANGO',(120,40,20)),((34,110,70),'أرض الأهرامات','GIZA TOURS',(250,240,200)))):
-        x,y=k%2*w,k//2*h;[g.line((x,y+q,x+w,y+q),fill=tuple(int(v*(1.12-.35*q/h)) if v*(1.12-.35*q/h)<255 else 255 for v in z)) for q in range(h)];yazi(g,x+w*.5,y+h*.36,t,92,c,w-60);g.text((x+w*.5,y+h*.76),u if u!='ŞAY' else 'TEA',font=F(54),fill=c,anchor='mm')
-    return im
+def afis():# panolar Dubai'ninkiyle aynı düzende, sözleri başka
+    return B.afis([((198,40,36),'شاي مصري','EGYPTIAN TEA',(255,232,170),'cay'),((18,92,158),'رحلات النيل','NILE CRUISE',(244,250,252),'yelken'),((244,168,30),'عصير مانجو','FRESH MANGO',(120,40,16),'top'),((30,112,76),'أرض الأهرامات','GIZA TOURS',(252,240,196),'piramit'),((92,38,112),'ليالي القاهرة','CAIRO NIGHTS',(255,214,120),'ay'),((14,150,160),'شواطئ البحر الأحمر','RED SEA',(255,252,236),'dalga'),((228,92,40),'مطعم أبو الهول','GRILL & KOSHARI',(255,244,214),'piramit'),((24,30,52),'VOLTAJ','GRAND PRIX',(120,222,255),'cizgi')])
 def bayrak(n=256):# kırmızı, beyaz, siyah; ortada altın kartal
     im=Image.new('RGB',(n,n//2),(206,17,38));g=ImageDraw.Draw(im);h=n//6;g.rectangle((0,h,n,2*h),fill=(246,246,244));g.rectangle((0,2*h,n,3*h+2),fill=(16,16,16));x,y=n//2,n//4;G_=(192,147,0);g.polygon([(x-15,y-14),(x-5,y-8),(x,y-17),(x+5,y-8),(x+15,y-14),(x+11,y+8),(x,y+16),(x-11,y+8)],fill=G_);return im
 def yelken(n=256):# feluka yelkeni: kirli beyaz, dikişli
@@ -179,7 +208,7 @@ def gok(GN,sis,W=2048,H=512):
     a=rk(*[v*255 for v in sis])*(1-q[...,None])+rk(84,142,204)*q[...,None];a=a*np.ones((1,W,1));a=a+(np.exp(-(el/.22)**2)*np.clip(d,0,1)**1.4*.5)[...,None]*(rk(255,236,196)-a)
     gy=math.asin(GN[1])/(math.pi/2);r=np.hypot((np.angle(np.exp(1j*(az-s))))[None]*np.cos(gy*1.57),(el-gy)*1.57);a=a+(np.exp(-(r/.44)**2)*.5)[...,None]*(rk(255,244,216)-a)+(np.exp(-(r/.12)**2)*.85)[...,None]*(rk(255,252,238)-a);a=np.where((r<.034)[...,None],rk(255,254,248),a)
     b=nz(H,W,7,60)*.8+nz(H,W,3,26)*.5+nz(H,W,26,150)*.9;m=np.clip((b-.7)*.55,0,1)*np.exp(-((el-.42)/.24)**2);a=a+(m*.6)[...,None]*(rk(255,252,246)-a);e=np.clip((el-.02)/.05,0,1);return resim(rk(*[v*255 for v in sis])*(1-e[...,None])+a*e[...,None])
-def cepheler():return dict(tugla=apartman((166,96,70),(168,158,142),tugla=1,klima=.16,camasir=.2),sivali=apartman((206,184,150),(180,164,140)),gri=apartman((186,176,160),(160,150,136),klima=.45),hidiv=hidiv(),otel=cam((120,112,92),(196,182,156),(214,200,174),kat=.42,yatay=20),camli=cam((92,122,136),(60,78,88),(196,200,196)),dukkan=dukkan(),muze=muze(),dam=dam(),blok=blok(),kaplama=kaplama(),kaya=kaya(),kabartma=kabartma(),afis=afis())
+def cepheler():return dict(tugla=apartman((166,96,70),(168,158,142),tugla=1,klima=.16,camasir=.2),sivali=apartman((206,184,150),(180,164,140)),gri=apartman((186,176,160),(160,150,136),klima=.45),hidiv=hidiv(),otel=cam((120,112,92),(196,182,156),(214,200,174),kat=.42,yatay=20),gul=apartman((214,150,124),(236,214,190),klima=.2,camasir=.16),mavi=apartman((142,176,184),(232,230,220),klima=.25),camli=cam((92,122,136),(60,78,88),(196,200,196)),dukkan=dukkan(),dukkan2=dukkan2(),muze=muze(),dam=dam(),blok=blok(),kaplama=kaplama(),kaya=kaya(),kabartma=kabartma(),afis=afis())
 if __name__=='__main__':
     L=[*cepheler().values(),yol(),plato(),izkum(),kum(),toprak(),cim(),tas(),su(),beton(),bayrak(),yelken(),kafes(),gok(np.array([.7,.55,.4]),[.85,.82,.76]),levhalar()]
     T=Image.new('RGB',(7*330,4*330))
