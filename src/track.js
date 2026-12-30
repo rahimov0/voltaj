@@ -99,6 +99,8 @@ export const ucurum=(s,q)=>{if(T.ucurum)for(const u of T.ucurum)if(u[2]===q&&s>u
 // o kenarda araç merkezinin duvardan ne kadar taşabileceği: uçurumda PAY kadar, bariyer yeniden başlamadan önce yumuşakça sıfırlanır
 export const PAY=2.05,acik=(s,q)=>{const u=ucurum(s,q);return u?PAY*Math.min(1,Math.max(0,(u[1]-s)/16)):0};
 const onRamp=(r,s,d)=>{const u=wrap(s-r.s);return u<=r.l&&Math.abs(d-r.d)<=r.w?u/r.l:-1};
+// rampanın u metresindeki yükseklik ve eğim (bir metrede kaç metre)
+export const rampaY=(r,u)=>{const k=Math.max(0,Math.min(1,u/r.l));return r.h*k*k*(1.55-.55*k)},rampaE=(s,d)=>{for(const r of T.ramps){const k=onRamp(r,s,d);if(k>=0)return r.h*k*(3.1-1.65*k)/r.l}return 0};
 // zemin yüksekliği (yol + rampa); yıkık köprüde boşluk
 export function ground(s,d,y){for(const r of T.ramps){const u=onRamp(r,s,d);if(u>=0)return y+r.h*u*u*(1.55-.55*u)}const g=T.alt&&T.alt.gap;if(g&&s>g[0]&&s<g[1]&&span(s,d).alt)return y-60;return y}
 // bozuk yolda zeminin ince dalgası (metre). bozuk(): yolun o yerde ne kadar bozuk olduğu, 0-1
