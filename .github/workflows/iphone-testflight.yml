@@ -62,18 +62,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/anahtar"
           (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/anahtar/key.p8")
-      - name: Derle ve imzala
+      # Burada imzalanmaz: her çalışma yeni bir geliştirici sertifikası açıp hesabın sınırını dolduruyordu.
+      # Dağıtım imzasını bir sonraki adımda Apple'ın bulut sertifikası atar.
+      - name: Derle
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           xcodebuild -version
           xcodebuild archive -project ios/xcode/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Voltaj.xcarchive" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/anahtar/key.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             > "$RUNNER_TEMP/derleme.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/derleme.log" | head -40; exit 1; }
       - name: TestFlight'a gönder
         env:
