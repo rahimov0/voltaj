@@ -200,7 +200,7 @@ Yan sokaklarda da hayat vardır (yalnız serbest gezintide): sokağın kenarınd
 
 - Öteki haritalarda insanların yerini `uretim/yasam.mjs` pist dosyasındaki üçgenlerden bulur: `node uretim/yasam.mjs 0 1 2 3 4 5 6`. Çiftlik ve Erzurum kurucularının koyduğu seyirciler (`H.tohum`) de buradan geçer.
 - `src/canli.js`: insanlar. Yürür, bekler, telefona bakar, el sallar, alkışlar, üstüne gelen araçtan ve kornadan kaçar. Yalnız görüntüdür, her telefon kendininkini hesaplar, yarışa karışmaz, kimseye çarpılmaz. Kemikler köşe gölgelendiricisinde oynar, on altı kişi tek çizimdir.
-- `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir.
+- `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir. Harita açılırken `oturt()` her aracın dört tekerinin altındaki zemini haritanın üçgenlerinden okur, araç yokuşa göre yatar; haritaya araç eklerken eğim yazmak gerekmez.
 - Serbest gezintide trafik: `src/sim.js` içindeki `surucu()` ve `akisaKoy()`. Sekiz araç kendi şeridinde gider, virajda yavaşlar, öndekine çarpmadan durur, yolu tıkayana korna çalar. Oyuncudan uzaklaşan araç görünmeyecek kadar uzağa yeniden konur. Gerçekte tek yönlü olan İstanbul ve Kadıköy yollarında karşıdan gelen olmaz.
 - Test: `node --test test/canli.test.mjs`.
 
@@ -361,6 +361,7 @@ Ayarlarda üç biçim vardır: parmakla kaydırma, yeri sabit sağ sol tuşları
 - Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.
 - Asfalt pistlerde bunların görüntüsü `src/yer.js` ile çalışırken kurulur, iki grafik motoru da aynı köşeleri çizer. Çiftlikte zemin `p4.bin` içindedir.
 - Araçlar birbirine dönük kutu olarak çarpar (`degme`), itme birkaç kareye yayılır ve dönme sınırlıdır (`it`). Yeni araç ya da ölçü eklenirse `test/sim.test.mjs` içindeki çarpışma testi bunu bütün yönlerden dener.
+- Araç, altındaki zemine yatar: önü `c.pitch`, yanı `c.yat` (yol eğimi, rampa ve yan sokağın yana eğimi birlikte). Rampanın yanı ve arkası `rampa()` içinde duvardır; rampa ile yol kenarı arasına araç sığmıyorsa araç rampaya yönlenir, ucunda ya da yanında tekeri boşta kalan yavaş araç kayıp iner. Denemesi `test/rampa.test.mjs`.
 
 ## Kod
 
