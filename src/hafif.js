@@ -65,8 +65,9 @@ void main(){mat4 m=uW[int(p.w+.5)];vec3 q=p.xyz*uX,o=n.xyz;float ez=0.;
  vec3 g=texture2D(t,u).rgb,s=mix(Y,g*(.50+.80*g),smoothstep(-.07,.015,ry));float az=0.;
  if(ry>-.12&&ry<.62&&cl>.12){az=atan(r.z,r.x);float sl=ho(dot(P.xz,vec2(.071,.053))+az*5.),h=.06+.52*sl*sl;s=mix(s,uF.rgb*vec3(.27,.28,.26),smoothstep(h+.025,h-.025,r.y)*smoothstep(-.10,.0,ry)*.80);}
  if(ry>.2&&cl>.12){vec2 ta=P.xz+r.xz*(11./ry);s*=mix(1.,.45+.85*smoothstep(.35,.65,ho(dot(ta,vec2(.115,.083)))),smoothstep(.2,.5,ry));}
- // gece: tepeden akan sokak lambaları ve ufukta iki renkli neon
- if(uN>.5&&cl>.12){vec2 a=(P.xz+r.xz*(8./max(r.y,.12)))/vec2(15.,15.),b=fract(a)-.5;float l=exp(-dot(b,b)*34.)*smoothstep(.12,.34,r.y),z=ho(az*2.2+dot(P.xz,vec2(.045,.038)));s+=mix(vec3(1.,.82,.58),vec3(.72,.80,1.),step(.6,hh(floor(a))))*l*1.5+mix(vec3(.15,.62,1.),vec3(1.,.22,.72),smoothstep(.35,.65,z))*exp(-pow((r.y-.07)*13.,2.))*(.35+.65*z)*1.05;}
+ // gece: tepeden akan sokak lambaları ve ufukta iki renkli neon. Her biri yalnız göründüğü açıda hesaplanır
+ if(uN>.5&&cl>.12){if(ry>.12){vec2 a=(P.xz+r.xz*(8./ry))/15.,b=fract(a)-.5;float l=dot(b,b);if(l<.2)s+=mix(vec3(1.,.82,.58),vec3(.72,.80,1.),step(.6,hh(floor(a))))*exp(-l*34.)*smoothstep(.12,.34,ry)*1.5;}
+  float n=(ry-.07)*13.;n*=n;if(n<7.){float z=ho(az*2.2+dot(P.xz,vec2(.045,.038)));s+=mix(vec3(.15,.62,1.),vec3(1.,.22,.72),smoothstep(.35,.65,z))*exp(-n)*(.35+.65*z)*1.05;}}
  float d=max(dot(r,uU),0.),d2=d*d,d8=d2*d2*d2*d2,gu=0.;if(d>.9){float p=pow(d,90.),p2=p*p;p2*=p2;gu=p2*p2*2.2+p*.22;}
  if(vB>2.5){float z=.72+.28*smoothstep(-.2,.5,sin(vQ.y*105.));c*=z*(.7+.45*nv);c+=vec3(.10,.0,.0)+vec3(.0,.34,.24)*smoothstep(.10,.13,vC.g)*nv*nv*z;}
  else if(vB>1.5){float z=smoothstep(.35,.95,nv);z*=z;c=mix(s*.62+vec3(.05,.055,.065),vC*(1.12+.5*uN),.18+.82*z)*(1.-uI*.8);}
