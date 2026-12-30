@@ -50,6 +50,10 @@ final class Dokunus: XCTestCase {
         sleep(6)
         let fren = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'FREN'")).firstMatch
         if fren.exists { fren.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 3); print("[DOKUNUS] uzun basıldı FREN") } else { print("[DOKUNUS] FREN bulunamadı") }
+        let elf = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'FRENİ' OR label BEGINSWITH 'EL'")).firstMatch
+        if elf.exists { elf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2) } else { print("[DOKUNUS] EL FRENİ bulunamadı") }
+        let elfYazi = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ELF'")).firstMatch
+        print("[DOKUNUS] \(elfYazi.exists ? "tamam" : "OLMADI") EL FRENİ: \(elfYazi.exists ? elfYazi.label : "")")
         sleep(5); resim("yaris-ani")
         print("[DOKUNUS] gök \(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'GOK'")).firstMatch.label)")
     }
