@@ -2,7 +2,7 @@
 import {createRequire} from 'module';import fs from 'fs';import path from 'path';import http from 'http';import {buildSync} from 'esbuild';
 const {chromium}=createRequire(process.env.NODE_MODULLER||'/opt/node22/lib/node_modules/')('playwright'),K=path.resolve(import.meta.dirname,'..');
 const js=buildSync({stdin:{contents:`import {Showroom} from './src/render.js';import {loadCar} from './src/assets.js';import {CARS} from './src/sim.js';import * as T from 'three';
-const RENK=[0,5,4,4,3,1,10,2,4,10,2,4,3,3,5,9,1,4,0,10,3,4,2,0,1];const K=CARS.map(c=>c.id);
+import {RENK} from './src/gorunum.js';const K=CARS.map(c=>c.id);
 window.araclar=async()=>{await loadCar(true);const cv=document.createElement('canvas');cv.style.cssText='width:640px;height:360px;position:fixed';document.body.append(cv);const s=new Showroom(cv);s.yer.visible=false;s.r.toneMappingExposure=1;const O={};
  for(let i=0;i<K.length;i++){const al=b=>{s.s.background=new T.Color(b);s.set({car:i,col:RENK[i]??0,rim:0,kap:0,neon:0,nit:0});s.a=.72;s.son='';s.draw(0);const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.drawImage(cv,0,0,640,360);return g.getImageData(0,0,640,360)};const A=al('#000000'),B=al('#ffffff'),d=A.data,e=B.data;let x0=640,x1=0,y0=360,y1=0;
   for(let p=0;p<d.length;p+=4){const a=255-Math.max(0,Math.min(255,((e[p]-d[p])+(e[p+1]-d[p+1])+(e[p+2]-d[p+2]))/3));for(let k=0;k<3;k++)d[p+k]=a?Math.min(255,d[p+k]*255/a):0;d[p+3]=a;if(a>40){const n=p/4,x=n%640,y=n/640|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}

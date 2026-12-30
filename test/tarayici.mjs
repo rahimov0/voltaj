@@ -140,6 +140,39 @@ await dene('plaka garajda yazılır, araçta ve yarışta görünür, saklanır'
   assert.deepEqual(hata,[]);await c.close();
 });
 
+await dene('her aracın görünümü kendine kalır: araç ve harita değişince, yenilenince; kendi oyununda tek çıkış düğmesi lobiye döner',async()=>{
+  const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL,()=>{localStorage['voltaj.xp']=localStorage['voltaj.xp']||'999999'}),hazir=()=>p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined&&K.net.joined,0,{timeout:90000});
+  await p.fill('#ad','Deneme');await p.tap('#kur');await hazir();
+  const boya=()=>p.evaluate(()=>{const b=o=>[o.car,o.col,o.kap,o.neon];return[b(K.oda.ben),b(K.P)]}),bas2=(k,i)=>p.evaluate(([k,i])=>[...document.querySelectorAll('.gsw button')].find(b=>b._k===k&&b._i===i).click(),[k,i]),sec=n=>p.evaluate(n=>K.gar.list.children[n].click(),n);
+  await p.click('[data-sek=garaj]');await sec(0);const ilk1=(await sec(1),(await boya())[0]);await sec(0);
+  await bas2('col',8);await bas2('neon',3);await p.evaluate(()=>document.querySelector('.gop button:last-child').click());
+  const A=await boya();assert.deepEqual(A[0].slice(1),[8,1,3]);assert.deepEqual(A[0],A[1]);
+  await sec(1);let B_=await boya();assert.deepEqual(B_,[ilk1,ilk1],'değişiklik öteki araca geçti');await bas2('col',5);B_=(await boya())[0];await sec(0);assert.deepEqual((await boya())[0],A[0]);
+  // kilitli araca bakarken yapılan değişiklik seçili aracı bozmaz
+  await p.evaluate(()=>{localStorage['voltaj.xp']='1';K.gar.draw()});const kl=await p.evaluate(()=>{const b=[...K.gar.list.children].find(b=>b.classList.contains('kl'));if(b)b.click();return!!b});{await bas2('col',4);assert.deepEqual((await boya())[0],A[0])}assert.ok(kl);await p.evaluate(()=>{localStorage['voltaj.xp']='999999';K.gar.draw()});
+  // harita başka araç verirse o aracın kendi görünümü gelir, geri dönünce eskisi
+  const pist=n=>p.evaluate(n=>document.getElementById('pistler').children[n].click(),n),n0=await p.evaluate(()=>K.oda.cfg.pist);let baska=0;
+  for(let i=0;i<11;i++){await pist(i);const[o,q]=await boya();assert.deepEqual(o,q,'oda ile garaj ayrı düştü');const k=await p.evaluate(()=>{const x=K.gar.boya.al(K.oda.ben.car);return[x.col,x.kap,x.neon]});assert.deepEqual(o.slice(1),k);baska+=o[0]!==A[0][0]}
+  assert.ok(baska>0);await pist(n0);assert.deepEqual((await boya())[0],A[0]);
+  await p.reload();await hazir();assert.deepEqual((await boya())[0],A[0]);
+  await bas(p,'go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.W&&K.oda.sim.t>1,0,{timeout:90000});
+  const gor=k=>p.evaluate(k=>[...document.querySelectorAll(k)].filter(b=>b.offsetWidth).map(b=>b.textContent),k);
+  await bas(p,'durd');await p.waitForSelector('#durp [data-bitir]',{state:'visible'});if(process.env.RESIM)await p.screenshot({path:process.env.RESIM+'/dur.png'});assert.deepEqual(await gor('#durp .ik button'),['Fotoğraf','Yeniden başla','Oyundan çık']);
+  await p.evaluate(()=>document.querySelector('[data-durdur="0"]').click());
+  await p.evaluate(()=>{const s=K.oda.sim;s.t=100;for(const c of s.cars)s.finis(c)});await p.waitForFunction(()=>document.body.classList.contains('son'),0,{timeout:60000});
+  if(process.env.RESIM)await p.screenshot({path:process.env.RESIM+'/son.png',fullPage:true});const D=await gor('#son-b button');assert.ok(D.includes('Oyundan çık')&&!D.includes('Oyundan ayrıl')&&!D.includes('Lobiye dön'),D.join());
+  await bas(p,'k-lobi');await p.waitForFunction(()=>document.body.classList.contains('lobi')&&K.oda.mode==='lobi');
+  assert.deepEqual(hata,[]);await c.close();
+});
+await dene('arkadaş odasında iki oyuncunun rengi ayrı kalır, konuşma döngüye girmez, arkadaşta Oyundan ayrıl durur',async()=>{
+  const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',W={timeout:40000},ad=i=>`localStorage['voltaj.ad']='${i}'`;
+  const a=await sayfa('kol.html?'+M,TEL,ad('Ali'),ag);await a.p.tap('#kur');await a.p.waitForFunction(()=>K.oda&&K.oda.net.fp,0,W);
+  const c=await sayfa('kol.html?'+M+'#'+await a.p.evaluate(()=>K.oda.room+'.0.'+K.oda.net.fp),TEL,ad('Can'),ag);await a.p.waitForFunction(()=>K.oda.canli().length===2,0,W);
+  await a.p.evaluate(()=>{window.HI=0;const o=K.oda,e=o.al.bind(o);o.al=(p,m)=>{if(m.t==='hi')HI++;return e(p,m)}});
+  for(let i=0;i<11;i++){await a.p.evaluate(i=>document.getElementById('pistler').children[i].click(),i);await a.p.waitForTimeout(150)}await a.p.waitForTimeout(1500);
+  const r=await a.p.evaluate(()=>[HI,...K.oda.pl.map(p=>[p.car,p.col])]),q=await c.p.evaluate(()=>[K.P.car,K.P.col]);assert.ok(r[0]<=22,'çok mesaj: '+r[0]);assert.notEqual(r[1][1],r[2][1]);assert.deepEqual(q,r[2]);
+  assert.equal(await c.p.evaluate(()=>getComputedStyle(document.querySelector('#son [data-ayril]')).display!=='none'),true);assert.deepEqual([...a.hata,...c.hata],[]);await a.c.close();await c.c.close();
+});
 await dene('davet linki ve TV adresi: sitede sayfanın kendisi, uygulama kabuğunda verilen site adresi',async()=>{
   const ag=agAraci(),M='mq='+encodeURIComponent(ag.adres)+'&nortc',ad="localStorage['voltaj.ad']='Ali';navigator.share=async o=>{window.PAY=o.url};";
   for(const [once,link,tv] of [[ad,U+'kol.html',U.replace(/^http:\/\/|\/$/g,'')],[ad+"window.VOLTAJ_SITE='https://ornek.test/oyun/'",'https://ornek.test/oyun/kol.html','ornek.test/oyun']]){
