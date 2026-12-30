@@ -17,7 +17,7 @@ const scr=n=>{const k=['yanc','dogrudan','kopuk','manuel','kaptan','durdu','tel'
 $('ad').value=P.name;B.classList.toggle('davetli',!!room);addEventListener('hashchange',()=>location.reload());
 // her haritada son sürülen araç hatırlanır
 let hat={};try{hat=JSON.parse(mem.get('filo')||'{}')||{}}catch(e){}let hatK='';
-const gar=new Garage($('garaj'),P,xp,()=>{mem.set('gorunum',JSON.stringify(look(P)));if(hatK){hat[hatK]=P.car;mem.set('filo',JSON.stringify(hat))}altYaz();clearTimeout(motT);motT=setTimeout(motorOn,700);if(net&&net.joined&&!racing)hi()},()=>cfgc&&cfgc.cfg);gar.dinlet=i=>{aud.start();aud.dene(i)};
+const gar=new Garage($('garaj'),P,xp,()=>{mem.set('gorunum',JSON.stringify(look(P)));if(hatK){hat[hatK]=P.car;mem.set('filo',JSON.stringify(hat))}altYaz();clearTimeout(motT);motT=setTimeout(motorOn,700);if(net&&net.joined&&!racing)hi()},()=>cfgc&&cfgc.cfg);gar.doku=()=>basamak()>0;gar.dinlet=i=>{aud.start();aud.dene(i)};
 const altYaz=()=>{$('a-im').src=kucuk(P.car);$('a-im').style.borderBottom='4px solid '+COLS[P.col];set($('a-ad'),CARS[P.car].name);set($('a-pi'),'Aracı değiştir')};
 // lobi sekmeleri. Garaj yalnız açıkken çizilir, pist inerken telefonu yormaz
 const sekme=n=>{B.dataset.s=n;for(const b of document.querySelectorAll('[data-sek]')){b.classList.toggle('on',b.dataset.sek===n);b.setAttribute('aria-pressed',b.dataset.sek===n)}n==='garaj'&&B.classList.contains('lobi')&&!racing?gar.start():gar.stop()};// yalnız başka sekmeye geçince başa sarılır; lobi her yenilendiğinde sayfa yerinde kalır

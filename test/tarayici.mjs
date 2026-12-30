@@ -91,6 +91,13 @@ await dene('lobide ayar değişince ve garajda araç seçince sayfa yerinde kal�
   assert.deepEqual(hata,[]);await c.close();
 });
 
+await dene('garajda asıl modelin dokuları orta ve yüksekte iner, düşükte hiç inmez',async()=>{
+  for(const q of ['dusuk','orta','yuksek']){const {c,p,hata}=await sayfa('kol.html?gfx='+q+'&'+ARACI,TEL),I=[];p.on('request',r=>/\/v\/d\//.test(r.url())&&I.push(r.url()));
+    await p.evaluate(q=>{localStorage.setItem('voltaj.telgfx',q);localStorage.setItem('voltaj.telayar',JSON.stringify({serbest:1}))},q);await p.reload();await p.fill('#ad','A');await p.click('#kur');await p.waitForSelector('#go',{state:'visible'});await p.click('[data-sek=garaj]');await p.evaluate(()=>K.gar.pick(0));
+    await p.waitForFunction(()=>K.gar.cizdi&&K.gar.see===0&&K.gar.sr.g&&K.gar.sr.g.children.some(x=>x.name==='kl'),0,{timeout:45000});
+    const var_=()=>p.evaluate(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas'||x.name==='ekran')n++});return n});
+    if(q==='dusuk'){await p.waitForTimeout(1500);assert.equal(I.length,0,'düşükte doku indi');assert.equal(await var_(),0)}else{await p.waitForFunction(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas')n++});return n},0,{timeout:60000});assert.equal(await var_(),2)}
+    if(process.env.RESIM)await p.screenshot({path:process.env.RESIM+'/doku-'+q+'.jpg',type:'jpeg',quality:88});assert.deepEqual(hata,[]);await c.close()}});
 await dene('garajda araç elle çevrilir: parmak ve fareyle döner, bırakınca durur, iki parmak ve tekerlek yakınlaştırır',async()=>{
   for(const [ad,o] of [['telefon-dik',{...TEL,viewport:{width:390,height:760}}],['telefon-yatay',TEL],['bilgisayar',{viewport:{width:1280,height:720}}]]){
     const pc=ad==='bilgisayar',{c,p,hata}=await sayfa('kol.html?'+(pc?'pc&':'')+ARACI,o);
@@ -114,7 +121,7 @@ await dene('garajda renk değişince shader yeniden derlenmez, eski aracın geom
   const {c,p,hata}=await sayfa('kol.html?'+ARACI,TEL);
   await p.fill('#ad','A');await p.tap('#kur');await p.waitForSelector('#go',{state:'visible'});await p.tap('[data-sek=garaj]');
   await p.waitForFunction(()=>K.gar.cizdi&&K.gar.sr.g,0,{timeout:90000});
-  const r=await p.evaluate(()=>{const s=K.gar.sr,o=JSON.parse(s.k.replace(/(true|false)$/,'')),i=s.r.info,ciz=x=>{s.set({...o,...x});s.don=s.va=0;s.draw(0)},P=()=>i.programs.map(x=>x.id).join();
+  const r=await p.evaluate(()=>{const s=K.gar.sr,o=JSON.parse(s.k.replace(/(true|false)+$/,'')),i=s.r.info,ciz=x=>{s.set({...o,...x});s.don=s.va=0;s.draw(0)},P=()=>i.programs.map(x=>x.id).join();
     ciz({col:1});const p0=P(),g0=i.memory.geometries;for(let n=2;n<8;n++)ciz({col:n,kap:n%6});const p1=P(),g1=i.memory.geometries;s.sonT=performance.now();const f=i.render.frame;for(let n=0;n<5;n++)s.draw(0);return{p0,p1,g0,g1,bos:i.render.frame-f}});
   assert.equal(r.p1,r.p0,'shader yeniden derlendi');assert.equal(r.g1,r.g0,'geometri birikti');assert.equal(r.bos,0,'duran araç yeniden çizildi');
   for(let i=0;i<4;i++){await p.click('.gp.r');await p.waitForTimeout(1500)}
