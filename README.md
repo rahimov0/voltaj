@@ -153,19 +153,20 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 
 ## Dubai pisti
 
-`dubai` tek yön ve 18,5 km'dir: Dünya Ticaret Merkezi'nden altı şeritli Şeyh Zayed Yolu, Gelecek Müzesi ve Emirates Kuleleri, sonra Burj Khalifa'nın çevresini dönen bulvar, Al Khail (E44) ve Al Ain (E66) otoyolları, en sonda Lahbab'ın kızıl kum tepeleri ve çöl kampı. Yolların, 3000'den fazla binanın ve kırmızı metro hattının yeri gerçektir. Tek yön olduğu için `TRACKS` kaydında `tekyon:1` vardır; karşı yönün trafiği refüjün öbür yanında akar (`H.trafik.oto` birden çok aralık alır).
+`dubai` tek yön ve 17,1 km'dir: Dünya Ticaret Merkezi'nden altı şeritli Şeyh Zayed Yolu, Gelecek Müzesi ve Emirates Kuleleri, sonra Burj Khalifa'nın çevresini dönen bulvar, Al Khail (E44) ve Al Ain (E66) otoyolları, en sonda Lahbab'ın kızıl kum tepeleri ve çöl kampı. Yolların, 3000'den fazla binanın ve kırmızı metro hattının yeri gerçektir. Tek yön olduğu için `TRACKS` kaydında `tekyon:1` vardır; karşı yönün trafiği refüjün öbür yanında akar (`H.trafik.oto` birden çok aralık alır).
 
-Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 12,8. kilometrede birleştirildi. Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar ve palmiyeler oyun için yerleştirildi.
+Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 11,5. kilometrede birleştirildi (Al Ain otoyolunun boş 1,3 kilometresi atlandı). Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar, palmiyeler, reklam panoları (`pano`) ve kulelerdeki ekranlar (`ekran`) oyun için yerleştirildi.
 
 Yeniden üretmek için `sehir/` ve `col/` adlı iki veri klasörü olan bir klasörde sırayla: `uretim/dubai/hat.py` (`src/dubai.js`), `node uretim/dubai/veri.mjs > /tmp/dubai.json`, `kur.py` (`public/v/h/p9.bin`) ve en son `node uretim/gorus.mjs 9`. Kutular ve kaynaklar `hat.py` başındadır.
 
 ## Mısır pisti
 
-`misir` tek yön ve 15,4 km'dir: Mısır Müzesi'nin önünden Tahrir, aslanlı Kasr el-Nil köprüsü, Gezira, Nil'in batı kıyısı, Giza köprülü yolu, Piramitler Caddesi (Al Haram), Mena House, Keops ile Kefren'in arasından plato yolu, panorama, çöl izi ve bitişte Büyük Sfenks. `tekyon:1` kayıtlıdır, Piramitler Caddesi'nde karşı yönün trafiği refüjün öbür yanından akar.
+`misir` tek yön ve 13,8 km'dir: Mısır Müzesi'nin önünden Tahrir, aslanlı Kasr el-Nil köprüsü, Gezira, Nil'in batı kıyısı, Giza köprülü yolu, Piramitler Caddesi (Al Haram), Mena House, Keops ile Kefren'in arasından plato yolu, panorama, çöl izi ve bitişte Büyük Sfenks. Bitişe köyün içinden, doğudan gelinir: Sfenks ve üç piramit yolun karşısında görünür (`hat.py`, `COL`'un son noktaları). `veri.mjs`'in çıktısı `/tmp/misir.json`'a yazılmadan `kur.py` çalıştırılırsa eski yola göre kurar. `tekyon:1` kayıtlıdır, Piramitler Caddesi'nde karşı yönün trafiği refüjün öbür yanından akar.
 
-Gerçek olanlar: yolların ve haritadaki binaların yeri, Nil, piramitlerin yeri ve ölçüsü (Keops 230 m taban, 138,8 m), Kahire Kulesi (187 m). Oyun için değişenler: caddenin 3,7 km'lik düz ortası atlandı; panorama ile Sfenks arasındaki kum yolu çizildi; yol gerçeğinden geniş; bina yüksekliklerinin çoğu tahmin; caddenin haritada boş kalan cephelerine 228 apartman eklendi (`dolgu`). Simge yapılar fotoğrafa bakılmadan, bilinen ölçülerle modellendi.
+Gerçek olanlar: yolların ve haritadaki binaların yeri, Nil, piramitlerin yeri ve ölçüsü (Keops 230 m taban, 138,8 m), Kahire Kulesi (187 m). Oyun için değişenler: caddenin 5,5 km'lik düz ortası atlandı; panorama ile Sfenks arasındaki kum yolu çizildi; yol gerçeğinden geniş; bina yüksekliklerinin çoğu tahmin; caddenin haritada boş kalan cephelerine 132 apartman eklendi (`dolgu`). Reklam panoları, yaya köprüleri, bayrak dizileri ve meyve tezgâhları oyun için yerleştirildi. Sfenks ile piramitler Wikimedia Commons fotoğraflarına bakılarak yapıldı (fotoğraflar oyunda kullanılmaz); öteki simge yapılar bilinen ölçülerle modellendi.
 
-- `piramit()` uzak yüzü dokulu düzlem çizer, yola 170 m'den yakın alt sıralarda taşları tek tek basamak yapar.
+- `piramit()` her piramidi tepeye kadar sıra sıra taştan kurar: girinti çıkıntı, aşınmış köşe, düşmüş taş, Kefren'in kaplama tepesi (`kap`), yıkık kraliçe piramitleri (`basamak`), Mikerinos'un oyuğu (`yarik`) ve granit eteği.
+- Büyük Sfenks `sfenks.py` içinde uzaklık alanıyla yontulur; gölgesi köşelere işlenmiş ağ `sfenks.npz` olarak saklanır. Biçimi değiştirmek için `python3 uretim/misir/sfenks.py` (scikit-image ve fast-simplification ister), sonra `kur.py`.
 - Nil oyunun dalgalı su düzlemidir (`deniz:SUY`); arazi `suic()` ile su çokgeninin içinde aşağı iner.
 - Yol, köprü, zemin ve bitki parçalarının çoğu `al_()` ile Şuşa ve Dubai kurucularından alınır: orada yapılan değişiklik burayı da etkiler.
 
@@ -306,6 +307,16 @@ Kendi oyununu kuran oyuncuda yarış sonunda ve durdurma ekranında tek çıkı�
 ## Harita denetimi
 
 `test/levha.test.mjs` viraj oklarının yolun döndüğü yanı gösterdiğine, `test/istanbul.test.mjs` yolun içinde bina ya da duvar olmadığına bakar. Yoldaki bir engelin (`solids`) görüntüsü pist dosyasına gömülüdür: yeri değişince pist dosyası da yeniden üretilir, yoksa görünen engel ile çarpılan engel ayrılır. Metropol için `node uretim/hafif.mjs p0 && node uretim/yasam.mjs 0`. Erzurum'da rakiplerin viraja giriş hızını zorluk basamağının `kar` sayısı belirler (`DIFF`, `src/sim.js`).
+
+## Asfalt, yol işareti ve yüzey ayrıntısı
+
+Pist dosyalarındaki (`public/v/h`) yol, bordür, beton blok ve beton resimleri çizimden önce `public/v/y` içindeki yenileriyle değiştirilir. Pist dosyasına dokunulmaz: köşeler, genişlik, güzergâh ve çarpışma aynı kalır. Yeni resim inmezse içteki eskisi kullanılır.
+
+- `uretim/yol.py`: bütün resimleri hesaplayarak üretir (`python3 uretim/yol.py`; numpy, scipy, pillow). Çizgilerin yeri ve ortalama parlaklık eski resimle aynı tutulmalıdır, çünkü ışık eski ortalamaya göre pişmiştir.
+- `src/kaplama.js`: hangi pistte hangi resim, ıslaklık, çatlak ve pürüz (`YOL`), öteki yüzeylerin ayrıntısı (`YUZ`) ve gölgelendiriciler. Yüksek kalitede `yol2` ve `yuz2`, ortada `yol1`, düşükte yalnız yeni resim. `puruz` (çakıl) ve `leke` (çatlak, ton, su yeri) dünyaya göre serilir, bu yüzden yol resmi tekrar etse de üstündeki leke etmez.
+- Islak yol yalnız Metropol ve Sanayi'dedir. Gökyüzü bulanık yansır; Metropol'de bariyer neonu, sokak lambası ve vitrin ışıkları yere uzar. Oyunda yağmur yoktur.
+- `src/yer.js`: yol okları, lastik izleri, rögar kapakları, ızgaralar; ilk üç pistte bariyer derzi ve kedigözü. Tek çizimdedir, yalnız görüntüdür. Rampa, kasis, su ve bozuk yolun üstüne konmaz. Pist verisinden her cihazda aynı kurulur.
+- Sınama: `test/kaplama.test.mjs`.
 
 ## Otomatik kalite
 

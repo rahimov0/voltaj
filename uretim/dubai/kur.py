@@ -70,7 +70,7 @@ def zem(x,z):
 susadan('GW','gim','gd','SX','golge_agac','golge_yapi','golge','sy');print('ızgara',nx,nz,'boy',SON+ON)
 # ——— öteki yollar: gerçek yol ağı. Köprüdeki parçalar yükselir, köprüye çıkan kollar yavaşça iner
 GENIS={'motorway':10.5,'trunk':8.2,'primary':6.8,'secondary':6.2,'tertiary':4.8,'residential':3.2,'living_street':3.,'unclassified':3.4,'service':2.7}
-OTO=[(-ON,2290),(YR['alkhail']+230,YR['alain']-330),(YR['alain']+120,YR['lahbab']-420)];IC,KG=12.,14.6 # karşı yön: refüj eni, yolunun eni
+OTO=[(-ON,2290),(YR['alkhail']+230,YR['lahbab']-420)];IC,KG=12.,14.6 # karşı yön: refüj eni, yolunun eni
 otoda=lambda s:any(a<=s<=b for a,b in OTO)
 def yolagi():
     S=[];G=defaultdict(list);kay=[];nd=lambda p:(round(p[0],1),round(p[1],1));R=[r for r in oku('segment') if r['subtype']=='road' and r['class'] in GENIS]
@@ -164,6 +164,17 @@ def yol_disi(po,pay=0.):
         po=shapely.transform(po,lambda p:p+v/l*.6)
     q=po.difference(KORI);return max(q.geoms,key=lambda g:g.area) if hasattr(q,'geoms') and len(q.geoms) else q
 TONLAR=dict(bej=[(1.,.98,.94),(1.04,1.,.95),(.96,.92,.86)],beyaz=[(1.,1.,1.),(1.,.97,.92),(.95,.96,.98)],eski=[(1.,1.,1.),(1.05,1.02,.98),(.94,.90,.86)],villa=[(1.,1.,1.),(1.06,1.05,1.03),(1.,.95,.88),(.95,.90,.84)])
+def ekran(ko,y,ust,s):
+    """gökdelenin yola bakan yüzünde büyük ışıklı reklam ekranı"""
+    m=ko.mean(0);i=max(0,int(ag.query(m)[1])-26);d=P[i]-m;d/=np.hypot(*d);en=None
+    for a,b in zip(ko,np.roll(ko,-1,0)):
+        l=float(np.hypot(*(b-a)));nn=np.array([b[1]-a[1],-(b[0]-a[0])])/max(l,.1)
+        if l>11 and nn@d>.35 and (en is None or nn@d*l>en[0]):en=(nn@d*l,a,b,l,nn)
+    if en is None:return
+    _,a,b,l,nn=en;w=min(l*.82,26.);h=w/2;y0=y+min(rr(10,20),max(9.,ust-y-h-3));t_=(b-a)/l;c=(a+b)/2;k=random.randrange(8);u,v=k%2*.5,.75-k//2*.25;p=lambda q,yy,o:(c[0]+t_[0]*q+nn[0]*o,yy,c[1]+t_[1]*q+nn[1]*o);n3=np.array([nn[0],0,nn[1]]);q=[p(-w/2,y0,.45),p(w/2,y0,.45),p(w/2,y0+h,.45),p(-w/2,y0+h,.45)];g=np.cross(np.array(q[1])-q[0],np.array(q[3])-q[0])@n3
+    dort('duz',s,p(-w/2-.4,y0-.4,.35),p(w/2+.4,y0-.4,.35),p(w/2+.4,y0+h+.4,.35),p(-w/2-.4,y0+h+.4,.35),u4 if 'u4' in globals() else [(0,0)]*4,(.10,.11,.12),n3)
+    if g<0:q=[q[1],q[0],q[3],q[2]]
+    dort('afis',s,*q,[(u+.004,v+.006),(u+.496,v+.006),(u+.496,v+.244),(u+.004,v+.244)],(1.4,1.4,1.4),n3)
 def kule(po,h,x,z,e,ad):
     """gökdelen: alt katlarda camekân, gövde, geri çekilen tepe, bazısında anten"""
     A=po.area;uz=e>150;s=sy(x,z);k_=dict(uz=1,kose=kose_(x,z)) if uz else {};ko=sade(po,.5 if e<200 else 1.2,18 if e<200 else 9);y=taban(ko);bat=x<300 and z<1700;u=rr(0,1)
@@ -177,6 +188,7 @@ def kule(po,h,x,z,e,ad):
         ku=sade(ust,1.,14);tp=u<.30 and h>90;prizma(ku,h1-.1,T,'cam4' if tex in('bej','beyaz','eski') and u>.6 else tex,s,c*1.03,**k_)
         if tp:o=ust.centroid;ku2=ku*.45+np.array([o.x,o.y])*.55;prizma(ku2,T-.1,T+h*.07,tex,s,c,**k_)
         if h>140 and rr(0,1)<.55:o=ust.centroid;donel(Yer(o.x,T,o.y),s,'duz',[0,h*.09,h*.20],[.9,.5,.08],[(.86,.88,.9)]*2,n=6,**k_)
+    if e<95 and h>40 and tex!='eski' and rr(0,1)<.62:ekran(ko,y,h1,s)
     if not uz:
         for a,b in zip(ko,np.roll(ko,-1,0)):# dam korkuluğu
             nn=np.array([b[1]-a[1],0,-(b[0]-a[0])]);dort('duz',s,(a[0],h1-.05,a[1]),(b[0],h1-.05,b[1]),(b[0],h1+1.2,b[1]),(a[0],h1+1.2,a[1]),u4,c*.92,nn,cift=1)
@@ -341,7 +353,7 @@ def istasyon(c):
     G1=np.gradient(V,axis=0);G2=np.gradient(V,axis=1);Nn=np.cross(G1,G2);Nn/=np.maximum(np.linalg.norm(Nn,axis=-1,keepdims=True),1e-6);Nn*=np.where(((V-T(0,-2,0))*Nn).sum(-1,keepdims=True)<0,-1,1);a,b=np.mgrid[0:n,0:m];o=(a*(m+1)+b).ravel();U=np.stack(np.broadcast_arrays(np.arange(n+1)[:,None]*.5,np.arange(m+1)[None]*.36),-1);ekle('metal',s,V.reshape(-1,3),U,(isik(Nn)*np.array((1.06,1.,.92))).reshape(-1,3),np.stack([o,o+m+1,o+1,o+1,o+m+1,o+m+2],1).ravel(),cift=1)
     yz=float(yer(*c));kutu(Yer(c[0],yz,c[1],math.atan2(*Mt[i])),s,'cam3',-9,9,-.5,y-yz-1.6,-36,36,(1.,1.,1.),24);DOLU.extend((*(c+Mt[i]*k),11.) for k in range(-54,55,12));golge_yapi([tuple(T(q*B,0,k*L*.9)[[0,2]]) for q,k in((-1,-1),(1,-1),(1,1),(-1,1))],y-yz+9);return c,y
 IST_=[istasyon(c) for c in ISTASYON]
-for i in(40,190,330):tren(i)
+for i in(40,120,190,260,330):tren(i)
 def ustgecit(s,sag=26,yk=6.9):
     """yolun üstünden geçen cam yürüyüş tüneli: istasyondan karşı kaldırıma"""
     x,y,z,tx,tz=[float(v) for v in at(s)];sol=-(float(W(s))+IC+KG+16);y=float(np.interp(s,SS,Y))+yk;T=Yer(x,y,z,math.atan2(tx,tz));k=s+ON;w=float(W(s));R=w+sag;kutu(T,k,'beton',sol,R,-.5,.15,-2.4,2.4,(1.05,1.02,.98),8,alt=True)
@@ -350,6 +362,7 @@ def ustgecit(s,sag=26,yk=6.9):
     for(a,b),(d,e) in zip(c,c[1:]):dort('metal',k,T(sol,b,a),T(R,b,a),T(R,e,d),T(sol,e,d),[(0,0),((R-sol)/8,0),((R-sol)/8,.2),(0,.2)],(1.05,1.,.92),T.yon(0,b+e-5,a+d),cift=1)
     for d in(sol+1.5,-w-IC/2,w+3.2,R-1.5):p=T(d,0,0);g=float(yer(p[0],p[2]))-y;kutu(T,k,'beton',d-.7,d+.7,g-.5,-.5,-1.,1.,(1.,.98,.95),8);DOLU.append((p[0],p[2],2.))
 for c,_ in IST_[:3]:ustgecit(float(SS[ag.query(c)[1]])+4)
+for s_ in(640.,1905.):ustgecit(s_)
 
 # ——— köprü ve viyadükler: benim yolumun ve karşı yönün altı; öteki yolların köprüleri
 def duvarkes(Q,d,ic,k_=None):
@@ -441,6 +454,13 @@ def tabela(s,q,kare,e=3.2,w=3.6,h0=2.):# tek ayaklı levha: kare (u0,v0,u1,v1)
     y=float(zem(x,z));T=Yer(x,y,z,a+q*.10);k=s+ON;u0,v0,u1,v1=kare;h=w*(v1-v0)*1024/((u1-u0)*2048)
     for o in((-w*.33,w*.33) if w>2 else(0,)):cubuk('duz',k,T(o,-.6,.07),T(o,h0+h-.1,.07),.06,CELIK)
     p=[T(w/2,h0,0),T(-w/2,h0,0),T(-w/2,h0+h,0),T(w/2,h0+h,0)];dort('levha',k,*p,[(u1,v0),(u0,v0),(u0,v1),(u1,v1)],(1.12,1.12,1.12),T.yon(0,0,-1));dort('duz',k,*[r+T.yon(0,0,.03) for r in p],u4,(.42,.44,.46),T.yon(0,0,1));DOLU.append((x,z,w*.45))
+def pano(s,q,k,e=7.,w=11.,h0=8.5):
+    """yol kıyısında yüksek ayaklı ışıklı reklam panosu: gelene bakar. k: afiş numarası (2 x 4 göz)"""
+    x,z,a=yanda(s,q,e)
+    if koprulu(s) or not bos(x,z,1.5) or any(not bos(*yanda(s,q,e+o)[:2],.8) for o in(-w*.42,w*.42) if e+o>1.6):return 0
+    y=float(zem(x,z));T=Yer(x,y,z,a+q*.16);r=s+ON;c=(.40,.42,.44);h=w/2;u,v=k%2*.5,.75-k//2%4*.25;donel(T,r,'duz',[-.6,.5,h0],[.62,.42,.36],[(.62,.62,.62),c],n=10);kutu(T,r,'duz',-w/2-.12,w/2+.12,h0-.12,h0+h+.12,-.02,.55,c,9,alt=True);dort('afis',r,T(w/2,h0,-.06),T(-w/2,h0,-.06),T(-w/2,h0+h,-.06),T(w/2,h0+h,-.06),[(u+.497,v+.003),(u+.003,v+.003),(u+.003,v+.247),(u+.497,v+.247)],(1.22,1.22,1.22),T.yon(0,0,-1));dort('afis',r,T(-w/2,h0,.6),T(w/2,h0,.6),T(w/2,h0+h,.6),T(-w/2,h0+h,.6),[((u+.5)%1+.497,v+.003),((u+.5)%1+.003,v+.003),((u+.5)%1+.003,v+.247),((u+.5)%1+.497,v+.247)],(1.1,1.1,1.1),T.yon(0,0,1))
+    for o in(-w*.3,w*.3):cubuk('duz',r,T(o,h0-.1,-.1),T(o,h0-.5,-1.1),.04,c)
+    DOLU.append((x,z,1.2));golge_yapi([tuple(T(i*w/2,0,0)[[0,2]]) for i in(-1,1)]+[tuple(T(w/2,0,.6)[[0,2]])],h0+h);return 1
 def kapi(s,v0,renk,u0=0.):
     w=float(W(s));x,y,z,tx,tz=[float(v) for v in at(s)];T=Yer(x,y,z,math.atan2(tx,tz));k=s+ON
     for e in(-1,1):
@@ -453,9 +473,9 @@ def kapi(s,v0,renk,u0=0.):
     for j in range(2):
         for i in range(28):a,b=-w+2*w*i/28,-w+2*w*(i+1)/28;dort('duz',k,T(a,.035,j-1),T(b,.035,j-1),T(b,.035,j),T(a,.035,j),u4,(.86,.88,.9) if (i+j)%2 else(.16,.17,.2),(0,1,0),dek=1)
 kapi(0,.25,(.09,.11,.16));kapi(BITIS,.25,(.44,.07,.10),.5)
-for s,L in((260,(0,3)),(1010,(3,1)),(1760,(1,2)),(2230,(2,1,0)),(3260,(2,3)),(7060,(4,2)),(7900,(4,5)),(8420,(4,4)),(9900,(4,5)),(10900,(5,4)),(11560,(5,5)),(12950,(6,5)),(13900,(6,7))):taksaray(float(s),L)
+for s,L in((260,(0,3)),(1010,(3,1)),(1760,(1,2)),(2230,(2,1,0)),(3260,(2,3)),(7060,(4,2)),(7900,(4,5)),(8420,(4,4)),(9900,(4,5)),(10500,(5,4)),(11100,(5,5)),(11598,(6,5)),(12548,(6,7))):taksaray(float(s),L)
 DEVE,HIZ,DXB,SAH=(.7505,.002,.874,.248),(.8755,.002,.999,.248),(.001,.001,.249,.249),(.251,.001,.499,.249)
-for s,q,k,w in((90,1,DXB,6.),(700,1,HIZ,2.2),(3850,1,DXB,4.),(9420,1,HIZ,2.2),(12300,1,HIZ,2.2),(13100,1,SAH,7.),(13500,1,DEVE,2.4),(14800,-1,DEVE,2.4),(15400,1,SAH,6.),(16500,1,DEVE,2.4),(17500,-1,SAH,6.)):tabela(float(s),q,k,w=w,e=3.4 if w>3 else 1.9)
+for s,q,k,w in((90,1,DXB,6.),(700,1,HIZ,2.2),(3850,1,DXB,4.),(9420,1,HIZ,2.2),(11250,1,HIZ,2.2),(11748,1,SAH,7.),(12148,1,DEVE,2.4),(13448,-1,DEVE,2.4),(14048,1,SAH,6.),(15148,1,DEVE,2.4),(16148,-1,SAH,6.)):tabela(float(s),q,k,w=w,e=3.4 if w>3 else 1.9)
 # bariyerler
 _ic=lambda s:kentmi(s,-20) or s>CB+260
 for Q in parcala(-ON,SON,lambda s:not _ic(s) or float(KHs(s))>.12):
@@ -502,6 +522,11 @@ for s in np.arange(-250,CB-10,13.):
     if koprulu(s) or kentmi(s,4):continue
     x,z,_a=yanda(float(s),1,5.6+rr(-.3,.3));palmiye(x,z,rr(7,9.5),16 if s<2400 else 8);rr(0,1)<.8 and sira('cit',s,s+11,1,3.2,1.1,2.4)
     if not otoda(s):x,z,_a=yanda(float(s)+6,-1,5.6);palmiye(x,z,rr(7,9.5),8)
+m=0
+for i,s in enumerate(np.arange(130,CB-60,124.)):# reklam panoları: şehirde ve otoyolda sırayla
+    for d in(0,16,32,-16,48):
+        if pano(float(s+d),1 if i%3 or otoda(s+d) else -1,(i*3+2)%8,e=rr(6.5,8.5) if not kentmi(s,4) else 4.4,w=12. if not kentmi(s,4) else 9.):m+=1;break
+print('pano',m)
 # bulvar: iki yanda sık hurma, park etmiş araçlar, insanlar, banklar
 def bank(s,q,e):
     x,z,a=yanda(s,q,e)
@@ -544,7 +569,7 @@ def deve(x,z,aci,semer=0):
     cubuk('duz',s,T(0,1.5,.85),T(0,1.35,1.35),.15,c);cubuk('duz',s,T(0,1.35,1.3),T(0,2.35,1.62),.11,c);kure(T,s,'duz',(0,2.42,1.78),(.12,.13,.30),c*.98,7,5);cubuk('duz',s,T(0,1.6,-.9),T(0,.95,-1.08),.03,c*.8)
     if semer:kutu(T,s,'kilim',-.44,.44,1.2,2.03,-.5,.5,(1.05,1.,1.),1.6);[cubuk('duz',s,T(q*.12,2.1,1.72),T(q*.13,2.5,1.66),.03,(.86,.2,.2),kucuk=1) for q in(-1,1)]
     DOLU.append((x,z,1.8));golge_yapi([tuple(T(a,0,b)[[0,2]]) for a,b in((-.4,-1.1),(.4,-1.1),(.4,1.8),(-.4,1.8))],2.)
-for s0,q,e0,n in((13300,1,22,5),(14950,1,16,7),(15650,-1,18,6),(16150,1,30,5),(16640,-1,15,8),(17350,1,20,6),(17900,-1,17,5),(18150,1,24,4)):
+for s0,q,e0,n in((11948,1,22,5),(13598,1,16,7),(14298,-1,18,6),(14798,1,30,5),(15288,-1,15,8),(15998,1,20,6),(16548,-1,17,5),(16798,1,24,4)):
     h=rr(-.5,.5)
     for i in range(n):
         x,z,a=yanda(s0+i*rr(4.5,8),q,e0+rr(-5,6));bos(x,z,2) and float(ucw(int(kenar(x,z)[1]),q))<.1 and deve(x,z,a+h+rr(-.35,.35))
@@ -569,8 +594,8 @@ def kamp(s0,s1,q,e,n):
     for i in range(5):x,z,a=yanda(s1+9+i*3.6,q,e-3);bos(x,z,2.4) and araba(x,z,a+1.571+rr(-.08,.08))
     for s in np.arange(s0-6,s1+8,12.):x,z,_=yanda(float(s),q,e+8);palmiye(x,z,rr(6.5,8.5))
     halk(s0-4,s1+6,q,e-10,e-4,.5,1.5,rr(-3,3))
-kamp(BITIS-96,BITIS-14,1,17,5);kamp(BITIS+24,BITIS+76,-1,17,4);kamp(17480,17560,1,19,5);kamp(15080,15140,-1,20,3)
-for s,q,e in((13720,1,17),(14700,1,20),(15310,-1,24),(15322,-1,30),(15900,1,15),(16420,1,26),(16434,1,33),(16446,1,28),(17080,-1,22),(18020,1,21)):# kum üstünde arazi araçları
+kamp(BITIS-96,BITIS-14,1,17,5);kamp(BITIS+24,BITIS+76,-1,17,4);kamp(16128,16208,1,19,5);kamp(13728,13788,-1,20,3)
+for s,q,e in((12368,1,17),(13348,1,20),(13958,-1,24),(13970,-1,30),(14548,1,15),(15068,1,26),(15082,1,33),(15094,1,28),(15728,-1,22),(16668,1,21)):# kum üstünde arazi araçları
     x,z,a=yanda(float(s),q,e);bos(x,z,2.4) and float(ucw(int(kenar(x,z)[1]),q))<.1 and araba(x,z,a+rr(-.9,.9))
 def hat_direk():# çölü geçen yüksek gerilim hattı
     son=None
@@ -594,7 +619,7 @@ def citle(s0,s1,q,e):# deve çiti: kazık ve tel
     for s in S:x,z,a=yanda(float(s),q,e);y=float(zem(x,z));p.append((np.array([x,y,z]),float(kenar(x,z)[0])>4 and bos(x,z,.2)));p[-1][1] and cubuk('duz',s+ON,(x,y-.4,z),(x,y+1.4,z),.045,(.46,.36,.26),kucuk=1)
     for (A,i),(B,j),s in zip(p,p[1:],S):
         if i and j:[dort('duz',s+ON,A+[0,h,0],B+[0,h,0],B+[0,h+.025,0],A+[0,h+.025,0],u4,(.36,.34,.32),(0,1,0),cift=1,kucuk=1) for h in(.5,.9,1.3)]
-for s0,s1,q in((13000,14400,1),(14700,15600,1),(15800,17400,-1),(17650,18250,1)):citle(s0,s1,q,8.6)
+for s0,s1,q in((11648,13048,1),(13348,14248,1),(14448,16048,-1),(16298,16898,1)):citle(s0,s1,q,8.6)
 AG=[];n=0
 for _ in range(9000):
     i=random.randrange(int((CB+ON)/2),N);s=float(SS[i]);q=random.choice((-1,1));x,z,_a=yanda(s,q,5.4+rr(0,1)**1.5*150);e=float(kenar(x,z)[0]);m=float(nz2(np.array(x/80),np.array(z/80)))
