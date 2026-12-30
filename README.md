@@ -62,9 +62,9 @@ Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına böl
 
 O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; bir TV kapanırsa oradaki oyuncular telefondan izleyerek sürer, ana TV kapanırsa yarış durur.
 
-Bilgisayarda site açılınca telefonla aynı oyun (`kol.html`) geniş ekran düzeniyle gelir: `body.pc`, bütün arayüz pencereye göre `--z` katı büyür. Oyun kolu da çalışır (sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB kamera, LB arkaya bak, Start durdur). F tam ekran yapar; lobide oklar pisti değiştirir, Enter başlatır. Ortak ekran ve telefonla kontrol için `index.html?tv`.
+Bilgisayarda site açılınca telefonla aynı oyun (`kol.html`) geniş ekran düzeniyle gelir: `body.pc`, bütün arayüz pencereye göre `--z` katı büyür. Oyun kolu da çalışır (sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB el freni, yön tuşu yukarı kamera, LB arkaya bak, Start durdur). F tam ekran yapar; lobide oklar pisti değiştirir, Enter başlatır. Ortak ekran ve telefonla kontrol için `index.html?tv`.
 
-Klavye: ok tuşları veya WASD, Boşluk drift (yön tuşuyla birlikte; fren tuşu da olur), Enter öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
+Klavye: ok tuşları veya WASD, ↓ ya da S fren ve geri, Boşluk el freni (yön tuşuyla drift, basılı tutunca spin, dururken gazla lastik yakma), Enter öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
 
 ## Bağlantı ve güvenlik
 
@@ -186,7 +186,7 @@ Lobide üçüncü seçenek (`data-tur="2"`, `cfg.trf`). Yarış aynıdır, yolda
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yol hiçbir yerde kapanmaz: açık uçlu haritada uca varan araç, ekran bir an kararırken öbür uca geçer (`uclar`, `gec`); çıkmaz sokağın ucundan ana yola çıkılır; ters yönden gelinen rampanın yanından kayılarak geçilir. Tezahürat sesi yoktur. TV odasında henüz yoktur.
 
-Bilgisayarda klavye: Shift nitro, Boşluk drift, Enter ya da H korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
+Bilgisayarda klavye: Shift nitro, Boşluk el freni, Enter ya da H korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
 
 Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
 
@@ -200,7 +200,7 @@ Yan sokaklarda da hayat vardır (yalnız serbest gezintide): sokağın kenarınd
 
 - Öteki haritalarda insanların yerini `uretim/yasam.mjs` pist dosyasındaki üçgenlerden bulur: `node uretim/yasam.mjs 0 1 2 3 4 5 6`. Çiftlik ve Erzurum kurucularının koyduğu seyirciler (`H.tohum`) de buradan geçer.
 - `src/canli.js`: insanlar. Yürür, bekler, telefona bakar, el sallar, alkışlar, üstüne gelen araçtan ve kornadan kaçar. Yalnız görüntüdür, her telefon kendininkini hesaplar, yarışa karışmaz, kimseye çarpılmaz. Kemikler köşe gölgelendiricisinde oynar, on altı kişi tek çizimdir.
-- `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir.
+- `src/park.js`: park etmiş araçlar oyunun kendi modelleriyle, haritanın gündelik araçlarından (`gunluk()`, `src/sim.js`) seçilerek çizilir. Harita açılırken `oturt()` her aracın dört tekerinin altındaki zemini haritanın üçgenlerinden okur, araç yokuşa göre yatar; haritaya araç eklerken eğim yazmak gerekmez.
 - Serbest gezintide trafik: `src/sim.js` içindeki `surucu()` ve `akisaKoy()`. Sekiz araç kendi şeridinde gider, virajda yavaşlar, öndekine çarpmadan durur, yolu tıkayana korna çalar. Oyuncudan uzaklaşan araç görünmeyecek kadar uzağa yeniden konur. Gerçekte tek yönlü olan İstanbul ve Kadıköy yollarında karşıdan gelen olmaz.
 - Test: `node --test test/canli.test.mjs`.
 
@@ -308,6 +308,16 @@ Kendi oyununu kuran oyuncuda yarış sonunda ve durdurma ekranında tek çıkı�
 
 `test/levha.test.mjs` viraj oklarının yolun döndüğü yanı gösterdiğine, `test/istanbul.test.mjs` yolun içinde bina ya da duvar olmadığına bakar. Yoldaki bir engelin (`solids`) görüntüsü pist dosyasına gömülüdür: yeri değişince pist dosyası da yeniden üretilir, yoksa görünen engel ile çarpılan engel ayrılır. Metropol için `node uretim/hafif.mjs p0 && node uretim/yasam.mjs 0`. Erzurum'da rakiplerin viraja giriş hızını zorluk basamağının `kar` sayısı belirler (`DIFF`, `src/sim.js`).
 
+## Asfalt, yol işareti ve yüzey ayrıntısı
+
+Pist dosyalarındaki (`public/v/h`) yol, bordür, beton blok ve beton resimleri çizimden önce `public/v/y` içindeki yenileriyle değiştirilir. Pist dosyasına dokunulmaz: köşeler, genişlik, güzergâh ve çarpışma aynı kalır. Yeni resim inmezse içteki eskisi kullanılır.
+
+- `uretim/yol.py`: bütün resimleri hesaplayarak üretir (`python3 uretim/yol.py`; numpy, scipy, pillow). Çizgilerin yeri ve ortalama parlaklık eski resimle aynı tutulmalıdır, çünkü ışık eski ortalamaya göre pişmiştir.
+- `src/kaplama.js`: hangi pistte hangi resim, ıslaklık, çatlak ve pürüz (`YOL`), öteki yüzeylerin ayrıntısı (`YUZ`) ve gölgelendiriciler. Yüksek kalitede `yol2` ve `yuz2`, ortada `yol1`, düşükte yalnız yeni resim. `puruz` (çakıl) ve `leke` (çatlak, ton, su yeri) dünyaya göre serilir, bu yüzden yol resmi tekrar etse de üstündeki leke etmez.
+- Islak yol yalnız Metropol ve Sanayi'dedir. Gökyüzü bulanık yansır; Metropol'de bariyer neonu, sokak lambası ve vitrin ışıkları yere uzar. Oyunda yağmur yoktur.
+- `src/yer.js`: yol okları, lastik izleri, rögar kapakları, ızgaralar; ilk üç pistte bariyer derzi ve kedigözü. Tek çizimdedir, yalnız görüntüdür. Rampa, kasis, su ve bozuk yolun üstüne konmaz. Pist verisinden her cihazda aynı kurulur.
+- Sınama: `test/kaplama.test.mjs`.
+
 ## Otomatik kalite
 
 Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca kare süresine bakar: önce çözünürlüğü, işe yararsa ayrıntı basamağını indirir. Telefonun kendi 30 kare sınırı (düşük güç modu, ısınma) yavaşlık sayılmaz: sınır lobide ölçülür, yarışta başlarsa birkaç denemeden sonra anlaşılır ve kalite geri verilir. Kasan bir çözünürlüğe yeniden çıkılmaz. Tuvalin boyu yalnız çizimden hemen önce değişir (`boyla()`, `src/hafif.js`), yoksa ekrana siyah kare çıkar. Testi `test/kalite.test.mjs`.
@@ -333,6 +343,10 @@ Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca ka
 - Direksiyon: araç yolun yönünü kısmen kendiliğinden izler, virajı almak sürücünün işidir. Eller bırakılırsa araç virajda dışa açılır.
 - Viraj hız yer: tutunma sınırına yaklaştıkça hız düşer. Fren kademeli dolar.
 - Drift: tuş bırakılınca burun hızın yönüne yumuşak döner, hız zıplamaz.
+- El freni (`kay`, yalnız oyuncu): arka teker kilitlenir, araç gittiği yöne kayarken burnu direksiyonla ayrıca döner. Kısa çekiş yan verir, basılı tutmak tam tur attırır, bırakınca burun hızın yönüne toplar; gaz ve direksiyon sürerse kayış kısa süre gazla uzar.
+- Lastik yakma (`yakar`): dururken gaz ile FREN ya da EL FRENİ birlikte. Direksiyon kırılırsa kıç ön tekerin çevresinde döner. Otomatik gazda FREN geri götürür, lastiği yalnız EL FRENİ yakar.
+- Geri gidiş: direksiyon öne giderkenki izi geri sürer (`move` içinde `c.v<0`).
+- Kumanda iletisi `v=[direksiyon, gaz, fren, nitro, sıra, ek]`; `ek` 1 el freni, 2 gaz elle veriliyor (yoksa otomatik gaz sayılır).
 - Duvar: yalnız duvara dik giden hız kaybolur, araç duvar boyunca kayarak devam eder.
 - Rampadan kalkış kare hızından bağımsızdır, yavaş telefonda da aynı uzaklığa uçulur.
 - Ön tekerler gerçekten izlenen yaya göre döner, gövde drift sırasında burnunu içeri verir (`src/render.js`).
@@ -347,6 +361,7 @@ Ayarlarda üç biçim vardır: parmakla kaydırma, yeri sabit sağ sol tuşları
 - Her pistte su birikintisi ve bozuk yol, asfalt pistlerde ayrıca kum, kasis, köprü derzi ve trafik konisi vardır (`src/track.js`: `hazards`, `engebe`, `kasis`, `solids`; İstanbul pistinde `ISTZ`). Hepsi bütün araçlara etki eder, arazi araçlarına daha az.
 - Asfalt pistlerde bunların görüntüsü `src/yer.js` ile çalışırken kurulur, iki grafik motoru da aynı köşeleri çizer. Çiftlikte zemin `p4.bin` içindedir.
 - Araçlar birbirine dönük kutu olarak çarpar (`degme`), itme birkaç kareye yayılır ve dönme sınırlıdır (`it`). Yeni araç ya da ölçü eklenirse `test/sim.test.mjs` içindeki çarpışma testi bunu bütün yönlerden dener.
+- Araç, altındaki zemine yatar: önü `c.pitch`, yanı `c.yat` (yol eğimi, rampa ve yan sokağın yana eğimi birlikte). Rampanın yanı ve arkası `rampa()` içinde duvardır; rampa ile yol kenarı arasına araç sığmıyorsa araç rampaya yönlenir, ucunda ya da yanında tekeri boşta kalan yavaş araç kayıp iner. Denemesi `test/rampa.test.mjs`.
 
 ## Kod
 

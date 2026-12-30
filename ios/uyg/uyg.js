@@ -68,7 +68,7 @@
   [].forEach.call($('pistler').children,function(b){var u=b.style.backgroundImage;b.style.backgroundImage=u.replace('/k/','/')+','+u;b.append(yap('i'))});
   // yükleme ekranında ipucu
   var ip=yap('p');ip.id='uy-ip';$('yuke').lastElementChild.insertBefore(ip,$('yu-x'));
-  var IP=['Nitroyu düz yola sakla, virajda boşa gider.','Virajda frene basılı tut, araba yan kayar.','Arkandan füze geliyorsa mayın bırak.','Rakibin hemen arkasında gidersen hızlanırsın.','Yarış bitirdikçe puan toplarsın, yeni araçlar açılır.'],ipn=Math.floor(Math.random()*IP.length);
+  var IP=['Nitroyu düz yola sakla, virajda boşa gider.','Virajda el frenini çek, araba yan kayar.','Arkandan füze geliyorsa mayın bırak.','Rakibin hemen arkasında gidersen hızlanırsın.','Yarış bitirdikçe puan toplarsın, yeni araçlar açılır.'],ipn=Math.floor(Math.random()*IP.length);
 
   // ——— ekran değiştirme
   var AD={harita:'Harita ve yarış',garaj:'Garaj',arkadas:'Arkadaşlar'};

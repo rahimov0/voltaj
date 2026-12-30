@@ -72,7 +72,7 @@ await dene('telefonda her boyda, dik ve yatay: hiçbir şey taşmaz, tuşlar bir
     if(w===390||w===667){
       await p.waitForFunction(()=>K.oda.ben.hz!==undefined,0,{timeout:90000});await p.tap('#go');
       await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});
-      const ortulu=await p.evaluate(()=>['ates','arka','fren','nitro','kam','geri','durd'].filter(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!(e===q||e.contains(q))||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.width<44}));
+      const ortulu=await p.evaluate(()=>['ates','arka','fren','elf','nitro','kam','geri','durd'].filter(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!(e===q||e.contains(q))||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.width<44}));
       assert.deepEqual(ortulu,[],boy+' örtülü ya da küçük tuş');
     }
     assert.deepEqual(hata,[]);await c.close();
@@ -219,7 +219,7 @@ await dene('sabit sağ sol tuşları: seçim saklanır, basınca o yana döner, 
     const {c,p,hata}=await sayfa('kol.html?'+ARACI,{...TEL,viewport:{width:w,height:h}},()=>{localStorage['voltaj.telgfx']='dusuk'});const boy=w+'x'+h;
     await bas(p,'y-tus');assert.equal(await p.evaluate(()=>localStorage['voltaj.yon']),'tus');await p.reload();assert.equal(await p.evaluate(()=>document.getElementById('dir').classList.contains('tusla')),true,'seçim saklanmadı');
     await bas(p,'kur');await p.waitForFunction(()=>K.oda&&K.oda.ben.hz!==undefined,0,{timeout:90000});await bas(p,'go');await p.waitForFunction(()=>K.oda.mode==='yaris'&&K.oda.sim.t>1,0,{timeout:90000});
-    const R=await p.evaluate(()=>['sol','sag','fren','nitro','arka','ates'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}));
+    const R=await p.evaluate(()=>['sol','sag','fren','elf','nitro','arka','ates'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}));
     for(const r of R)assert.ok(r[0]>=0&&r[2]<=w&&r[3]<=h&&r[2]-r[0]>=44,boy+' sığmıyor '+r);for(const a of R.slice(0,2))for(const b of R)if(a!==b)assert.ok(a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1],boy+' tuşlar üst üste');
     const o=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2],st=()=>p.evaluate(()=>K.st.st);await p.mouse.move(...o(R[0]));await p.mouse.down();await p.waitForFunction(()=>K.st.st===-1);await p.mouse.move(...o(R[1]));await p.waitForFunction(()=>K.st.st===1);await p.mouse.up();await p.waitForTimeout(80);assert.equal(await st(),0);
     if(process.env.RESIM){await p.screenshot({path:process.env.RESIM+w+'_tus.png'});await bas(p,'durd');await p.waitForTimeout(300);await p.screenshot({path:process.env.RESIM+w+'_ayar.png'})}
@@ -271,8 +271,8 @@ await dene('bilgisayarda oyun sayfası açılır: klavyeyle yarış ve serbest g
   await kol(-1,[7]);await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return i.g&&i.st<-.9});await kol(0,[]);await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return!i.g&&!i.st});await kol(0,[9]);await bekle(()=>K.oda.dur);await kol(0,[]);
   await p.click('[data-bitir]');await p.click('[data-bitir]');await bekle(()=>K.oda.mode==='lobi');await p.click('[data-tur="2"]');await bekle(()=>K.oda.cfg.trf&&!K.oda.cfg.gez&&document.querySelector('[data-tur="2"].on[aria-pressed=true]')&&document.getElementById('tr-a').offsetHeight>0);await p.click('#go');await bekle(()=>K.oda.mode==='yaris'&&K.oda.sim.trf&&K.oda.sim.t>1&&K.W.cars.filter(c=>c.g.visible).length>8&&document.getElementById('d-n').textContent==='/'+K.oda.sim.ny);
   await p.keyboard.press('Escape');await bekle(()=>document.body.classList.contains('durdu'));await p.click('[data-bitir]');await p.click('[data-bitir]');await bekle(()=>K.oda.mode==='lobi');await p.click('[data-tur="0"]');await bekle(()=>!K.oda.cfg.trf&&document.getElementById('tr-a').offsetHeight===0);await kol(0,[9]);await bekle(()=>K.oda.mode==='yaris'&&K.oda.sim.t>-3);await kol(0,[]);
-  // Kenan 2026-12-29: Space drift, Enter ateş
-  await bekle(()=>K.oda.sim.t>.3);await p.keyboard.down(' ');await p.keyboard.down('ArrowRight');await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return i.b&&i.st>.5});await p.keyboard.up(' ');await p.keyboard.up('ArrowRight');await bekle(()=>!K.oda.sim.cars.find(c=>c.human).in.b);
+  // Kenan 2026-12-29: Space drift, Enter ateş. 2026-12-30: Space fren değil el frenidir
+  await bekle(()=>K.oda.sim.t>.3);await p.keyboard.down(' ');await p.keyboard.down('ArrowRight');await bekle(()=>{const i=K.oda.sim.cars.find(c=>c.human).in;return i.e&&!i.b&&i.st>.5});await p.keyboard.up(' ');await p.keyboard.up('ArrowRight');await bekle(()=>!K.oda.sim.cars.find(c=>c.human).in.e);
   await p.evaluate(()=>{K.oda.sim.cars.find(c=>c.human).slots=[{t:'kalkan',n:1}]});await p.keyboard.press('Enter');await bekle(()=>K.oda.sim.cars.find(c=>c.human).shield>0);assert.equal(await p.evaluate(()=>K.oda.sim.cars.find(c=>c.human).slots.length),0);assert.equal(await p.evaluate(()=>K.oda.dur),false);
   assert.deepEqual(hata,[]);await c.close();
 });

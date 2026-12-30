@@ -1,6 +1,6 @@
 // Asfalt pistlerde yolun üstüne serilen gerçek yer parçaları: su birikintisi, bozuk asfalt, kum, kasis, köprü derzi, trafik konisi.
 // Şekli pist verisinden (track.js) çalışırken kurulur; iki çizim motoru da aynı köşeleri kullanır.
-import {T as TR,W,at,idx} from './track.js';
+import {T as TR,W,K as EG,N,DS,at,idx} from './track.js';
 const B=1024,H2=B/2;let atlas=null;
 // atlas: üstte bozuk asfalt şeridi (yatayda tekrarlar), ortada su, kum, kasis, derz, en altta bozuk toprak şeridi
 export function yerAtlas(){if(atlas)return atlas;const c=document.createElement('canvas');c.width=c.height=B;const g=c.getContext('2d');let a=11;const R=()=>(a=a*16807%2147483647)/2147483647,rr=(x,y)=>x+R()*(y-x);
@@ -8,7 +8,7 @@ export function yerAtlas(){if(atlas)return atlas;const c=document.createElement(
  for(let i=0;i<16;i++){const x=rr(0,B),y=rr(40,H2-110),w=rr(70,200),h=rr(50,130);const s=rr(.16,.30),e=[...Array(16)].map(()=>rr(-5,5)),P=[[0,0],[.25,0],[.5,0],[.75,0],[1,0],[1,.33],[1,.66],[1,1],[.75,1],[.5,1],[.25,1],[0,1],[0,.66],[0,.33]];/* eski kesik yaması: kenarı düz değil, zift dikişli */for(const o of[-B,0,B]){g.beginPath();P.forEach(([u,v],i)=>g.lineTo(x+o+u*w+e[i],y+v*h+e[(i*7+3)%16]));g.closePath();g.fillStyle=`rgba(34,34,36,${s})`;g.fill();g.strokeStyle='rgba(20,20,21,.34)';g.lineWidth=2.4;g.stroke()}}
  const yama=(x,y,r,f,k)=>{g.beginPath();for(let i=0;i<=22;i++){const t=i/22*6.2832,q=r*(.75+.25*Math.sin(t*3+k)+.12*Math.sin(t*7+k*2));g.lineTo(x+Math.cos(t)*q*1.25,y+Math.sin(t)*q)}g.fillStyle=f;g.fill()};
  for(let i=0;i<34;i++){const x=rr(0,B),y=rr(50,H2-50),r=rr(12,40),k=R()*9;for(const o of[-B,0,B]){for(let j=0;j<5;j++)yama(x+o,y,r*(1.34-j*.08),'rgba(30,29,28,.10)',k);/* kenarı yumuşak çukur */yama(x+o+1,y+1,r*.96,'rgba(24,23,22,.5)',k);yama(x+o+r*.16,y+r*.18,r*.6,'rgba(74,69,62,.42)',k+1)}}
- g.lineCap='round';for(let i=0;i<70;i++){let x=rr(0,B),y=rr(20,H2-20),d=rr(0,6.3);const P=[[x,y]];for(let j=0;j<12;j++){d+=rr(-.7,.7);x+=Math.cos(d)*14;y=Math.max(8,Math.min(H2-8,y+Math.sin(d)*14));P.push([x,y])}for(const o of[-B,0,B]){g.beginPath();P.forEach((p,j)=>j?g.lineTo(p[0]+o,p[1]):g.moveTo(p[0]+o,p[1]));g.strokeStyle='rgba(26,26,27,.55)';g.lineWidth=rr(1,2.8);g.stroke()}}
+ g.lineCap='round';for(let i=0;i<70;i++){let x=rr(0,B),y=rr(20,H2-20),d=rr(0,6.3);const P=[[x,y]];for(let j=0;j<26;j++){d+=rr(-.35,.35);const e=d+(j&1?.62:-.62)*rr(.3,1.4);x+=Math.cos(e)*7;y=Math.max(8,Math.min(H2-8,y+Math.sin(e)*7));P.push([x,y])}for(const o of[-B,0,B]){g.beginPath();P.forEach((p,j)=>j?g.lineTo(p[0]+o,p[1]):g.moveTo(p[0]+o,p[1]));g.strokeStyle='rgba(22,22,23,.66)';g.lineWidth=rr(.8,1.9);g.stroke()}}
  for(let i=0;i<900;i++){const v=rr(56,126)|0;g.fillStyle=`rgba(${v},${v-3},${v-9},.55)`;g.fillRect(rr(0,B),rr(20,H2-20),rr(2,6),rr(2,5))}
  {const m=g.createLinearGradient(0,0,0,H2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.12,'rgba(0,0,0,0)');m.addColorStop(.88,'rgba(0,0,0,0)');m.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=m;g.fillRect(0,0,B,H2);g.globalCompositeOperation='source-over'}
  // bozuk toprak: tekerlek izi, çukur ve taş; en alttaki çeyrek şerit, yatayda tekrarlar
@@ -27,15 +27,43 @@ export function yerAtlas(){if(atlas)return atlas;const c=document.createElement(
  g.fillStyle='#1b1b1c';g.fillRect(512,H2,256,128);g.fillStyle='#e0ab17';for(let i=0;i<4;i++)g.fillRect(512+i*64,H2,32,128);for(let i=0;i<500;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.22)':'rgba(255,255,255,.1)';g.fillRect(512+R()*256,H2+R()*128,rr(2,9),2)}
  // derz: çelik tarak
  g.fillStyle='#57595b';g.fillRect(768,H2,256,128);g.fillStyle='#121314';for(let i=0;i<32;i++)g.fillRect(768+i*8,H2+(i&1?34:52),5,42);g.fillStyle='#8b8d8e';g.fillRect(768,H2,256,9);g.fillRect(768,H2+119,256,9);for(let i=0;i<200;i++){g.fillStyle='rgba(95,58,32,.3)';g.fillRect(768+R()*256,H2+R()*128,rr(2,12),2)}
+ // yol işaretleri ve küçük parçalar (boş kalan 384×128 köşe): düz ok, dönüş oku, lastik izi, rögar kapağı, yağmur ızgarası
+ {const X=640,Y=640,bo='#ece5d2';g.save();g.fillStyle=g.strokeStyle=bo;g.beginPath();[[8,27],[112,27],[112,10],[184,32],[112,54],[112,37],[8,37]].forEach(([x,y])=>g.lineTo(X+x,Y+y));g.fill();
+  g.lineWidth=10;g.lineJoin='round';g.beginPath();g.moveTo(X+200,Y+20);g.lineTo(X+296,Y+20);g.quadraticCurveTo(X+326,Y+20,X+326,Y+38);g.stroke();g.beginPath();[[300,36],[352,36],[326,61]].forEach(([x,y])=>g.lineTo(X+x,Y+y));g.fill();
+  g.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${rr(.12,.6)})`;g.fillRect(X+R()*384,Y+R()*64,rr(1,4),rr(1,2))}g.globalCompositeOperation='source-over';
+  const d=g.createImageData(256,64);for(let x=0;x<256;x++){const e=sm(0,90,x)*sm(255,215,x),n=.78+.22*Math.sin(x*.21)*Math.sin(x*.053+1);for(let y=0;y<64;y++){const v=(y-31.5)/26,k=Math.max(0,1-Math.abs(v)**5),oy=Math.abs(Math.abs(v)-.33)<.055?.45:1,i=(y*256+x)*4;d.data[i]=17;d.data[i+1]=16;d.data[i+2]=17;d.data[i+3]=255*Math.min(1,e*k*oy*n*(.62+R()*.2))}}g.putImageData(d,X,Y+64);
+  const rx=X+288,ry=Y+96;g.fillStyle='rgba(20,20,21,.75)';g.beginPath();g.arc(rx,ry,30,0,6.3);g.fill();g.fillStyle='#4b4a48';g.beginPath();g.arc(rx,ry,26,0,6.3);g.fill();g.strokeStyle='#2b2a29';g.lineWidth=2.5;for(const q of[21,11]){g.beginPath();g.arc(rx,ry,q,0,6.3);g.stroke()}g.fillStyle='#5f5d59';for(let i=0;i<12;i++)for(const q of[16,24]){const z=i*.5236+(q&8?.26:0);g.fillRect(rx+Math.cos(z)*q-2,ry+Math.sin(z)*q-2,4,4)}
+  g.fillStyle='#3d3c3a';g.fillRect(X+324,Y+68,56,56);g.fillStyle='#0d0d0e';for(let i=0;i<7;i++)g.fillRect(X+329+i*7,Y+74,4,44);g.fillStyle='#504e4a';g.fillRect(X+324,Y+94,56,4);g.restore()}
  return atlas=c}
+// şerit ortaları, yarım genişliğin oranı olarak (çizgiler gibi yolla birlikte daralıp genişler). İki yönlü dağ yolunda ok yalnız sağ şeritte
+const SERIT={neon:{yol:[-.65,0,.65]},sahil:{yol:[-.65,0,.65]},sanayi:{yol:[-.65,0,.65]},istanbul:{yol:[-.702,-.311,.081,.472],sehir:[-.704,-.238,.238,.704]},baku:{},susa:{yol:[.44]},kapadokya:{yol:[.44]},dubai:{yol:[-.695,-.417,-.139,.139,.417,.695],sehir:[-.636,-.212,.212,.636]},misir:{yol:[-.715,-.358,0,.358,.715]}};
+// yol okları, lastik izleri, rögar kapakları, ızgaralar, bariyer kedigözleri. Yalnız görüntüdür: çarpışma ve yüzey hesabına girmez. ad(s): orada yolun dokusu, isik(s,d): pişmiş gölge
+function isaret(ag,pc,L,ad,isik,dolu){const Y=SERIT[TR.id];if(!Y)return;let a=77;const R=()=>(a=a*16807%2147483647)/2147483647,B0=N*DS,bos=[],e=(s0,s1)=>bos.push([s0,s1]);for(const r of[...TR.ramps||[],...TR.kabart||[]])if(r.s!==undefined)e(r.s-7,r.s+(r.l||6)+16);else e(r[0]-3,r[1]+3);for(const r of TR.engebe||[])e(r[0]-2,r[1]+2);for(const r of TR.hazards||[])e(r.s-(r.r||3)-3,r.s+(r.r||3)+3);for(const r of TR.kasis||[])e(r[0]-4,r[0]+4);
+ const say=[];for(const[x,y]of bos)for(let i=Math.floor(x/8);i<=y/8;i++)(say[i]=say[i]||[]).push([x,y]);const acik=(s0,s1)=>{if(s0<12||s1>B0-12)return 0;for(let i=Math.floor(s0/8);i<=s1/8;i++)for(const[x,y]of say[i]||[])if(s0<y&&s1>x)return 0;return 1};
+ const X=640,YY=640,sehir=/^(neon|sanayi|istanbul|baku|dubai|misir)$/.test(TR.id),parca=(s,l,d,w,u0,v0,u1,v1,ter)=>{ag(s,s+l,Math.max(1,Math.round(l/2)),d-w/2,d+w/2,1,()=>.022,(u,v)=>[(X+u0+(u1-u0)*u)/1024,(YY+(ter?v1+(v0-v1)*v:v0+(v1-v0)*v))/1024],isik(s+l/2,d),0,L)};
+ const oklar=(s,don)=>{const l=Y[ad(s)];if(!l||!acik(s,s+6)||ad(s+6)!==ad(s))return;const w=W[idx(s)];l.forEach((q,i)=>{const kenar=don>0?i===l.length-1:don<0?i===0:0;don&&(l.length===1||kenar)?parca(s,5.2,q*w+(don>0?-.35:.35),1.55,194,2,382,63,don<0):parca(s,5.2,q*w,1.2,2,4,190,60)})};
+ // virajlar: girişte fren izi, içinde kayma izi, öncesinde ok
+ let son=-99,sonOk=0;const iz=(s,l,d,k,al)=>{if(!acik(s,s+l)||!ad(s)||!ad(s+l))return;const w=W[idx(s)]-1.2;for(const o of[-.78,.78]){const n=Math.max(3,Math.round(l/2.5)),dd=t=>Math.max(-w,Math.min(w,d+o+k*t*t));if(dolu())return;ag(s,s+l,n,-.13,.13,1,()=>.018,(u,v)=>[(X+2+u*252)/1024,(YY+68+v*56)/1024],al,0,L,dd)}};
+ for(let i=2;i<N;i++){const s=i*DS,k=EG[i];if(Math.abs(k)>.011&&s-son>46&&Math.abs(EG[i-1])<=Math.abs(k)){son=s;const yo=Math.sign(k),w=W[i],n=TR.id==='baku'?4:TR.w>9.9||w>9?3:2;for(let j=0;j<n;j++)iz(s-34+R()*16,12+R()*12,(R()-.5)*w*1.1,yo*(R()*1.4),1);for(let j=0;j<n-1;j++)iz(s+R()*18,9+R()*12,(R()*.9-.25)*w*-yo*.8,-yo*(.8+R()*1.8),1);if(Math.abs(k)>.017&&s-sonOk>120){oklar(s-46,yo);sonOk=s}}}
+ for(let s=60+R()*60;s<B0-40;s+=B0>9000?230+R()*240:110+R()*120)iz(s,10+R()*16,(R()-.5)*W[idx(s)]*1.2,(R()-.5)*1.6,1);
+ for(let s=90;s<B0-40;s+=B0>9000?420:210)if(s-sonOk>0&&Math.abs(EG[idx(s)])<.008)oklar(s+R()*30,0);
+ if(sehir){const h=TR.id==='baku'?.86:.93;for(let s=40+R()*40;s<B0-20;s+=B0>9000?96+R()*90:48+R()*50){if(dolu())break;if(!ad(s)||!acik(s,s+2))continue;const w=W[idx(s)];parca(s,.86,(Math.floor(R()*3)-1)*w*.33+(R()-.5)*.8+.9,.86,257,65,319,127);if(R()<.7)parca(s+20,.8,(R()<.5?-1:1)*w*h-0,.5,322,66,382,126)}}
+}
 // köşe: x y z u v parlaklık su. 28 bayt
-export function yerKur(){const P=[],I=[],su=[],K=P=>P.length/7;
- const ag=(s0,s1,ns,d0,d1,nd,h,uv,k,isl,L)=>{const b=K(P);for(let i=0;i<=ns;i++)for(let j=0;j<=nd;j++){const s=s0+(s1-s0)*i/ns,d=d0+(d1-d0)*j/nd,p=at(s,d),q=uv(i/ns,j/nd,s,d);P.push(p.x,p.y+h(i/ns,d),p.z,q[0],1-q[1],k,isl)}for(let i=0;i<ns;i++)for(let j=0;j<nd;j++){const o=b+i*(nd+1)+j;L.push(o,o+1,o+nd+1,o+1,o+nd+2,o+nd+1)}};
+// ilk üç pistte bariyer ayrıntısı: beton blokların derzi, altından akan kir, kedigözleri (Sahil'de rayın üstünde). Köşeler bariyerin var olan yüzüne 1 cm önden oturur
+function bariyer(P,L,isik){let a=5;const R=()=>(a=a*16807%2147483647)/2147483647,ray=TR.id==='sahil',G=ray?null:[[.2,0],[.36,.26],[.44,.92]],A=TR.alt,q=(s,e,o0,y0,o1,y1,en,u0,v0,u1,v1)=>{const w=W[idx(s)],b=P.length/7,k=isik(s,e*w*.95);for(const[ds,o,y,u,v]of[[-en,o0,y0,u0,v1],[en,o0,y0,u0,v0],[-en,o1,y1,u1,v1],[en,o1,y1,u1,v0]]){const p=at(s+ds,e*(w+o-.012));P.push(p.x,p.y+y,p.z,u/1024,1-v/1024,k,0)}L.push(b,b+1,b+2,b+1,b+3,b+2)};
+ for(const e of[1,-1])for(let s=6,n=0;s<N*DS-6;s+=4,n++){if(A&&Math.sign(A.o)===e&&s>A.a-6&&s<A.b+6||(TR.ucurum||[]).some(u=>u[2]===e&&s>u[0]-3&&s<u[1]+3))continue;
+  if(!ray){for(let j=0;j<2;j++)q(s,e,G[j][0],G[j][1],G[j+1][0],G[j+1][1],.022,760,736,762,738);if(R()<.55)q(s+R()*3.4,e,.36,.27,.44,.91,.12+R()*.3,644,710,652+R()*34,762)}
+  if(n%3===0){const y=ray?.545:.80,o=ray?.27:.425;q(s+1.3,e,o,y,o+.006,y+.085,.055,520,560,530,600)}}}
+export function yerKur({ad=()=>'yol',isik=()=>1}={}){const P=[],I=[],su=[],ci=[],K=P=>P.length/7;
+ const ag=(s0,s1,ns,d0,d1,nd,h,uv,k,isl,L,kay)=>{const b=K(P);for(let i=0;i<=ns;i++)for(let j=0;j<=nd;j++){const s=s0+(s1-s0)*i/ns,d=d0+(d1-d0)*j/nd+(kay?kay(i/ns):0),p=at(s,d),q=uv(i/ns,j/nd,s,d);P.push(p.x,p.y+h(i/ns,d),p.z,q[0],1-q[1],k,isl)}for(let i=0;i<ns;i++)for(let j=0;j<nd;j++){const o=b+i*(nd+1)+j;L.push(o,o+1,o+nd+1,o+1,o+nd+2,o+nd+1)}};
  const pc=(u,v,x,y,w,h)=>[(x+3+u*(w-6))/B,(y+3+v*(h-6))/B],n0=(s,a,b)=>{const w=W[idx(s)];return[Math.max(a===undefined?-w:a,-w),Math.min(b===undefined?w:b,w)]};
  if(!TR.toprak&&!TR.kar){for(const[a,b,,x,y]of TR.engebe||[]){const[l,r]=n0(a,x,y),m=Math.ceil((b-a)/2),tz=TR.id!=='dubai'&&TR.id!=='misir'&&(TR.tozlu||[]).some(([p,q])=>a>p-40&&b<q+40);ag(a-1,b+1,m,l,r,4,()=>.03,tz?(u,v,s)=>[(s-a)/26+a*.13,(H2+256+(v*.96+.02)*256)/B]:(u,v,s)=>[(s-a)/22+a*.13,((v*.98+.01)*H2)/B],1,0,I)}
   for(const o of TR.hazards)if(o.k==='su'||o.k==='kum'||o.k==='yag'){const r=o.r*1.12,x=o.k==='su'?0:256,yg=o.k==='yag';ag(o.s-r,o.s+r,4,o.d-r,o.d+r,4,()=>.045,(u,v)=>yg?pc(u,v,512,H2+128,128,128):pc(u,v,x,H2,256,256),1,o.k==='su'?1:yg?.4:0,o.k==='su'?su:I)}
   for(const[s,h,z]of TR.kasis||[]){const[l,r]=n0(s),e=z?.45:.55;ag(s-e,s+e,6,l,r,6,u=>.02+h*Math.sin(u*Math.PI),(u,v,q,d)=>[((z?768:512)+4+v*248)/B,(H2+4+u*120)/B],1,0,I)}}
- return{P:new Float32Array(P),I:new Uint16Array(I),S:new Uint16Array(su)}}
+ if(!TR.toprak&&!TR.kar)isaret(ag,pc,ci,ad,isik,()=>K(P)>60000);
+ if(/^(neon|sahil|sanayi)$/.test(TR.id))bariyer(P,ci,isik);
+ return{P:new Float32Array(P),I:new Uint16Array(ci.concat(I)),S:new Uint16Array(su)}}
 // trafik konisi: x y z, normal, renk
 export function koni(){const P=[],I=[],hk=(y0,r0,y1,r1,c)=>{const b=P.length/9,n=14;for(let i=0;i<=n;i++){const a=i/n*6.2832,x=Math.cos(a),z=Math.sin(a),e=(r0-r1)/Math.max(.05,y1-y0);P.push(x*r0,y0,z*r0,x,e,z,...c,x*r1,y1,z*r1,x,e,z,...c)}for(let i=0;i<n;i++){const o=b+i*2;I.push(o,o+1,o+2,o+1,o+3,o+2)}},T=[.95,.22,.04],Bz=[.9,.9,.88],S=[.06,.06,.065];
  const b=P.length/9;for(const[x,z]of[[-.27,-.27],[.27,-.27],[.27,.27],[-.27,.27]])P.push(x,.05,z,0,1,0,...S);I.push(b,b+2,b+1,b,b+3,b+2);hk(0,.38,.05,.38,S);hk(.05,.21,.27,.155,T);hk(.27,.155,.43,.115,Bz);hk(.43,.115,.54,.088,T);hk(.54,.088,.63,.066,Bz);hk(.63,.066,.78,.03,T);const t=P.length/9;hk(.779,.03,.78,.001,T);return{P:new Float32Array(P),I:new Uint16Array(I)}}

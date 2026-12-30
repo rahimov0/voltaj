@@ -21,7 +21,7 @@ export class Oda{
    if(this.mode!=='yaris'||yeni){const l=look(o),bos=c=>!this.pl.some(q=>q!==p&&q.col===c),eski=p.col;p.xp=+o.xp||0;if(CARS[l.car].xp>p.xp)l.car=0;Object.assign(p,l);p.sec=l.car;aracSec(p,this.cfg,p.xp);if(!bos(p.col)){p.col=!yeni&&bos(eski)?eski:0;while(!bos(p.col))p.col++}}
    this.surdur(p);return this.it()}
   if(!this.pl.includes(p))return;
-  if(t==='in'){const v=o.v;if(!Array.isArray(v)||v[4]<=p.sq)return;p.sq=+v[4]||0;p.inT=Date.now();const s=+v[0];p.in.st=isFinite(s)?sinir(s,-1,1):0;p.in.g=v[1]?1:0;p.in.b=v[2]?1:0;p.in.n=v[3]?1:0;return}
+  if(t==='in'){const v=o.v;if(!Array.isArray(v)||v[4]<=p.sq)return;p.sq=+v[4]||0;p.inT=Date.now();const s=+v[0];p.in.st=isFinite(s)?sinir(s,-1,1):0;p.in.g=v[1]?1:0;p.in.b=v[2]?1:0;p.in.n=v[3]?1:0;p.in.e=v[5]&1;p.in.m=v[5]&2;return}
   if(t==='a'){if(this.mode!=='yaris'||!this.yarista(p)||this.dur)return;if(o.k==='f')this.sim.use(p.sc);else if(o.k==='b')this.sim.use(p.sc,true);else if(o.k==='c')this.sim.cycle(p.sc);return}
   // gezinti: haritada dokunulan yere gidilir
   if(t==='git'){if(this.mode==='yaris'&&this.sim.gez&&this.yarista(p)&&isFinite(o.s)){this.sim.koy(p.sc,+o.s);this.durdur(false)}return}
@@ -52,7 +52,7 @@ export class Oda{
  // kuran telefon her karede çağırır; çizilecek sahneyi döndürür
  adim(dt){const S=this.sim;if(!S||this.mode!=='yaris'||this.dur)return S;if(this.bek>0){const k=Math.ceil(this.bek/.45);if(k!==this.bekN){this.bekN=k;for(const p of this.canli())if(this.yarista(p))this.ver(p,{t:'e',e:[{t:'beep',n:k}]})}this.bek-=dt;return S}const n=Math.max(1,Math.ceil(dt/.0168));this.suskun();for(let i=0;i<n;i++)S.step(dt/n);const ev=S.ev;S.ev=[];if(ev.length)this.h.msg({t:'e',e:ev});this.yay(dt,ev);if(S.over&&(this.son+=dt)>2.6)this.bitir();return S}
  // arkadaşın bağlantısı takılırsa son direksiyonu basılı kalıp duvara sürtmesin: direksiyon ortalanır, gaz sürer
- suskun(){const t=Date.now();for(const p of this.pl)if(!p.yerel&&p.on&&p.inT&&this.net&&t-p.inT>(this.net.direct(p.c)?400:1100)){p.in.st=0;p.in.b=0;p.in.n=0}}
+ suskun(){const t=Date.now();for(const p of this.pl)if(!p.yerel&&p.on&&p.inT&&this.net&&t-p.inT>(this.net.direct(p.c)?400:1100)){p.in.st=0;p.in.b=0;p.in.n=0;p.in.e=0}}
  yay(dt,ev){const U=this.canli().filter(p=>!p.yerel&&this.yarista(p));this.hT+=dt;this.sT+=dt;
   if(this.hT>.066){this.hT=0;this.hN++;if(this.yarista(this.ben))this.ver(this.ben,{t:'h',...this.gosterge(this.ben.sc)});for(const p of U)if(this.hN%(this.net.direct(p.c)?2:5)===0)this.ver(p,{t:'h',...this.gosterge(p.sc)})}
   if(!U.length)return;for(const e of ev){const o={};for(const k in e)o[k]=typeof e[k]==='number'?Math.round(e[k]*10)/10:e[k];this.q.push(o)}
