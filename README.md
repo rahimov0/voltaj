@@ -266,6 +266,12 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, bırakınca durur; iki parmak ya da fare tekerleği yakınlaştırır (`src/garage.js` içinde `tut`, kamera `src/render.js` içinde `Showroom`).
 
+### Asıl modelin dokuları (12 asıl modelli araç, yalnız garaj)
+
+Garajda, grafik orta ya da yüksekken, `public/v/d` içindeki dokulu parçalar iner: ızgara ağı ve gösterge ekranları. Bunların yerini tuttuğu düz levhalar çizilmez (`src/cars.js` içindeki `dokuGrup`). Yarış motorları bu dosyaları kullanmaz. Lastik ve deri kabartması denendi, garajda zor fark edildiği için konmadı. Kaynak: vinish.dev, CC BY 4.0, değiştirildi.
+
+Üretim: `python3 -I uretim/doku.py <asıl GLB klasörü> public/v/d`, sonra `node uretim/doku.mjs`. `araclar0.bin` değişirse ikisi yeniden çalıştırılır, yoksa garaj dokusuz çizer (`test/doku.test.mjs` bunu yakalar).
+
 ## Plakalar
 
 Plaka yazısı modeldeki küçük harflerle değil, küçültülmüş kopyaları olan bir resimle çizilir (`src/plaka.js`), bu yüzden uzaktan da okunur. Modeldeki eski harfler yüklenirken silinir. Levhaların yeri `src/plakayer.js` içindedir ve `node uretim/plaka.mjs` ile modellerden ölçülür; araç modeli değişince yeniden çalıştırılmalıdır (`test/plaka.test.mjs` hatırlatır). Aracın kendi plakası `PYAZI` listesindedir, yeni araca oradan yazı verilir.

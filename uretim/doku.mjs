@@ -1,0 +1,12 @@
+// 7.32: dokulu parça gelince çizilmeyecek üçgenler public/v/d/N.bin başlığına yazılır: ağın yerini tutan düz levhalar, önündeki çubuklar ve çizilmiş ekranlar.
+// Sıra: python3 -I uretim/doku.py <glb klasörü> public/v/d, sonra node uretim/doku.mjs. Araç dosyası (araclar0.bin) değişirse yeniden çalıştırılır.
+import fs from 'fs';import {K,ac,coz,ek,nk,cr} from './ag.mjs';
+const F=ac(K+'/araclar0.bin',99),y=(a,b)=>Math.abs(a-b)<.012,cik=(a,b)=>ek(a,b,-1),uz=a=>Math.hypot(...a);
+// noktanın üçgene uzaklığı
+const mes=(p,[a,b,c])=>{const ab=cik(b,a),ac=cik(c,a),ap=cik(p,a),n=cr(ab,ac),l=nk(n,n);if(l<1e-14)return 9;const w=nk(cr(ab,ap),n)/l,v=nk(cr(ap,ac),n)/l;if(v>=0&&w>=0&&v+w<=1)return Math.abs(nk(ap,n))/Math.sqrt(l);const k=(q,r)=>{const d=cik(r,q),t=Math.max(0,Math.min(1,nk(cik(p,q),d)/(nk(d,d)||1)));return uz(cik(p,ek(q,d,t)))};return Math.min(k(a,b),k(b,c),k(c,a))};
+for(const f of fs.readdirSync(K+'/d').filter(x=>/^\d+\.bin$/.test(x))){const m=parseInt(f),b=fs.readFileSync(K+'/d/'+f),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(4,4+n)),AG=[],EK=[],KR=[9,9,9,-9,-9,-9],EB=[9,9,9,-9,-9,-9];let o=4+n;H.sil={};
+ for(const[g,v,x]of H.g){const P=[...Array(v)].map((_,i)=>[0,1,2].map(k=>b.readFloatLE(o+(i*3+k)*4))),I=[...Array(x)].map((_,i)=>b.readUInt32LE(o+v*32+i*4));o+=v*32+x*4;for(let i=0;i<x;i+=3)(g==='ekran'?EK:AG).push([P[I[i]],P[I[i+1]],P[I[i+2]]]);const B=g==='ekran'?EB:g==='elmas'?KR:null;if(B)for(const p of P)for(let k=0;k<3;k++){B[k]=Math.min(B[k],p[k]);B[k+3]=Math.max(B[k+3],p[k])}}
+ const ic=(v,B,e)=>[0,1,2].every(k=>v[k]>B[k]-e&&v[k]<B[k+3]+e),yakin=v=>AG.some(t=>[0,1,2].every(k=>v[k]>Math.min(t[0][k],t[1][k],t[2][k])-.008&&v[k]<Math.max(t[0][k],t[1][k],t[2][k])+.008)&&mes(v,t)<.008);
+ const PAR={det:v=>y(v[9],.26)&&v[10]>.98&&y(v[6],.083)&&ic(v,KR,.05)||(y(v[9],.45)&&(y(v[10],.3)||y(v[10],.8))||y(v[9],.55)&&y(v[10],.2))&&yakin(v),int:v=>y(v[9],.6)&&v[10]<.01&&ic(v,EB,.025)};
+ for(const g in PAR){const o=coz(F,m,g,0),R=[],h=new Map(),t=i=>{if(!h.has(i))h.set(i,PAR[g](o.V[i]));return h.get(i)};for(let i=0;i<o.I.length;i+=3)if(t(o.I[i])&&t(o.I[i+1])&&t(o.I[i+2])){const s=R[R.length-1];s&&s[0]+s[1]===i?s[1]+=3:R.push([i,3])}const s=R.reduce((a,x)=>a+x[1]/3,0);if(s)H.sil[g]=[o.I.length,R.flat()];console.log(m,g,'silinen üçgen',s,'aralık',R.length)}
+ const h=JSON.stringify(H),t=Buffer.from(h+' '.repeat((4-Buffer.byteLength(h)%4)%4)),q=Buffer.alloc(4);q.writeUInt32LE(t.length);fs.writeFileSync(K+'/d/'+f,Buffer.concat([q,t,b.subarray(4+n)]))}

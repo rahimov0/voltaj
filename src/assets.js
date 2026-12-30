@@ -19,6 +19,12 @@ const parse=b=>MeshoptDecoder.ready.then(()=>{const n=new DataView(b).getUint32(
 export const loadCar=(hi=true)=>{const a=once.car_=once.car_||bin('araclar.bin').then(parse);return hi?once.car0=once.car0||a.then(()=>bin('araclar0.bin')).then(parse):a};
 // garaj: yalnız bakılan araç (ve seçilen jantın aracı) iner. TV'de hepsi zaten yüklüdür
 export const loadTek=(i,hi)=>{const l=hi?0:1;if(A.car&&A.car.m[i].paint[l])return Promise.resolve();const n=(hi?'a0/':'a/')+i;return bin(n+'.bin').then(b=>once['+'+n]=once['+'+n]||parse(b))};
+// garajda asıl modelin dokulu parçaları (v/d, uretim/doku.py): ızgara ağı ve gösterge ekranı. Ağ resimleri araçlar arasında ortaktır. İnmezse araç dokusuz çizilir
+export const DOKULU=[0,1,2,3,4,5,6,7,8,9,10,11];
+const resim=(n,c)=>once['d'+n]=once['d'+n]||new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=c?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;ok(t)};i.onerror=()=>no(Error(n));i.src=adres('d/'+n)}).catch(e=>{delete once['d'+n];throw e});
+export const loadDoku=i=>{A.dok=A.dok||{};if(!DOKULU.includes(i)||A.dok[i])return Promise.resolve();return bin('d/'+i+'.bin').then(async b=>{const n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),D={P:{},sil:H.sil};let o=4+n;const al=(D,k)=>{const x=new D(b,o,k);o+=k*4;return x};
+  for(const[k,v,x]of H.g)D.P[k]={p:al(Float32Array,v*3),n:al(Float32Array,v*3),u:al(Float32Array,v*2),i:al(Uint32Array,x)};
+  await Promise.all(H.g.map(([k])=>resim(k==='ekran'?H.e:k+'.png',k==='ekran').then(t=>{D[k]=t})));A.dok[i]=D})};
 // yarışın kendisi önce gelir: sesler, harita indikten sonra iner (en çok 20 saniye bekler)
 const haritaSonra=async()=>{for(let i=0;i<80&&Object.keys(is).some(k=>/^h\/p\d/.test(k)&&!is[k].bitti);i++)await new Promise(r=>setTimeout(r,250))};
 export const loadSound=()=>haritaSonra().then(()=>bin('ses.bin'));
