@@ -62,9 +62,9 @@ Aynı yarış en çok 4 TV'den oynanır. Her TV yalnız kendi oyuncularına böl
 
 O TV'deki QR ile katılan oyuncu o TV'de görünür. Yarışı ana TV hesaplar; bir TV kapanırsa oradaki oyuncular telefondan izleyerek sürer, ana TV kapanırsa yarış durur.
 
-Bilgisayarda site açılınca telefonla aynı oyun (`kol.html`) geniş ekran düzeniyle gelir: `body.pc`, bütün arayüz pencereye göre `--z` katı büyür. Oyun kolu da çalışır (sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB kamera, LB arkaya bak, Start durdur). F tam ekran yapar; lobide oklar pisti değiştirir, Enter başlatır. Ortak ekran ve telefonla kontrol için `index.html?tv`.
+Bilgisayarda site açılınca telefonla aynı oyun (`kol.html`) geniş ekran düzeniyle gelir: `body.pc`, bütün arayüz pencereye göre `--z` katı büyür. Oyun kolu da çalışır (sol çubuk direksiyon, RT gaz, LT fren, A nitro, X ateş, B arkaya, Y güç, RB el freni, yön tuşu yukarı kamera, LB arkaya bak, Start durdur). F tam ekran yapar; lobide oklar pisti değiştirir, Enter başlatır. Ortak ekran ve telefonla kontrol için `index.html?tv`.
 
-Klavye: ok tuşları veya WASD, Boşluk drift (yön tuşuyla birlikte; fren tuşu da olur), Enter öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
+Klavye: ok tuşları veya WASD, ↓ ya da S fren ve geri, Boşluk el freni (yön tuşuyla drift, basılı tutunca spin, dururken gazla lastik yakma), Enter öne ateş, X arkaya (mayın her iki tuşla da arkaya bırakılır), C güç değiştir, Shift nitro, V kamera (5 açı), R arkaya bak. Motor ve efekt sesi lobide ya da Esc menüsünde ayrı ayarlanır. Her TV'nin oda kodu kendine özgüdür ve 12 saat aynı kalır.
 
 ## Bağlantı ve güvenlik
 
@@ -185,7 +185,7 @@ Lobide üçüncü seçenek (`data-tur="2"`, `cfg.trf`). Yarış aynıdır, yolda
 
 Lobide "Serbest gezinti" seçilince seçili haritada yarışsız dolaşılır: rakip, süre, hasar, güç ve bitiş yoktur. Yolun iki yönünde de gidilir, gaz elle verilir, boş yere sürükleyince etrafa bakılır, "Geri dön" aracı ters yöne çevirir, "Korna" çalar. Oyun durunca haritada dokunulan yere gidilir. Arkadaşlar aynı odaya katılırsa birlikte dolaşılır. Kurallar `src/sim.js` içinde `gez` ile ayrılır (`koy`, `don`, `uclar`). Yol hiçbir yerde kapanmaz: açık uçlu haritada uca varan araç, ekran bir an kararırken öbür uca geçer (`uclar`, `gec`); çıkmaz sokağın ucundan ana yola çıkılır; ters yönden gelinen rampanın yanından kayılarak geçilir. Tezahürat sesi yoktur. TV odasında henüz yoktur.
 
-Bilgisayarda klavye: Shift nitro, Boşluk drift, Enter ya da H korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
+Bilgisayarda klavye: Shift nitro, Boşluk el freni, Enter ya da H korna, T ters yöne dön, Esc harita ve ayarlar; fareyle sürükleyince etrafa bakılır.
 
 Keşif: tanınan yerlerin adları `src/yerad.js` dosyasındadır; yanından geçince adı görünür, ilk gelişte 50 puan, hepsi bitince 300 puan verir. Girilen sokaklar durdurma ekranındaki haritada boyanır. Kornaya insanlar el sallar. "Fotoğraf" oyunu durdurulmuş hâlde çevresine baktırır ve kareyi paylaşır ya da indirir.
 
@@ -332,6 +332,10 @@ Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca ka
 - Direksiyon: araç yolun yönünü kısmen kendiliğinden izler, virajı almak sürücünün işidir. Eller bırakılırsa araç virajda dışa açılır.
 - Viraj hız yer: tutunma sınırına yaklaştıkça hız düşer. Fren kademeli dolar.
 - Drift: tuş bırakılınca burun hızın yönüne yumuşak döner, hız zıplamaz.
+- El freni (`kay`, yalnız oyuncu): arka teker kilitlenir, araç gittiği yöne kayarken burnu direksiyonla ayrıca döner. Kısa çekiş yan verir, basılı tutmak tam tur attırır, bırakınca burun hızın yönüne toplar; gaz ve direksiyon sürerse kayış kısa süre gazla uzar.
+- Lastik yakma (`yakar`): dururken gaz ile FREN ya da EL FRENİ birlikte. Direksiyon kırılırsa kıç ön tekerin çevresinde döner. Otomatik gazda FREN geri götürür, lastiği yalnız EL FRENİ yakar.
+- Geri gidiş: direksiyon öne giderkenki izi geri sürer (`move` içinde `c.v<0`).
+- Kumanda iletisi `v=[direksiyon, gaz, fren, nitro, sıra, ek]`; `ek` 1 el freni, 2 gaz elle veriliyor (yoksa otomatik gaz sayılır).
 - Duvar: yalnız duvara dik giden hız kaybolur, araç duvar boyunca kayarak devam eder.
 - Rampadan kalkış kare hızından bağımsızdır, yavaş telefonda da aynı uzaklığa uçulur.
 - Ön tekerler gerçekten izlenen yaya göre döner, gövde drift sırasında burnunu içeri verir (`src/render.js`).
