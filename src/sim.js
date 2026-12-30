@@ -48,7 +48,8 @@ const FILO={
  erzurum:['koz kale har yay','dag cek koz kale','dev dag cek har','kale dev dag cek yay'],
  susa:['koz alt yed bar mar','yed bar cek knt dag','kor boz tul dag vez','xez alv qar cita sim'],
  kapadokya:['knt koz mar yed bar','yed dag bar vez cek','kor boz tul dag qar','xez alv qar sim cita'],
- dubai:['fin knt alt kale','vez sal bal dag','kor boz tul vol dev','xez alv qar sim cita met vol']};
+ dubai:['fin knt alt kale','vez sal bal dag','kor boz tul vol dev','xez alv qar sim cita met vol'],
+ misir:['alt yed mar koz fin','bar vez sal dag yed','kor boz tul dag bal','xez alv qar cita sim']};
 // trafiğin bütün şeritlerde yarışla aynı yöne aktığı yollar
 const tekyon=()=>T.id==='istanbul'||!!T.tekyon;
 // yol kenarında duran ve serbest gezintide trafikte giden gündelik araçlar

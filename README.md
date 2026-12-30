@@ -91,6 +91,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Dubai pisti: yollar, binalar, metro hattı ve su © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p9.bin` ve `src/dubai.js` bu veriden türetildi ve ODbL ile paylaşılır.
+- Mısır pisti: yollar, binalar, Nil ve yeşil alanlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p10.bin` ve `src/misir.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
 - Motor sesleri (`public/v/m/`): `g` ile başlayan altı takım gerçek araç kaydıdır (Freesound, hepsi CC0): editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610), Alex_hears_things (379914, dizel). V12 takımı (`g12`) aynı Supra kaydından kurulur. V8'in gazsız sesi marcelweiss (505321, CC0) kaydındandır. Elektrik takımı ElevenLabs ses üretimiyle bu oyun için hazırlandı; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
 - Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve tuş sesleri gerçek vuruş kayıtlarından kurulur, hesapla üretilen ses yoktur.
@@ -157,6 +158,18 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 12,8. kilometrede birleştirildi. Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar ve palmiyeler oyun için yerleştirildi.
 
 Yeniden üretmek için `sehir/` ve `col/` adlı iki veri klasörü olan bir klasörde sırayla: `uretim/dubai/hat.py` (`src/dubai.js`), `node uretim/dubai/veri.mjs > /tmp/dubai.json`, `kur.py` (`public/v/h/p9.bin`) ve en son `node uretim/gorus.mjs 9`. Kutular ve kaynaklar `hat.py` başındadır.
+
+## Mısır pisti
+
+`misir` tek yön ve 15,4 km'dir: Mısır Müzesi'nin önünden Tahrir, aslanlı Kasr el-Nil köprüsü, Gezira, Nil'in batı kıyısı, Giza köprülü yolu, Piramitler Caddesi (Al Haram), Mena House, Keops ile Kefren'in arasından plato yolu, panorama, çöl izi ve bitişte Büyük Sfenks. `tekyon:1` kayıtlıdır, Piramitler Caddesi'nde karşı yönün trafiği refüjün öbür yanından akar.
+
+Gerçek olanlar: yolların ve haritadaki binaların yeri, Nil, piramitlerin yeri ve ölçüsü (Keops 230 m taban, 138,8 m), Kahire Kulesi (187 m). Oyun için değişenler: caddenin 3,7 km'lik düz ortası atlandı; panorama ile Sfenks arasındaki kum yolu çizildi; yol gerçeğinden geniş; bina yüksekliklerinin çoğu tahmin; caddenin haritada boş kalan cephelerine 228 apartman eklendi (`dolgu`). Simge yapılar fotoğrafa bakılmadan, bilinen ölçülerle modellendi.
+
+- `piramit()` uzak yüzü dokulu düzlem çizer, yola 170 m'den yakın alt sıralarda taşları tek tek basamak yapar.
+- Nil oyunun dalgalı su düzlemidir (`deniz:SUY`); arazi `suic()` ile su çokgeninin içinde aşağı iner.
+- Yol, köprü, zemin ve bitki parçalarının çoğu `al_()` ile Şuşa ve Dubai kurucularından alınır: orada yapılan değişiklik burayı da etkiler.
+
+Yeniden üretmek için veri klasöründe sırayla: `uretim/misir/hat.py` (`src/misir.js`), `node uretim/misir/veri.mjs > /tmp/misir.json`, `kur.py` (`public/v/h/p10.bin`, yaklaşık iki buçuk dakika) ve en son `node uretim/gorus.mjs 10`. Veri kutusu `hat.py` başındadır.
 
 ## Trafikte yarış
 
@@ -328,7 +341,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7|8|9` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum, 8: Şuşa). `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7|8|9|10` pisti açar (3: İstanbul, 4: Çiftlik Yolu, 5: Bakü, 6: Erzurum, 7: Şuşa, 8: Kapadokya, 9: Dubai, 10: Mısır). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 

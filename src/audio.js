@@ -6,7 +6,7 @@ const cl=(v,a,b)=>v<a?a:v>b?b:v,ID=c=>CARS[c.car]?CARS[c.car].id:'kor',YAKIN=62,
  // perdesi değişmeyecek sesler: işaretler ve arayüz
  TINI={say:1,basla:1,tur:1,al:1,kilit:1,uyari:1,bitis:1,tus:1,sec:1,korna:1};
 // haritanın ortam sesi: deniz, uzak şehir, kır (kuş, böcek), rüzgâr
-const ORT={neon:{sehir:.16},sanayi:{sehir:.16},sahil:{deniz:.2,sehir:.06},baku:{deniz:.08,sehir:.15},ciftlik:{kir:.3},kar:{ruzgar:.16},susa:{kir:.26,ruzgar:.09},kapadokya:{kir:.22,ruzgar:.1},dubai:{sehir:.14,ruzgar:.07}};
+const ORT={neon:{sehir:.16},sanayi:{sehir:.16},sahil:{deniz:.2,sehir:.06},baku:{deniz:.08,sehir:.15},ciftlik:{kir:.3},kar:{ruzgar:.16},susa:{kir:.26,ruzgar:.09},kapadokya:{kir:.22,ruzgar:.1},dubai:{sehir:.14,ruzgar:.07},misir:{sehir:.17,ruzgar:.06}};
 export class Audio3{constructor(){// ses hatası çizimi durdurmasın: hata bir kez bildirilir, oyun sürer
   for(const k of['engines','events','ambient']){const f=this[k];this[k]=(...a)=>{try{return f.apply(this,a)}catch(e){if(!this.hata){this.hata=e;setTimeout(()=>{throw e})}}}}
   this.on=true;this.h=1;this.eng=[];this.ra=new Map();this.v={motor:.6,efekt:.8};this.B=null;this.last={};this.son={};this.sr=0}

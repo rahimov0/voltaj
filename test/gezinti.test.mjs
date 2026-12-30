@@ -14,5 +14,5 @@ test('gezinti: yolun ucu kapanmaz, öbür uçtan sürülür; haritadan seçilen 
  const R=new Remote(S.cars.map(c=>({car:c.car,col:c.col})),pi,1);R.push(pack(S),1000);assert.equal(R.pads.length,0);assert.ok(R.sample(1000))});
 
 // Kenan 2026-12-29: "yol bi yerde kapali yani gidilmiyor daha fazla, donuste ayni"
-for(const ad of['neon','ciftlik','susa','kapadokya','dubai'])test('gezinti: ana yol baştan sona iki yönde de hiç durmadan sürülür: '+ad,()=>{tohum(3);const S=kur(TRACKS.findIndex(t=>t.id===ad)),c=S.cars[0],uz=T.bitis||L;S.step(1/60);
+for(const ad of['neon','ciftlik','susa','kapadokya','dubai','misir'])test('gezinti: ana yol baştan sona iki yönde de hiç durmadan sürülür: '+ad,()=>{tohum(3);const S=kur(TRACKS.findIndex(t=>t.id===ad)),c=S.cars[0],uz=T.bitis||L;S.step(1/60);
  for(const y of[1,-1]){S.koy(c,T.bitis?y>0?30:uz-10:50,y);S.ev=[];let yol=0,dur=0;for(let i=0;i<60*900&&yol<uz-60;i++){Object.assign(c.in,{g:c.v<24?1:0,b:c.v>30?1:0,st:izle(c)});const s=c.s;S.step(1/60);const d=(c.s-s)*y;if(Math.abs(d)<100)yol+=d;for(const e of S.ev)assert.ok(e.t!=='spawn',ad+' '+y+' yönünde '+Math.round(c.s)+' metrede takıldı');S.ev=[];dur=c.v<2?dur+1:0;assert.ok(dur<70,ad+' '+y+' yönünde '+Math.round(c.s)+' metrede durdu')}assert.ok(yol>=uz-60,'bitmedi')}tohum()});

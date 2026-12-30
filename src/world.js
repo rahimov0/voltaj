@@ -19,9 +19,11 @@ export const THEMES={
  // Kapadokya: gün doğumundan az sonra, balonların uçtuğu saat
  kapadokya:{fog:'#dccdbb',fd:.0005,sun:[[.62,.44,.52],'#ffdcae',4.7],hemi:['#b4c4e0','#b09a78',.8],sky:{z:[.10,.22,.46],h:[.86,.74,.62],g:[.34,.29,.22],cl:.3,cs:1.1,cc:[1.,.93,.84]},env:.95,wet:0,lamp:0,exp:.74,bloom:.1,road:'#fff4e2',night:0,sat:1},
  // Dubai: öğleden sonra, ufukta kum tozu
- dubai:{fog:'#dfccb2',fd:.0004,sun:[[-.645,.616,.452],'#ffe6bd',4.7],hemi:['#a9c4e6','#b89a70',.8],sky:{z:[.06,.20,.50],h:[.87,.79,.67],g:[.36,.29,.20],cl:.2,cs:1.1,cc:[1.,.96,.90]},env:1.,wet:0,lamp:0,exp:.73,bloom:.1,road:'#fff6e8',night:0,sat:1.02}};
+ dubai:{fog:'#dfccb2',fd:.0004,sun:[[-.645,.616,.452],'#ffe6bd',4.7],hemi:['#a9c4e6','#b89a70',.8],sky:{z:[.06,.20,.50],h:[.87,.79,.67],g:[.36,.29,.20],cl:.2,cs:1.1,cc:[1.,.96,.90]},env:1.,wet:0,lamp:0,exp:.73,bloom:.1,road:'#fff6e8',night:0,sat:1.02},
+ // Mısır: öğleye doğru kış güneşi güneyden, şehrin üstünde soluk pus
+ misir:{fog:'#d5d5cc',fd:.0004,sun:[[.17,.69,.70],'#fff3da',4.6],hemi:['#aecbe8','#b8a684',.8],sky:{z:[.12,.30,.60],h:[.835,.835,.80],g:[.40,.35,.27],cl:.3,cs:1.1,cc:[1.,.985,.96]},env:1.,wet:0,lamp:0,exp:.73,bloom:.1,road:'#fff8ec',night:0,sat:1.02}};
 // açık havada far ve neon ışığı görünmez
-export const gunduz=()=>['sahil','ciftlik','baku','kar','susa','kapadokya','dubai'].includes(TR.theme);
+export const gunduz=()=>['sahil','ciftlik','baku','kar','susa','kapadokya','dubai','misir'].includes(TR.theme);
 const edge=(i,q)=>{const a=AO[i],w=W[i];return a===a&&Math.sign(a)===q?Math.max(w,Math.abs(a)+TR.alt.w):w};
 const isSplit=i=>{const a=AO[i];return a===a&&Math.abs(a)-TR.alt.w>W[i]};
 function ribbon(prof,a=0,b=N,vs=20,ok,hw){const P=[],U=[],I=[],H=[],f=typeof prof==='function'?prof:()=>prof,n=f(a%N).length;for(let i=a;i<=b;i++){const j=i%N,s=i*DS;for(const[d,y,u]of f(j)){P.push(px[j]-tz[j]*d,py[j]+y,pz[j]+tx[j]*d);U.push(u||0,s/vs);if(hw)H.push(hw(j))}}
