@@ -40,7 +40,7 @@ function iceriGirenler(b){
   return {R:[...R.keys()],bakilan};
 }
 
-for(const no of [3,5,6,7,8])test('yolun içinde bina, köprü ayağı ya da duvar yok: '+X.TRACKS[no].name,()=>{
+for(const no of [3,5,6,7,8,9])test('yolun içinde bina, köprü ayağı ya da duvar yok: '+X.TRACKS[no].name,()=>{
   X.setTrack(no);
   const {R,bakilan}=iceriGirenler(fs.readFileSync(dosya(no)));
   assert.ok(bakilan>1e5,'taranan üçgen az: '+bakilan);

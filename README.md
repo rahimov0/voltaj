@@ -90,6 +90,7 @@ Kod ve özgün içerik: [LICENSE](LICENSE). Bütün üçüncü taraf parçalar: 
 - Erzurum pisti: yol, binalar, teleferikler ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p6.bin` ve `src/erzurum.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Şuşa pisti: yollar, binalar, su, kale duvarları ve elektrik hattı © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p7.bin` ve `src/susa.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Kapadokya pisti: yollar, binalar, kayalıklar ve bağlar © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p8.bin` ve `src/kapadokya.js` bu veriden türetildi ve ODbL ile paylaşılır.
+- Dubai pisti: yollar, binalar, metro hattı ve su © OpenStreetMap katkıcıları (ODbL) ve Overture Maps Foundation, sürüm 2026-12-16.0. Yükseklik: Mapzen Terrain Tiles. `public/v/h/p9.bin` ve `src/dubai.js` bu veriden türetildi ve ODbL ile paylaşılır.
 - Çim ve kaya dokusu: ambientCG, CC0.
 - Motor sesleri (`public/v/m/`): `g` ile başlayan altı takım gerçek araç kaydıdır (Freesound, hepsi CC0): editboy23 (496171), TheLittleCrow (669623), myeclecticself (585215), timothyd4y (472610), Alex_hears_things (379914, dizel). V12 takımı (`g12`) aynı Supra kaydından kurulur. V8'in gazsız sesi marcelweiss (505321, CC0) kaydındandır. Elektrik takımı ElevenLabs ses üretimiyle bu oyun için hazırlandı; oyundan ayrı ses kitaplığı olarak dağıtılmaz.
 - Efektler (`public/v/ses.bin`): çarpma ve vites seslerinin bir bölümü Stunt Rally 3 (CryHam, Halleck kayıtlarından, CC BY 4.0), lastik sesi Tom "audible-edge" Haigh ve Iwan "qubodup" Gabovitch (CC BY 3.0), nitro alevi Nic3_one (CC0), tuş sesleri Kenney (CC0). Silah, patlama ve ortam kayıtları ElevenLabs ses efekti modeliyle bu oyun için üretildi; oyunun parçası olarak kullanılır, tek başına ses paketi olarak dağıtılmaz. Geri sayım, tur ve tuş sesleri gerçek vuruş kayıtlarından kurulur, hesapla üretilen ses yoktur.
@@ -148,6 +149,14 @@ Yeniden üretmek için boş bir klasörde sırayla: `KUTU=46.70,39.70,46.81,39.8
 Bilinen sınırlar: yol gerçeğinden geniştir. Peribacalarının çoğunun haritada tek tek yeri yoktur, tarif edilen kümelere göre yerleştirilir ve biçimleri `kur.py` içindeki profillerden üretilir. Bina yükseklikleri ve cepheleri tahminidir. Rampalar, insanlar, develer, atlar, tezgâhlar ve balonların yeri oyun için eklendi.
 
 Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/1_veri.py` (`segment|building|water|land_use|land|infrastructure`) ve `uretim/baku/2_yukseklik.py`, sonra `uretim/kapadokya/hat.py` (`src/kapadokya.js`), `node uretim/kapadokya/veri.mjs > /tmp/kapadokya.json`, `kur.py` (`public/v/h/p8.bin`) sonra yan sokaklar (`yan.py 8`, `yan.mjs 8`) ve en son `node uretim/gorus.mjs 8`.
+
+## Dubai pisti
+
+`dubai` tek yön ve 18,5 km'dir: Dünya Ticaret Merkezi'nden altı şeritli Şeyh Zayed Yolu, Gelecek Müzesi ve Emirates Kuleleri, sonra Burj Khalifa'nın çevresini dönen bulvar, Al Khail (E44) ve Al Ain (E66) otoyolları, en sonda Lahbab'ın kızıl kum tepeleri ve çöl kampı. Yolların, 3000'den fazla binanın ve kırmızı metro hattının yeri gerçektir. Tek yön olduğu için `TRACKS` kaydında `tekyon:1` vardır; karşı yönün trafiği refüjün öbür yanında akar (`H.trafik.oto` birden çok aralık alır).
+
+Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 12,8. kilometrede birleştirildi. Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar ve palmiyeler oyun için yerleştirildi.
+
+Yeniden üretmek için `sehir/` ve `col/` adlı iki veri klasörü olan bir klasörde sırayla: `uretim/dubai/hat.py` (`src/dubai.js`), `node uretim/dubai/veri.mjs > /tmp/dubai.json`, `kur.py` (`public/v/h/p9.bin`) ve en son `node uretim/gorus.mjs 9`. Kutular ve kaynaklar `hat.py` başındadır.
 
 ## Trafikte yarış
 
@@ -319,7 +328,7 @@ npm run build            # dist/ klasörünü üretir
 npm run test:tarayici    # gerçek tarayıcı denemesi, Playwright gerekir
 ```
 
-`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7|8` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum, 8: Şuşa). `?kor` 3D çizemeyen TV'yi taklit eder.
+`?gfx=hafif|dusuk|orta|yuksek` grafiği, `?pist=0|1|2|3|4|5|6|7|8|9` pisti açar (5: Çiftlik Yolu, 6: Bakü, 7: Erzurum, 8: Şuşa). `?kor` 3D çizemeyen TV'yi taklit eder.
 
 ### TV olmadan, telefonda
 

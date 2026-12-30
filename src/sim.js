@@ -47,7 +47,10 @@ const FILO={
  baku:['alt yed bar koz mar','bar yed vez koz sal','kor boz qar tul vez','xez alv qar sim met cita vol'],
  erzurum:['koz kale har yay','dag cek koz kale','dev dag cek har','kale dev dag cek yay'],
  susa:['koz alt yed bar mar','yed bar cek knt dag','kor boz tul dag vez','xez alv qar cita sim'],
- kapadokya:['knt koz mar yed bar','yed dag bar vez cek','kor boz tul dag qar','xez alv qar sim cita']};
+ kapadokya:['knt koz mar yed bar','yed dag bar vez cek','kor boz tul dag qar','xez alv qar sim cita'],
+ dubai:['fin knt alt kale','vez sal bal dag','kor boz tul vol dev','xez alv qar sim cita met vol']};
+// trafiğin bütün şeritlerde yarışla aynı yöne aktığı yollar
+const tekyon=()=>T.id==='istanbul'||!!T.tekyon;
 // yol kenarında duran ve serbest gezintide trafikte giden gündelik araçlar
 export const gunluk=id=>((FILO[id]||FILO.neon)[0]+' vez knt').split(' ').map(k=>CARS.findIndex(c=>c.id===k));
 export const filo=(pist,sinif)=>{const t=TRACKS[pist]||TRACKS[0],f=(FILO[t.id]||FILO.neon)[SINIF[sinif]?sinif:3];return f.split(' ').map(k=>CARS.findIndex(c=>c.id===k))};
@@ -105,7 +108,7 @@ export class Sim{
   const fl=filo(track,this.sinif),sec=()=>{if(!serbest)return fl[R(fl.length)];const ar=!!T.toprak&&zar()<.6,u=CARS.map((_,i)=>i).filter(i=>T.kar?karci(CARS[i]):!!CARS[i].arazi===ar),k=u.filter(i=>CARS[i].sn===SINIF[this.sinif].k),l=k.length&&zar()<.7?k:u;return l[R(l.length)]};
   const grid=[];for(let i=0;i<bots;i++)grid.push({id:'b'+i,name:names[i%12],car:sec(),col:free.length?free.splice(R(free.length),1)[0]:i%12,rim:R(4),neon:0,kap:zar()<.55?0:R(6),nit:R(4),bot:true});
   // trafik (gezintide ve trafikte yarışta): haritanın gündelik araçları, kendi şeridinde gider. ag: 1 otobüs, 3 kamyon (src/agir.js), yalnız çizebilen ekran isterse
-  const akis=[];if(trafik>0){const G=gunluk(T.id),AG=agir&&T.id!=='ciftlik'?T.id==='istanbul'?[1,3,3]:T.id==='susa'?[3]:[3,1]:[];for(let i=0;i<trafik;i++)akis.push({id:'t'+i,name:'',ag:AG.length&&i%4===2?AG[(i>>2)%AG.length]:0,car:G[R(G.length)],col:[4,8,10,1,11,4,3,0,8,9][R(10)],npc:1})}
+  const akis=[];if(trafik>0){const G=gunluk(T.id),AG=agir&&T.id!=='ciftlik'?tekyon()?[1,3,3]:T.id==='susa'?[3]:[3,1]:[];for(let i=0;i<trafik;i++)akis.push({id:'t'+i,name:'',ag:AG.length&&i%4===2?AG[(i>>2)%AG.length]:0,car:G[R(G.length)],col:[4,8,10,1,11,4,3,0,8,9][R(10)],npc:1})}
   this.ny=grid.length+entrants.length;[...grid,...entrants,...akis].forEach((e,i)=>{if(e.ag)e.car=21;let spec=sinifla(CARS[e.car]||CARS[0],this.sinif);if(e.npc)spec={...spec,hp:e.ag?120:46,mass:e.ag?3.6:spec.mass,grip:Math.max(spec.grip,30)};const s=vit?vit-i*7:gez?24+(entrants.length+bots-i)*9:L-10-i*7,d=gez?W[idx(s)]*.45:i%2?4.2:-4.2,p=at(s,d);
    this.cars.push({n:i,id:e.id,name:e.name,car:e.car,col:e.col,rim:e.rim|0,neon:e.neon|0,kap:e.kap|0,nit:e.nit|0,plk:e.plk||'',bot:!!e.bot,npc:e.npc|0,ag:e.ag|0,uz:e.ag?UZ[e.ag]:2.25,en:e.ag?1.27:1.01,sny:0,human:!e.bot&&!e.npc,spec,x:p.x,y:p.y,z:p.z,ry:p.y,h:p.h,v:0,vl:0,yaw:0,s,d,i:-1,lap:vit||gez?0:-1,hp:spec.hp,slots:[],in:{st:0,g:0,b:0,n:0},
     nitro:0,shield:0,shHp:0,shock:0,spin:0,dead:0,ghost:0,air:false,airT:0,vy:0,sus:0,susV:0,pitch:0,roll:0,stuck:0,done:0,pos:i+1,wrecks:0,kills:0,lapT:0,best:0,axl:0,warn:0,warnD:0,lastHit:null,
@@ -174,10 +177,10 @@ export class Sim{
  // ——— trafik sürücüsü: şeridini tutar, viraja göre yavaşlar, öndekiyle arasını açar, yavaş kalanı boş şeritten geçer, arkadan hızla gelene yol verir,
  // üstüne gelenden kaçar, patlamada fren yapar, vurulunca kenara çekip dörtlüleri yakar
  // şerit ortaları: 0 en sağdaki. İstanbul'da yol tek yöndür, öteki haritalarda yarısı karşıdan gelenindir
- serit(s,y,k){const w=W[idx(s)];if(T.id==='istanbul'){const n=Math.max(2,Math.floor(2*w/4.2));return w-2*w*(Math.min(k,n-1)+.5)/n}const n=w>7.6?2:1;return y*(w-w*(Math.min(k,n-1)+.5)/n)}
- seritSay(s){const w=W[idx(s)];return T.id==='istanbul'?Math.max(2,Math.floor(2*w/4.2)):w>7.6?2:1}
+ serit(s,y,k){const w=W[idx(s)];if(tekyon()){const n=Math.max(2,Math.floor(2*w/4.2));return w-2*w*(Math.min(k,n-1)+.5)/n}const n=w>7.6?2:1;return y*(w-w*(Math.min(k,n-1)+.5)/n)}
+ seritSay(s){const w=W[idx(s)];return tekyon()?Math.max(2,Math.floor(2*w/4.2)):w>7.6?2:1}
  // oyuncudan uzaklaşan araç, görünmeyecek kadar ileriye ya da geriye yeniden konur; böylece birkaç araç bütün yolu dolu gösterir. Yer bulamazsa false
- akisaKoy(c,ilk){const H=this.cars.filter(o=>o.human&&!o.done);if(!H.length)return false;const tek=T.id==='istanbul',Y=this.trf;
+ akisaKoy(c,ilk){const H=this.cars.filter(o=>o.human&&!o.done);if(!H.length)return false;const tek=tekyon(),Y=this.trf;
   for(let k=0;k<12;k++){const h=H[zar()*H.length|0],f=h.tz0||1,on=Y||zar()<.72,y=tek?1:zar()<(Y?.42:.55)?-f:f,u=ilk?Y?rnd(75,330):rnd(35,240):Y?rnd(235,360):rnd(170,268);let s=h.s+u*(on||y!==f?f:-f);if(T.bitis){if(h.s>T.bitis+(L-T.bitis)/2&&s>L)s-=L;if(s<14||s>T.bitis+(Y?-30:190))continue}else s=wrap(s);
    const ser=zar()*this.seritSay(s)|0;if(this.cars.some(o=>o!==c&&(!ilk||!o.npc||o.n<c.n)&&Math.abs(dw(o.s,s))<(o.npc?(o.yN===y&&(!Y||o.ser===ser)?26:9)+c.uz:o.human?ilk?30:150:40)))continue;const g=T.alt;if(g&&s>g.a-10&&s<g.b+10)continue;
    if(!ilk){const p=at(s,0);if(this.cars.some(o=>{if(!o.human)return false;const a=p.x-o.x,b=p.z-o.z,m=Math.hypot(a,b);return m<(a*Math.sin(o.h)+b*Math.cos(o.h)>m*.3?Y?232:215:110)}))continue}
