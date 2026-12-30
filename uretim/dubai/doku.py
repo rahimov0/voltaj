@@ -187,6 +187,28 @@ def levhalar():
     x=1536;g.rectangle((x,y,x+255,y+255),fill=(196,176,140));g.polygon([(x+128,y+10),(x+250,y+240),(x+6,y+240)],fill=(206,34,34));g.polygon([(x+128,y+52),(x+212,y+216),(x+44,y+216)],fill=SR)# deve çıkabilir
     d=(x+78,y+150);g.ellipse((d[0]+14,d[1]-4,d[0]+78,d[1]+30),fill=SI);g.ellipse((d[0]+32,d[1]-24,d[0]+60,d[1]+12),fill=SI);[g.line((d[0]+q,d[1]+20,d[0]+q,d[1]+60),fill=SI,width=6) for q in(20,30,64,74)];g.line((d[0]+72,d[1]+12,d[0]+92,d[1]-6,d[0]+92,d[1]-30),fill=SI,width=8);g.ellipse((d[0]+86,d[1]-40,d[0]+108,d[1]-26),fill=SI)
     x=1792;g.rectangle((x,y,x+255,y+255),fill=(196,176,140));g.ellipse((x+8,y+8,x+248,y+248),fill=(206,30,34));g.ellipse((x+36,y+36,x+220,y+220),fill=b);yaz(x+128,y+130,'120',96,SI,170);return im
+def yazi(g,x,y,q,s,f,m):# Arapça yazı, sığacak boyda
+    while g.textlength(q,font=AR(s))>m and s>8:s-=2
+    g.text((x,y),q,font=AR(s),fill=f,anchor='mm')
+REKLAM=[((206,120,40),'سفاري الصحراء','DESERT SAFARI',(255,244,214),'piramit'),((16,104,170),'مرسى اليخوت','YACHT MARINA',(244,250,252),'yelken'),((150,112,24),'سوق الذهب','GOLD SOUK',(255,240,180),'ay'),((200,36,60),'مهرجان التسوق','SHOPPING FESTIVAL',(255,240,230),'cizgi'),((14,140,150),'حديقة الماء','AQUA PARK',(250,255,252),'dalga'),((104,60,30),'تمور ممتازة','PREMIUM DATES',(255,222,150),'top'),((24,30,52),'VOLTAJ','GRAND PRIX',(120,222,255),'cizgi'),((90,40,120),'ليالي دبي','DUBAI NIGHTS',(255,214,240),'ay')]
+def afis(A=None,n=1024):
+    """reklam panoları: marka yok, genel sözler. 2 x 4 göz, göz 512 x 256; hepsinde sade bir çizim"""
+    A=A or REKLAM;im=Image.new('RGB',(n,n));g=ImageDraw.Draw(im);w=n//2;h=n//4
+    for k,(z,a,u,c,s) in enumerate(A):
+        x,y=k%2*w,k//2*h
+        for q in range(h):f=1.18-.42*q/h;g.line((x,y+q,x+w,y+q),fill=tuple(min(255,int(v*f)) for v in z))
+        d=tuple(min(255,int(v*1.45+22)) for v in z);cx,cy=x+76,y+h//2
+        if s=='piramit':[g.polygon([(x+a_,y+h),(x+a_+b,y+h-b_),(x+a_+2*b,y+h)],fill=q) for a_,b,b_,q in((4,74,104,d),(98,46,62,(214,176,96)))]
+        elif s=='yelken':g.polygon([(cx-46,cy+54),(cx+42,cy+54),(cx+18,cy-92)],fill=(250,248,240));g.polygon([(cx-62,cy+62),(cx+64,cy+62),(cx+40,cy+88),(cx-40,cy+88)],fill=(140,70,40))
+        elif s=='cay':g.rounded_rectangle((cx-34,cy-44,cx+34,cy+56),12,fill=(176,60,20));g.rectangle((cx-34,cy-44,cx+34,cy-22),fill=(250,240,224));g.ellipse((cx-56,cy+48,cx+56,cy+74),fill=d)
+        elif s=='top':g.ellipse((cx-52,cy-46,cx+52,cy+58),fill=(255,206,66));g.ellipse((cx-34,cy-30,cx+4,cy+4),fill=(255,232,140));g.polygon([(cx,cy-46),(cx+46,cy-92),(cx+14,cy-38)],fill=(70,140,50))
+        elif s=='ay':g.ellipse((cx-50,cy-50,cx+50,cy+50),fill=(255,220,130));g.ellipse((cx-24,cy-60,cx+70,cy+34),fill=tuple(min(255,int(v*1.05)) for v in z))
+        elif s=='dalga':[g.arc((x+8+i*44-10,cy-10+j*34,x+8+i*44+44,cy+30+j*34),180,360,fill=(240,252,252),width=8) for i in range(3) for j in range(3)]
+        else:[g.polygon([(x+10+i*34,y+h),(x+60+i*34,y),(x+78+i*34,y),(x+28+i*34,y+h)],fill=d) for i in range(3)]
+        m=x+w*.63;(yazi(g,m,y+h*.36,a,88,c,w*.66) if a!='VOLTAJ' else g.text((m,y+h*.38),a,font=F(80),fill=c,anchor='mm'));s_=54
+        while g.textlength(u,font=F(s_))>w*.62:s_-=2
+        g.text((m,y+h*.76),u,font=F(s_),fill=c,anchor='mm');g.rectangle((x,y,x+w-1,y+h-1),outline=(236,236,232),width=6)
+    return im
 def bayrak(n=256):# yeşil, beyaz, siyah; direk yanında kırmızı
     im=Image.new('RGB',(n,n//2),(0,115,47));g=ImageDraw.Draw(im);h=n//6;g.rectangle((0,h,n,2*h),fill=(246,246,244));g.rectangle((0,2*h,n,3*h+2),fill=(16,16,16));g.rectangle((0,0,n//4,n//2),fill=(206,17,38));return im
 def kilim(n=512):
@@ -202,7 +224,7 @@ def gok(KOK,GN,sis,W=2048,H=512):
     a=rk(*[v*255 for v in sis])*(1-q[...,None])+rk(58,122,196)*q[...,None];a=a*np.ones((1,W,1));a=a+(np.exp(-(el/.26)**2)*np.clip(d,0,1)**1.4*.6)[...,None]*(rk(255,212,142)-a);a=a+(np.exp(-(el/.10)**2)*np.clip(-d,0,1)*.25)[...,None]*(rk(214,186,178)-a)
     gy=math.asin(GN[1])/(math.pi/2);r=np.hypot((np.angle(np.exp(1j*(az-s))))[None]*np.cos(gy*1.57),(el-gy)*1.57);a=a+(np.exp(-(r/.46)**2)*.5)[...,None]*(rk(255,234,192)-a)+(np.exp(-(r/.13)**2)*.85)[...,None]*(rk(255,248,226)-a);a=np.where((r<.034)[...,None],rk(255,253,244),a)
     b=nz(H,W,4,90)*.6+nz(H,W,2.,34)*.45+nz(H,W,24,170)*.9;m=np.clip((b-.95)*.6,0,1)*np.exp(-((el-.5)/.2)**2);a=a+(m*.5)[...,None]*(rk(255,244,230)-a);e=np.clip((el-.02)/.05,0,1);return resim(rk(*[v*255 for v in sis])*(1-e[...,None])+a*e[...,None])
-def cepheler():return dict(cam0=cam((104,148,184),(60,86,110),(206,214,220)),cam1=cam((92,150,152),(206,214,210),(226,230,228),kat=.20,yatay=14),cam2=cam((178,142,88),(112,84,50),(214,188,140),dik=10),cam3=cam((112,134,150),(150,156,160),(222,220,212),dik=20),cam4=cam((70,88,104),(38,48,58),(120,130,138),kat=.16),bej=konut((222,196,158),(176,148,112),'duvar'),beyaz=konut((236,230,218),(186,180,170),'cam',b=1),eski=eski(),burj=burj(),villa=villa(),carsi=villa(carsi=1),giris=giris(),dam=dam(),yazili=yazili())
+def cepheler():return dict(cam0=cam((104,148,184),(60,86,110),(206,214,220)),cam1=cam((92,150,152),(206,214,210),(226,230,228),kat=.20,yatay=14),cam2=cam((178,142,88),(112,84,50),(214,188,140),dik=10),cam3=cam((112,134,150),(150,156,160),(222,220,212),dik=20),cam4=cam((70,88,104),(38,48,58),(120,130,138),kat=.16),bej=konut((222,196,158),(176,148,112),'duvar'),beyaz=konut((236,230,218),(186,180,170),'cam',b=1),eski=eski(),burj=burj(),villa=villa(),carsi=villa(carsi=1),giris=giris(),dam=dam(),yazili=yazili(),afis=afis())
 if __name__=='__main__':
     C=cepheler();L=[*C.values(),yol(),sehir(),iz(),yanyol(),kum(),toprak(),cim(),tas(),su(),beton(),metal(),kilim(),bayrak(),gok(None,np.array([-.853,.5,-.15]),[.89,.80,.68]),levhalar()]
     for i_,al in(dal(),hurma(),cit(),ot()):b=Image.new('RGB',i_.size,(212,196,166));b.paste(i_,(0,0),al.convert('L').point(lambda v:255 if v>107 else 0));L.append(b)

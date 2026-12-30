@@ -48,7 +48,7 @@ Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lob
 
 ### Durdurma ve ayrılma
 
-Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. Ayarlar yarış sürerken açılmaz, yalnız durdurulunca ya da lobideki ayar düğmesiyle açılır. Aynı ekranda **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Lobiye dön** vardır. TV'de Esc ya da geri tuşu aynı işi görür.
+Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. Ayarlar yarış sürerken açılmaz, yalnız durdurulunca ya da lobideki ayar düğmesiyle açılır. Aynı ekranda **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Lobiye dön** vardır; kendi oyununu kuran oyuncu yalnız **Oyundan çık** düğmesini görür, o da lobiye döner. TV'de Esc ya da geri tuşu aynı işi görür.
 
 TV'de ses için bir kez herhangi bir tuşa basmak gerekir; tarayıcılar sesi ancak o zaman açar.
 
@@ -153,19 +153,20 @@ Yeniden üretmek için boş bir klasörde sırayla: ilgili kutuyla `uretim/baku/
 
 ## Dubai pisti
 
-`dubai` tek yön ve 18,5 km'dir: Dünya Ticaret Merkezi'nden altı şeritli Şeyh Zayed Yolu, Gelecek Müzesi ve Emirates Kuleleri, sonra Burj Khalifa'nın çevresini dönen bulvar, Al Khail (E44) ve Al Ain (E66) otoyolları, en sonda Lahbab'ın kızıl kum tepeleri ve çöl kampı. Yolların, 3000'den fazla binanın ve kırmızı metro hattının yeri gerçektir. Tek yön olduğu için `TRACKS` kaydında `tekyon:1` vardır; karşı yönün trafiği refüjün öbür yanında akar (`H.trafik.oto` birden çok aralık alır).
+`dubai` tek yön ve 17,1 km'dir: Dünya Ticaret Merkezi'nden altı şeritli Şeyh Zayed Yolu, Gelecek Müzesi ve Emirates Kuleleri, sonra Burj Khalifa'nın çevresini dönen bulvar, Al Khail (E44) ve Al Ain (E66) otoyolları, en sonda Lahbab'ın kızıl kum tepeleri ve çöl kampı. Yolların, 3000'den fazla binanın ve kırmızı metro hattının yeri gerçektir. Tek yön olduğu için `TRACKS` kaydında `tekyon:1` vardır; karşı yönün trafiği refüjün öbür yanında akar (`H.trafik.oto` birden çok aralık alır).
 
-Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 12,8. kilometrede birleştirildi. Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar ve palmiyeler oyun için yerleştirildi.
+Bilinen sınırlar: şehir ile Lahbab gerçekte yaklaşık 45 km uzaktadır, iki gerçek yol parçası 11,5. kilometrede birleştirildi (Al Ain otoyolunun boş 1,3 kilometresi atlandı). Yol gerçeğinden geniştir. Yüksekliği haritada olmayan binaların boyu ve bütün cepheler tahminidir. Simge yapılar bilinen ölçülerine göre, fotoğrafa bakılmadan modellendi. Kum sırtları gerçek yüksekliğin üstüne eklendi. Rampalar, insanlar, develer, çadırlar, palmiyeler, reklam panoları (`pano`) ve kulelerdeki ekranlar (`ekran`) oyun için yerleştirildi.
 
 Yeniden üretmek için `sehir/` ve `col/` adlı iki veri klasörü olan bir klasörde sırayla: `uretim/dubai/hat.py` (`src/dubai.js`), `node uretim/dubai/veri.mjs > /tmp/dubai.json`, `kur.py` (`public/v/h/p9.bin`) ve en son `node uretim/gorus.mjs 9`. Kutular ve kaynaklar `hat.py` başındadır.
 
 ## Mısır pisti
 
-`misir` tek yön ve 15,4 km'dir: Mısır Müzesi'nin önünden Tahrir, aslanlı Kasr el-Nil köprüsü, Gezira, Nil'in batı kıyısı, Giza köprülü yolu, Piramitler Caddesi (Al Haram), Mena House, Keops ile Kefren'in arasından plato yolu, panorama, çöl izi ve bitişte Büyük Sfenks. `tekyon:1` kayıtlıdır, Piramitler Caddesi'nde karşı yönün trafiği refüjün öbür yanından akar.
+`misir` tek yön ve 13,8 km'dir: Mısır Müzesi'nin önünden Tahrir, aslanlı Kasr el-Nil köprüsü, Gezira, Nil'in batı kıyısı, Giza köprülü yolu, Piramitler Caddesi (Al Haram), Mena House, Keops ile Kefren'in arasından plato yolu, panorama, çöl izi ve bitişte Büyük Sfenks. Bitişe köyün içinden, doğudan gelinir: Sfenks ve üç piramit yolun karşısında görünür (`hat.py`, `COL`'un son noktaları). `veri.mjs`'in çıktısı `/tmp/misir.json`'a yazılmadan `kur.py` çalıştırılırsa eski yola göre kurar. `tekyon:1` kayıtlıdır, Piramitler Caddesi'nde karşı yönün trafiği refüjün öbür yanından akar.
 
-Gerçek olanlar: yolların ve haritadaki binaların yeri, Nil, piramitlerin yeri ve ölçüsü (Keops 230 m taban, 138,8 m), Kahire Kulesi (187 m). Oyun için değişenler: caddenin 3,7 km'lik düz ortası atlandı; panorama ile Sfenks arasındaki kum yolu çizildi; yol gerçeğinden geniş; bina yüksekliklerinin çoğu tahmin; caddenin haritada boş kalan cephelerine 228 apartman eklendi (`dolgu`). Simge yapılar fotoğrafa bakılmadan, bilinen ölçülerle modellendi.
+Gerçek olanlar: yolların ve haritadaki binaların yeri, Nil, piramitlerin yeri ve ölçüsü (Keops 230 m taban, 138,8 m), Kahire Kulesi (187 m). Oyun için değişenler: caddenin 5,5 km'lik düz ortası atlandı; panorama ile Sfenks arasındaki kum yolu çizildi; yol gerçeğinden geniş; bina yüksekliklerinin çoğu tahmin; caddenin haritada boş kalan cephelerine 132 apartman eklendi (`dolgu`). Reklam panoları, yaya köprüleri, bayrak dizileri ve meyve tezgâhları oyun için yerleştirildi. Sfenks ile piramitler Wikimedia Commons fotoğraflarına bakılarak yapıldı (fotoğraflar oyunda kullanılmaz); öteki simge yapılar bilinen ölçülerle modellendi.
 
-- `piramit()` uzak yüzü dokulu düzlem çizer, yola 170 m'den yakın alt sıralarda taşları tek tek basamak yapar.
+- `piramit()` her piramidi tepeye kadar sıra sıra taştan kurar: girinti çıkıntı, aşınmış köşe, düşmüş taş, Kefren'in kaplama tepesi (`kap`), yıkık kraliçe piramitleri (`basamak`), Mikerinos'un oyuğu (`yarik`) ve granit eteği.
+- Büyük Sfenks `sfenks.py` içinde uzaklık alanıyla yontulur; gölgesi köşelere işlenmiş ağ `sfenks.npz` olarak saklanır. Biçimi değiştirmek için `python3 uretim/misir/sfenks.py` (scikit-image ve fast-simplification ister), sonra `kur.py`.
 - Nil oyunun dalgalı su düzlemidir (`deniz:SUY`); arazi `suic()` ile su çokgeninin içinde aşağı iner.
 - Yol, köprü, zemin ve bitki parçalarının çoğu `al_()` ile Şuşa ve Dubai kurucularından alınır: orada yapılan değişiklik burayı da etkiler.
 
@@ -276,7 +277,13 @@ Garajda, grafik orta ya da yüksekken, `public/v/d` içindeki dokulu parçalar i
 
 Plaka yazısı modeldeki küçük harflerle değil, küçültülmüş kopyaları olan bir resimle çizilir (`src/plaka.js`), bu yüzden uzaktan da okunur. Modeldeki eski harfler yüklenirken silinir. Levhaların yeri `src/plakayer.js` içindedir ve `node uretim/plaka.mjs` ile modellerden ölçülür; araç modeli değişince yeniden çalıştırılmalıdır (`test/plaka.test.mjs` hatırlatır). Aracın kendi plakası `PYAZI` listesindedir, yeni araca oradan yazı verilir.
 
-Oyuncu kendi plakasını garajda "Boya ve jant" sayfasında yazar: en çok 10 harf, rakam, boşluk ve tire. Boş bırakırsa aracın kendi plakası kalır. Yazı öteki görünüm ayarlarıyla birlikte saklanır (`voltaj.gorunum`, `plk`) ve arkadaşlara gider.
+Oyuncu kendi plakasını garajda "Boya ve jant" sayfasında yazar: en çok 10 harf, rakam, boşluk ve tire. Boş bırakırsa aracın kendi plakası kalır. Yazı `voltaj.gorunum` içinde (`plk`) saklanır, bütün araçlarda aynıdır ve arkadaşlara gider.
+
+## Araca özel görünüm
+
+Renk, kaplama, jant, neon ve nitro her araç için ayrı saklanır (`src/gorunum.js`, `voltaj.araclar`, araç kimliğiyle). Hiç değiştirilmemiş araç, listedeki küçük resminin rengindedir (`RENK`). Eski sürümün tek görünümü, güncellemede yalnız o an seçili olan araca kalır. Odada renk doluysa oda başka renk verir, saklanan renk değişmez.
+
+Kendi oyununu kuran oyuncuda yarış sonunda ve durdurma ekranında tek çıkış düğmesi vardır: "Oyundan çık" lobiye döner. Oyunu tamamen bırakmak lobideki Bağlan sayfasındadır. Arkadaşının ya da TV'nin oyunundaki telefonda "Oyundan ayrıl" durur, çünkü orada yalnız o oyuncu çıkar.
 
 ## Araç içi ve sürücü
 
