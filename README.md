@@ -308,6 +308,16 @@ Kendi oyununu kuran oyuncuda yarış sonunda ve durdurma ekranında tek çıkı�
 
 `test/levha.test.mjs` viraj oklarının yolun döndüğü yanı gösterdiğine, `test/istanbul.test.mjs` yolun içinde bina ya da duvar olmadığına bakar. Yoldaki bir engelin (`solids`) görüntüsü pist dosyasına gömülüdür: yeri değişince pist dosyası da yeniden üretilir, yoksa görünen engel ile çarpılan engel ayrılır. Metropol için `node uretim/hafif.mjs p0 && node uretim/yasam.mjs 0`. Erzurum'da rakiplerin viraja giriş hızını zorluk basamağının `kar` sayısı belirler (`DIFF`, `src/sim.js`).
 
+## Asfalt, yol işareti ve yüzey ayrıntısı
+
+Pist dosyalarındaki (`public/v/h`) yol, bordür, beton blok ve beton resimleri çizimden önce `public/v/y` içindeki yenileriyle değiştirilir. Pist dosyasına dokunulmaz: köşeler, genişlik, güzergâh ve çarpışma aynı kalır. Yeni resim inmezse içteki eskisi kullanılır.
+
+- `uretim/yol.py`: bütün resimleri hesaplayarak üretir (`python3 uretim/yol.py`; numpy, scipy, pillow). Çizgilerin yeri ve ortalama parlaklık eski resimle aynı tutulmalıdır, çünkü ışık eski ortalamaya göre pişmiştir.
+- `src/kaplama.js`: hangi pistte hangi resim, ıslaklık, çatlak ve pürüz (`YOL`), öteki yüzeylerin ayrıntısı (`YUZ`) ve gölgelendiriciler. Yüksek kalitede `yol2` ve `yuz2`, ortada `yol1`, düşükte yalnız yeni resim. `puruz` (çakıl) ve `leke` (çatlak, ton, su yeri) dünyaya göre serilir, bu yüzden yol resmi tekrar etse de üstündeki leke etmez.
+- Islak yol yalnız Metropol ve Sanayi'dedir. Gökyüzü bulanık yansır; Metropol'de bariyer neonu, sokak lambası ve vitrin ışıkları yere uzar. Oyunda yağmur yoktur.
+- `src/yer.js`: yol okları, lastik izleri, rögar kapakları, ızgaralar; ilk üç pistte bariyer derzi ve kedigözü. Tek çizimdedir, yalnız görüntüdür. Rampa, kasis, su ve bozuk yolun üstüne konmaz. Pist verisinden her cihazda aynı kurulur.
+- Sınama: `test/kaplama.test.mjs`.
+
 ## Otomatik kalite
 
 Grafik "Otomatik" iken `cozunurluk()` (`src/kol.js`) iki saniyede bir ortanca kare süresine bakar: önce çözünürlüğü, işe yararsa ayrıntı basamağını indirir. Telefonun kendi 30 kare sınırı (düşük güç modu, ısınma) yavaşlık sayılmaz: sınır lobide ölçülür, yarışta başlarsa birkaç denemeden sonra anlaşılır ve kalite geri verilir. Kasan bir çözünürlüğe yeniden çıkılmaz. Tuvalin boyu yalnız çizimden hemen önce değişir (`boyla()`, `src/hafif.js`), yoksa ekrana siyah kare çıkar. Testi `test/kalite.test.mjs`.
