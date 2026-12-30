@@ -48,7 +48,7 @@ Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lob
 
 ### Durdurma ve ayrılma
 
-Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. Ayarlar yarış sürerken açılmaz, yalnız durdurulunca ya da lobideki ayar düğmesiyle açılır. Aynı ekranda **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Lobiye dön** vardır. TV'de Esc ya da geri tuşu aynı işi görür.
+Yarışta telefondaki ❚❚ düğmesi oyunu herkes için durdurur, herkes devam ettirebilir. Ayarlar yarış sürerken açılmaz, yalnız durdurulunca ya da lobideki ayar düğmesiyle açılır. Aynı ekranda **Oyundan ayrıl** (yerini bot sürer, sonra geri dönülebilir) ve ilk oyuncu için **Lobiye dön** vardır; kendi oyununu kuran oyuncu yalnız **Oyundan çık** düğmesini görür, o da lobiye döner. TV'de Esc ya da geri tuşu aynı işi görür.
 
 TV'de ses için bir kez herhangi bir tuşa basmak gerekir; tarayıcılar sesi ancak o zaman açar.
 
@@ -276,7 +276,13 @@ Garajda, grafik orta ya da yüksekken, `public/v/d` içindeki dokulu parçalar i
 
 Plaka yazısı modeldeki küçük harflerle değil, küçültülmüş kopyaları olan bir resimle çizilir (`src/plaka.js`), bu yüzden uzaktan da okunur. Modeldeki eski harfler yüklenirken silinir. Levhaların yeri `src/plakayer.js` içindedir ve `node uretim/plaka.mjs` ile modellerden ölçülür; araç modeli değişince yeniden çalıştırılmalıdır (`test/plaka.test.mjs` hatırlatır). Aracın kendi plakası `PYAZI` listesindedir, yeni araca oradan yazı verilir.
 
-Oyuncu kendi plakasını garajda "Boya ve jant" sayfasında yazar: en çok 10 harf, rakam, boşluk ve tire. Boş bırakırsa aracın kendi plakası kalır. Yazı öteki görünüm ayarlarıyla birlikte saklanır (`voltaj.gorunum`, `plk`) ve arkadaşlara gider.
+Oyuncu kendi plakasını garajda "Boya ve jant" sayfasında yazar: en çok 10 harf, rakam, boşluk ve tire. Boş bırakırsa aracın kendi plakası kalır. Yazı `voltaj.gorunum` içinde (`plk`) saklanır, bütün araçlarda aynıdır ve arkadaşlara gider.
+
+## Araca özel görünüm
+
+Renk, kaplama, jant, neon ve nitro her araç için ayrı saklanır (`src/gorunum.js`, `voltaj.araclar`, araç kimliğiyle). Hiç değiştirilmemiş araç, listedeki küçük resminin rengindedir (`RENK`). Eski sürümün tek görünümü, güncellemede yalnız o an seçili olan araca kalır. Odada renk doluysa oda başka renk verir, saklanan renk değişmez.
+
+Kendi oyununu kuran oyuncuda yarış sonunda ve durdurma ekranında tek çıkış düğmesi vardır: "Oyundan çık" lobiye döner. Oyunu tamamen bırakmak lobideki Bağlan sayfasındadır. Arkadaşının ya da TV'nin oyunundaki telefonda "Oyundan ayrıl" durur, çünkü orada yalnız o oyuncu çıkar.
 
 ## Araç içi ve sürücü
 
