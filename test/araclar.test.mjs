@@ -9,3 +9,10 @@ test('arazi araçlarının tepe lambası, kafesi ve yükü yerinde',()=>{for(con
 // Kenan 2026-12-29: nitro alevi her arabada gerçek egzozdan çıksın
 test('her aracın egzoz ucu ölçülmüştür ve aracın içindedir',()=>{const s=fs.readFileSync(new URL('../src/cars.js',import.meta.url),'utf8'),E=Function('return '+s.match(/const EGZ=(\{.*?\});\n/)[1])();
  for(const c of CARS){assert.ok(E[c.id]&&E[c.id].length,c.id);for(const[x,y,z,r]of E[c.id])assert.ok(x>0&&x<1&&y>.1&&y<2.8&&z<1.2&&z>-3&&r>.01&&r<.1,c.id)}});
+
+// Kenan 2026-12-30: jant, lastik, disk ve kaliper ayrıntısı (uretim/ayrinti.mjs). Ölçüler değişmez, düşük seviyeler hafif kalır
+const uc=(f,m,g,l)=>f.H.L.filter(h=>h.m===m&&h.g===g&&h.l===l).reduce((a,h)=>a+h.i/3,0);
+test('tekerlekler ölçüsünü korur, uzak ve orta seviyede sade kalır',()=>{for(let m=0;m<CARS.length;m++){const M=F[0].H.meta[m];assert.equal(M.ayr,1,CARS[m].name+' ayrıntısız');for(let l=0;l<3;l++){const b=F[l?1:0].kutu(m,'w0',l),ad=CARS[m].name+' '+l;for(const q of[1,2])assert.ok(b[1][q]>.94&&b[1][q]<1.07,ad+' lastik yarıçapı '+b[1][q]);assert.ok(b[1][0]*M.w[0][2]<.29,ad+' lastik eni');assert.ok(uc(F[l?1:0],m,'w0',l)<=[3810,1700,660][l],ad+' üçgen')}}});
+test('kaliper yalnız en ayrıntılı seviyede vardır, jantın içinde kalır',()=>{let n=0;for(let m=0;m<CARS.length;m++){assert.equal(uc(F[1],m,'kl',1)+uc(F[1],m,'kl',2),0);if(!uc(F[0],m,'kl',0))continue;n++;const k=F[0].kutu(m,'kl',0),w=F[0].kutu(m,'w0',0);assert.ok(uc(F[0],m,'kl',0)<200);assert.ok(Math.hypot(k[1][1],0)<.80&&k[1][0]<w[1][0]*.75,CARS[m].name+' kaliperi janttan taşıyor')}assert.equal(n,13)});
+test('telefon dosyasında kaliper ayrı kemiktedir: yalnız oyuncunun aracında (oz) 5-8, ötekilerde en çok 4',()=>{const enk=f=>{const b=fs.readFileSync(new URL('../public/v/h/'+f,import.meta.url)),n=b.readUInt32LE(0),H=JSON.parse(b.subarray(4,4+n)),o=4+n+(4-(4+n)%4)%4;return H.m.map(m=>{let e=0;for(let i=0;i<m.n;i++)e=Math.max(e,b.readInt16LE(o+m.v[0]+i*16+6));assert.ok(m.n<65536);return e})};
+ assert.deepEqual(enk('oz/0.bin'),[8]);assert.deepEqual(enk('yk/0.bin'),[4]);assert.ok(enk('uzak.bin').every(x=>x===4));assert.deepEqual(enk('oz/17.bin'),[4])});

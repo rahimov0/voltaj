@@ -232,7 +232,7 @@ Yazı tipi Barlow Condensed (SIL OFL 1.1) `public/yazi/` içindedir, internetten
 
 Garajdaki beş arazi aracı (Dağcı, Harman 90, Çekirge, Yayla, Dev Adım) `src/sim.js` içindeki `arazi:1` işaretiyle ayrılır. Dağcı ve Harman 90 baştan açıktır.
 
-Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/yeni.mjs && node uretim/detay.mjs && node uretim/hafif.mjs uzak yk oz && node uretim/kucuk.mjs` (sonuncusu garaj ve lobi resimlerini çizer, önce `npm run build` gerekir). `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
+Pisti yeniden üretmek: `node uretim/ciftlik/hat.mjs > /tmp/ciftlik.json && python3 uretim/ciftlik/kur.py` (numpy, scipy, shapely, pillow gerekir; çıktı `public/v/h/p4.bin`). Bütün dokular ve ağlar bu betiklerle çizilir, dışarıdan dosya kullanılmaz. Araçları yeniden üretmek: `npm i --no-save meshoptimizer && node uretim/arazi.mjs && node uretim/yeni.mjs && node uretim/detay.mjs && node uretim/ayrinti.mjs && node uretim/hafif.mjs uzak yk oz && node uretim/kucuk.mjs` (sonuncusu garaj ve lobi resimlerini çizer, önce `npm run build` gerekir). `uretim/guzel.mjs` arka görünümü (plaka, lamba, egzoz) ve uzak modelin ayrıntısını düzeltir; dosyada işareti varsa yeniden çalışmaz, o yüzden asıl araç dosyalarında bir kez, `arazi.mjs` öncesinde çalıştırılır. `h/oz/` oyuncunun kendi aracının ayrıntılı halidir ve yalnız gerektiğinde iner.
 
 ## Hız sınıfları
 
@@ -255,6 +255,12 @@ Yarıştaki boya `src/hafif.js` içindeki `arac2` gölgelendiricisidir (orta ve 
 Güçlü büyük ekranların motorunda aynı gece ışıkları `src/cars.js` içindeki `GECE` parçasındadır; birini değiştirince ötekine de bak. Garajın ışığı `studyo()` (`src/world.js`): ışık kutuları boyada şerit olarak yansır, zemindeki yansı aracın orta ayrıntılı modelidir. Işık ya da boya değişince küçük resimleri yenile: `node uretim/kucuk.mjs`. Garaj yalnız görüntü değişince çizer, gölgeyi araç değişince bir kez hesaplar ve eski aracın malzemesiyle geometrisini yenisi çizildikten sonra bırakır (`Showroom.birak`): önce bırakılırsa bütün shader'lar yeniden derlenir. Işık ya da arka plan kodla değiştirilirse `son=''` yapılmalıdır.
 
 `uretim/arac.mjs` kaynak GLB dosyalarındaki dokuyu tek ortalama renge indirir, UV saklamaz. Kaynak dosyalar depoda yoktur; dikiş, kumaş, disk ve lastik yanağı gibi doku ayrıntısı için onlar gerekir (vinish.dev).
+
+### Tekerlek, lamba ve iç mekân ayrıntısı
+
+`uretim/ayrinti.mjs` `detay.mjs`'ten sonra çalışır (`node uretim/ayrinti.mjs 0,7` yalnız o araçlar). Her araca ne yapılacağı `uretim/ayrinti-araclar.mjs` içindedir: jant biçimi, kaliper rengi, far, stop, ekranlar. Tekerleği `uretim/tekerlek.mjs`, lambaları ve iç mekânı `uretim/lamba.mjs` kurar. Hepsi geometri ve köşe rengidir, doku yoktur. İşlenen araç `ayr:1` taşır ve ikinci kez işlenmez. Baştan üretmek için önceki hâli geri al: `git show cd3c025:public/v/araclar.bin > public/v/araclar.bin`, aynısı `araclar0.bin`; sonra `ayrinti.mjs`, `hafif.mjs uzak yk oz`, `npm run build`, `kucuk.mjs`.
+
+Kaliper (`kl` grubu) yalnız en ayrıntılı seviyededir, tekerle dönmez ama direksiyonla döner (`KAL` açısı, `src/cars.js`). Büyük ekran motorunda ayrı ağdır: orta ve yüksek kalitede, yakındaki her araç modeli için bir çizim çağrısı ekler. Telefon motorunda oyuncunun aracının ağına 5-8. kemik olarak gömülüdür, çizim çağrısı eklemez. Düşük kalitede yoktur. Aynı betik tekerin içinden geçen eşik, döşeme ve davlumbaz parçalarını da keser.
 
 Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: köşeli gövdeler ölçülerden çizilir, süper araçlar var olan gövdelerden türetilir. `yay` değeri süspansiyonun yumuşaklığıdır: eski araç virajda ve frende daha çok yatar (`yaylan`).
 
