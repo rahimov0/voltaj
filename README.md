@@ -266,11 +266,11 @@ Eski araçlar, minibüs ve üç süper araç `uretim/yeni.mjs` ile kurulur: kö�
 
 Garajda araç ilk dokunuşa kadar yavaşça döner. Sürükleyince elle döner, bırakınca durur; iki parmak ya da fare tekerleği yakınlaştırır (`src/garage.js` içinde `tut`, kamera `src/render.js` içinde `Showroom`).
 
-### Asıl modelin dokuları (deneme, yalnız Kor GT)
+### Asıl modelin dokuları (12 asıl modelli araç, yalnız garaj)
 
-Garajda, grafik orta ya da yüksekken, `public/v/d` içindeki dokular iner: ızgara ağı, gösterge ekranları ve lastik, deri, plastik, karbon kabartması. Kabartmanın yeri köşe konumundan bulunur, araç dosyalarına UV eklenmez (`src/cars.js` içindeki `kabarti`). Yarış motorları bu dosyaları kullanmaz. Kaynak: vinish.dev, CC BY 4.0, değiştirildi.
+Garajda, grafik orta ya da yüksekken, `public/v/d` içindeki dokulu parçalar iner: ızgara ağı ve gösterge ekranları. Bunların yerini tuttuğu düz levhalar çizilmez (`src/cars.js` içindeki `dokuGrup`). Yarış motorları bu dosyaları kullanmaz. Lastik ve deri kabartması denendi, garajda zor fark edildiği için konmadı. Kaynak: vinish.dev, CC BY 4.0, değiştirildi.
 
-Üretim: `python3 -I uretim/doku.py <asıl GLB klasörü> public/v/d`, sonra `node uretim/doku.mjs`. `araclar0.bin` değişirse ikinci komut yeniden çalıştırılır, yoksa garaj dokusuz çizer (`test/doku.test.mjs` bunu yakalar).
+Üretim: `python3 -I uretim/doku.py <asıl GLB klasörü> public/v/d`, sonra `node uretim/doku.mjs`. `araclar0.bin` değişirse ikisi yeniden çalıştırılır, yoksa garaj dokusuz çizer (`test/doku.test.mjs` bunu yakalar).
 
 ## Plakalar
 

@@ -95,8 +95,8 @@ await dene('garajda asıl modelin dokuları orta ve yüksekte iner, düşükte h
   for(const q of ['dusuk','orta','yuksek']){const {c,p,hata}=await sayfa('kol.html?gfx='+q+'&'+ARACI,TEL),I=[];p.on('request',r=>/\/v\/d\//.test(r.url())&&I.push(r.url()));
     await p.evaluate(q=>{localStorage.setItem('voltaj.telgfx',q);localStorage.setItem('voltaj.telayar',JSON.stringify({serbest:1}))},q);await p.reload();await p.fill('#ad','A');await p.click('#kur');await p.waitForSelector('#go',{state:'visible'});await p.click('[data-sek=garaj]');await p.evaluate(()=>K.gar.pick(0));
     await p.waitForFunction(()=>K.gar.cizdi&&K.gar.see===0&&K.gar.sr.g&&K.gar.sr.g.children.some(x=>x.name==='kl'),0,{timeout:45000});
-    const var_=()=>p.evaluate(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas'||x.name==='ekran')n++});return n});
-    if(q==='dusuk'){await p.waitForTimeout(1500);assert.equal(I.length,0,'düşükte doku indi');assert.equal(await var_(),0)}else{await p.waitForFunction(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas')n++});return n},0,{timeout:60000});assert.equal(await var_(),2)}
+    const var_=()=>p.evaluate(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas'||x.name==='altigen'||x.name==='ekran')n++});return n});
+    if(q==='dusuk'){await p.waitForTimeout(1500);assert.equal(I.length,0,'düşükte doku indi');assert.equal(await var_(),0)}else{await p.waitForFunction(()=>{let n=0;K.gar.sr.g.traverse(x=>{if(x.name==='elmas')n++});return n},0,{timeout:60000});assert.equal(await var_(),3)}
     if(process.env.RESIM)await p.screenshot({path:process.env.RESIM+'/doku-'+q+'.jpg',type:'jpeg',quality:88});assert.deepEqual(hata,[]);await c.close()}});
 await dene('garajda araç elle çevrilir: parmak ve fareyle döner, bırakınca durur, iki parmak ve tekerlek yakınlaştırır',async()=>{
   for(const [ad,o] of [['telefon-dik',{...TEL,viewport:{width:390,height:760}}],['telefon-yatay',TEL],['bilgisayar',{viewport:{width:1280,height:720}}]]){
