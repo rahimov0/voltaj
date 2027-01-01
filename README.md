@@ -44,7 +44,7 @@ Telefonda **Bağlan** sayfası nerede oynandığını gösterir ve değiştirir:
 
 Lobide telefondan **Ekranım** (TV 1, TV 2… ya da yalnız telefon) ve **Telefonda da göster** seçilir. Yarış ❚❚ ile durdurulunca açılan ayarlardaki **Görüntü** düğmesi aynı işi yapar. Yalnız telefonu seçen oyuncu TV'de yer kaplamaz.
 
-Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lobi iki tutuşa göre ayrı düzenlenir (`public/kol.html` sonundaki "telefon düzeni" bölümü). Tarayıcı denemesi altı ekran boyunda taşma ve örtülen tuş arar.
+Oyun telefonun kendi ekranındayken (`body.gor`) tuşlar küçük, yuvarlak ve simgelidir: görünen tuş küçük, dokunma alanı geniştir, ölçüler `--b --x --y` ile ekran yüksekliğinin yüzdesidir (dikte genişliğin). Hız ve can altta ortada, sıradaki silahlar ateş tuşunun köşesindedir. Tuş adları ilk yarışta ve ilk gezintide 14 saniye, sonra yalnız ipucu o tuşu anlatırken görünür. Telefon TV'ye kol olunca eski büyük yazılı tuşlar kalır. Telefonda yarış dik ve yatay oynanır; yatayda yol daha geniş görünür. Lobi iki tutuşa göre ayrı düzenlenir (`public/kol.html` sonundaki "telefon düzeni" bölümü). Tarayıcı denemesi altı ekran boyunda taşma ve örtülen tuş arar.
 
 ### Durdurma ve ayrılma
 
