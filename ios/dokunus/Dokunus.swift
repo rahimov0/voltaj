@@ -50,9 +50,9 @@ final class Dokunus: XCTestCase {
         bas("DEĞİŞTİR", "uy-hk"); bas("Sahil Yolu", "Sahil Yolu")
         bas("YARIŞ", "go")
         sleep(6)
-        let fren = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'FREN'")).firstMatch
+        let fren = app.buttons["Fren ve geri"].firstMatch
         if fren.exists { fren.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 3); print("[DOKUNUS] uzun basıldı FREN") } else { print("[DOKUNUS] FREN bulunamadı") }
-        let elf = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'FRENİ' OR label BEGINSWITH 'EL'")).firstMatch
+        let elf = app.buttons["El freni, drift"].firstMatch
         if elf.exists { elf.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2) } else { print("[DOKUNUS] EL FRENİ bulunamadı") }
         let elfYazi = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ELF'")).firstMatch
         print("[DOKUNUS] \(elfYazi.exists ? "tamam" : "OLMADI") EL FRENİ: \(elfYazi.exists ? elfYazi.label : "")")
